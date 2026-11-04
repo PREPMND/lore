@@ -1,0 +1,36 @@
+# Keeps content/snapshot.json in this repo up to date with the live question bank, once a day (and on demand).
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SITE_URL        your site, e.g. https://dsa-expedition.vercel.app
+#   SNAPSHOT_TOKEN  the same long random value as SNAPSHOT_TOKEN in the server's .env
+# The copy it saves leaves out Premium-exclusive questions, so it's safe in a public repo. Without the secrets it does nothing.
+name: Content sync
+on:
+  schedule: [{ cron: '30 21 * * *' }] # 03:00 India time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ secrets.SITE_URL }}
+      SNAPSHOT_TOKEN: ${{ secrets.SNAPSHOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the live question bank
+        if: env.SITE_URL != '' && env.SNAPSHOT_TOKEN != ''
+        run: |
+          mkdir -p content
+          curl -fsS -H "Authorization: Bearer $SNAPSHOT_TOKEN" "$SITE_URL/api/admin/content/snapshot" -o content/snapshot.new.json
+          node -e "const s=JSON.parse(require('fs').readFileSync('content/snapshot.new.json','utf8')); if(s.format!=='dsa-expedition-content'||!s.tables.questions?.length) process.exit(1)"
+          mv content/snapshot.new.json content/snapshot.json
+      - name: Commit if anything changed
+        if: env.SITE_URL != '' && env.SNAPSHOT_TOKEN != ''
+        run: |
+          # the export time changes every run; only commit when the content itself changed
+          if git diff --quiet -I'"exported_at"' -- content/snapshot.json; then echo "No content changes."; exit 0; fi
+          git config user.name "content-sync"
+          git config user.email "content-sync@users.noreply.github.com"
+          git add content/snapshot.json
+          git commit -m "Update question bank snapshot"
+          git push

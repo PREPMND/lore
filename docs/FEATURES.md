@@ -1,0 +1,79 @@
+# Every feature, in one place
+
+A map of everything DSA Expedition does: what it is, where to find it in the app, and where the code lives. Setup is in the [README](../README.md); contributing (themes, cosmetics) is in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Legend: 👤 learners · 🛡 admins · 💎 Premium.
+
+## Practice
+
+| Feature | In the app | Code | Notes |
+|---|---|---|---|
+| Question bank and scenarios | Quest log → a question | `server/index.js`, `src/pages/QuestionPage.tsx` | 2–3 OA-style scenarios hide the canonical title, source and pattern until you reveal them (timer in Settings). |
+| Workspace | Question page | `src/components/CodeEditor.tsx`, `src/stubs.ts` | CodeMirror, no autocomplete. Starts from LeetCode's snippet, then the signature stub, then empty. Full screen, focus mode. |
+| World map and regions | World map, Regions | `src/pages/MapPage.tsx`, `src/pages/Topics.tsx` | Topics drawn as a journey; admins edit in Question Studio → Topics & map. |
+| Collections | Library → Collections | `src/pages/Collections.tsx` | Curated lists. |
+| Revision | Revision | `server/index.js` (revision routes), `src/pages/Revision.tsx` | Spaced review; synced solves can join the checklist. |
+| Solved log | Solved log | `src/pages/Solves.tsx`, `server/providers.js` | 👤 Link LeetCode/Codeforces in Settings, sync by hand. Solves stay forever. Unknown problems feed the admin's Requested list. |
+| Pattern drills | Practice → Pattern drills | `server/drills.js`, `server/patterns.js`, `src/pages/Drills.tsx` | 💎 Four random scenarios, 60 seconds each: name the pattern in your own words. Verdicts: Spot on, Close, Partly there, Not quite, Time's up. A free matcher decides most answers (40 patterns with their names and families); an optional AI judge (`DRILL_AI_*`, any OpenAI-compatible free API) handles the rest, capped at 20 a day per person and `DRILL_AI_DAILY_LIMIT` for the site. Then the reveal: problem, topic, the pattern in plain words. Accuracy per pattern, weakest first. |
+| Mock OAs | Practice → Mock OAs | `server/practice.js`, `src/pages/Practice.tsx` | Timed sets, canonical problems hidden until submit. The question scrolls on its own, the editor stays put, full screen button. 🛡 sets in Experience Studio → Mock OAs. 💎 custom mocks. |
+| Revision sheets | Premium tools | `server/practice.js` | 💎 Printable notes. |
+| AI scenarios | Practice → AI scenarios | `server/ai.js` (Cloudflare Workers AI) | 💎 5/day, AI Plus 10/day, potion credits. Only for problems in your solved log or the bank. |
+| Potions | Appear while you practise | `server/ai.js` | Bonus AI credits, decided by the server (rate-limited, weekly cap, verified accounts). |
+
+## You
+
+| Feature | In the app | Code | Notes |
+|---|---|---|---|
+| Cosmetics gallery | You → Cosmetics | `src/pages/Cosmetics.tsx`, `server/cosmetics.js`, `src/cosmetics/art.tsx` | Avatars, decorations and titles in collections (Dragon Dynasty, Japan After Dark, India: Epics & Heritage, Cosmic & Fantasy, Developer & Competitive, Campus Legends). Try anything on, equip what you've unlocked. Decorations animate (small ones on hover). The collegiate crest takes your colours and monogram. |
+| Achievements | Cosmetics page, bottom | `server/cosmetics.js` (`ACHIEVEMENTS`) | Checked on the server against real data: guild champion, verified challenge winner, contest rating, 100 solves, 10 graph/tree solves, 50 clean revisions. They unlock titles and some decorations. |
+| Avatar picture | Settings → Avatar | `server/practice.js` (`/avatar/upload`) | PNG/JPEG/WebP, sniffed by content, served inert. |
+| Community cosmetics | Store Studio → Cosmetics | `src/cosmetics/community/`, `scripts/check-cosmetics.js` | Artists add one file per item (format in CONTRIBUTING.md); CI checks it; 🛡 the admin decides free/premium/price and publishes. |
+| Themes | Settings → Theme | `src/themes/<id>/` | Free: Sakura, Way, Frontier, Archive. 💎 Hollow Moon, Arcanum (ambient layer, reveal effects, trail). Locked themes show what they add, a price and a 90-second preview. |
+| Install the app | More (phone) or Settings → App | `src/install.ts`, `public/manifest.webmanifest`, `public/sw.js` | Uses the browser's own install dialog (nothing downloaded from us, so nothing gets flagged). iPhone: Share → Add to Home Screen. The service worker caches nothing; it only shows an offline notice. |
+| Full screen | Ctrl/⌘+Shift+F, Esc to leave; More on phones | `src/components/WhatsOn.tsx` (`FullscreenHelper`) | iPhone Safari doesn't allow full screen for pages; installing the app gives the same result. |
+| Account and email | Sign up, Settings | `server/auth.js`, `server/mail.js` | Email verification and password reset with hashed single-use tokens; reset signs out every session. |
+
+## Premium and store
+
+| Feature | In the app | Code | Notes |
+|---|---|---|---|
+| Premium | You → Premium | `server/premium.js` | ₹200/month, ₹1,999/year (env). Razorpay orders, HMAC-verified. |
+| Store | Premium page → store | `server/store.js`, `src/pages/Store.tsx` | Themes, avatars, decorations, scenario packs, bundles. Bought once, kept for life; Premium includes everything. The header follows your local time (morning, afternoon, evening, night market) and features a different item each hour. |
+| Payment safety | (server) | `server/premium.js` | Amount and currency checked on every payment; webhook events de-duplicated; one payment can never settle twice; refunds take the item back; unpaid orders are reused. |
+| Anti-piracy | (server) | `server/guard.js` | Invisible watermark on premium text (`/api/admin/premium/trace` finds the leaker), daily question view cap, account-sharing hints. |
+
+## The Arena
+
+| Feature | In the app | Code | Notes |
+|---|---|---|---|
+| Summit | Arena → Summit | `server/arena.js`, `src/arena/Summit.tsx` | Weekly/monthly leaderboards (name, guild, points only). Laurels and certificates per `RULES`. |
+| Guilds | Arena → Guilds | `server/arena.js` | Colleges. 🛡 approve in Arena Studio → Colleges. |
+| LeetCode board | Arena → LeetCode | `server/index.js` (`/api/arena/leetcode`) | Opt-in contest rankings, everyone or your guild. |
+| Events | Arena → Events | `server/events.js`, `src/arena/Events.tsx` | Hackathons, inter- and intra-college competitions with banners. Posts go live after 🛡 approval (Arena Studio → Events & champions). Organisers post results. |
+| Guild champions | Champions' room (champions only) | `server/events.js` | Each month the top 4 of every guild get a crown, a banner on the Summit and a private chat. 🛡 Admins can open any guild's room to moderate. |
+| Challenges | Arena → Challenges | `server/challenges.js`, `src/arena/Challenges.tsx` | Winners upload proof (kept private), 🛡 review it, and winners get Premium days, items, a badge and an institution change. |
+| Exhibition and feed | Arena → Exhibition, Feed | `src/arena/Exhibition.tsx`, `server/feed.js` | Projects with Sparks; feed ranking and the 30-minute daily free limit are documented in ADMIN.md. |
+
+## Admin studios 🛡
+
+| Studio | Tabs |
+|---|---|
+| Insights | Learners, daily/weekly/monthly active, sign-ups, solves, practice totals, top questions, guilds, themes, what needs you. Counts only, no names. Money (revenue, refunds, best sellers) needs the owner key. Code: `server/insights.js`, `src/pages/Insights.tsx`. |
+| Question Studio | Questions, Compose, Requested, Topics & map, Bulk JSON |
+| Store Studio | Store (prices, bundles, grants), Cosmetics (publish, unlock rules, showcase, community art), Premium |
+| Arena Studio | Colleges, Events & champions (approve events, champions' rooms) |
+| Experience Studio | Challenges, Mock OAs, Lore intro, Admins (add/remove admins with the owner key) |
+
+## Platform
+
+| Piece | Code | Notes |
+|---|---|---|
+| Data | `server/db.js`, `server/indexes.js` | `content.db` (question bank, no personal data) attached to `users.db`. Cached statements, hot-query indexes. |
+| Security | `server/index.js` | Helmet CSP, rate limits, no-store on the API, inert uploads, lazy-loaded routes. |
+| Lore intro | `server/lore.js`, `src/components/LoreIntro.tsx` | Plays for signed-out visitors; 🛡 edit in Experience Studio → Lore. |
+| Navigation | `src/App.tsx` | Desktop rail in sections (Journey, Library, Practice, Arena, You, Admin). Phones: a bottom bar plus a More sheet with the same sections, with your account and sign out kept apart. New pages open at the top; Back returns to where you were. |
+| Backups | `scripts/backup.js` | `npm run backup`. |
+| Question bank in git | `server/snapshot.js`, `scripts/content.js`, `.github/workflows/content-sync.yml` | `content/snapshot.json` is the bank as readable JSON (no user data, no Premium questions). A daily GitHub job copies the live bank into it; a fresh server loads it on first start; `npm run content:export` / `content:import`. Studio → Questions → Download snapshot. |
+| Auto-deploy | `.github/workflows/deploy.yml` | Every push to main updates the server (git pull, install, restart). Databases are never touched. |
+| Checks | `.github/workflows/ci.yml` | Typecheck, tests, `check:cosmetics`, build. |
+| Deploy kit | `Dockerfile`, `render.yaml`, `vercel.json` | Env and hosting are up to you; see `.env.example`. |

@@ -1,0 +1,38 @@
+# After CI passes on main, deploys to your server: pulls the code, installs, restarts. The databases live in data/ on the
+# server and are not in git, so a deploy never touches users or the question bank.
+# Needs repository secrets (Settings → Secrets and variables → Actions):
+#   SSH_HOST  your server's address        SSH_USER  e.g. azureuser or ubuntu
+#   SSH_KEY   the private key you log in with (the whole file)
+#   APP_DIR   optional, defaults to ~/dsa-expedition
+# Without the secrets it does nothing.
+name: Deploy
+on:
+  # only after the CI checks (types, tests, build) pass, so a broken push never reaches users
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+    steps:
+      - name: Update the server
+        if: env.SSH_HOST != ''
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ secrets.APP_DIR || '~/dsa-expedition' }}
+            npm run backup
+            git pull --ff-only
+            npm ci --omit=dev
+            pm2 restart dsa
+            sleep 3 && curl -fsS http://localhost:4000/api/health

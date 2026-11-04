@@ -1,0 +1,123 @@
+/* ---- game UI pieces for this theme ---- */
+[data-theme="hollow"] .medallion { border-radius: 50% 50% 4px 4px; background: #1a1222; border-color: #3a2b45; }
+[data-theme="hollow"] .rail-item[aria-current="page"] .medallion, [data-theme="hollow"] .medallion.is-active { background: radial-gradient(circle at 50% 40%, #ffd36a, #ef8a3c 60%, #8a3a10); color: #1a0b05; border-color: #ffd36a; box-shadow: 0 0 18px -2px #ef8a3c; }
+[data-theme="hollow"] .pixel-icon { filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 50%, transparent)); }
+[data-theme="hollow"] .pips > .on { box-shadow: 0 0 6px currentColor; color: inherit; }
+[data-theme="hollow"] .quest-row[aria-selected="true"]::before { box-shadow: 0 0 10px #ef8a3c; }
+[data-theme="hollow"] .map-label-name { background: rgba(14,9,20,.72); padding: 3px 10px; border-radius: 4px; border: 1px solid #ef8a3c40; font-size: 13px; text-shadow: 0 0 8px #ef8a3c88; }
+html[data-theme="hollow"] { --cm-bg: #140a26; --cm-text: #fff4e6; --cm-gutter: #6e5590; --cm-line: #ff8a1f10; --cm-sel: #ff8a1f40; --cm-kw: #ff8a1f; --cm-str: #9be15d; --cm-num: #ffd25a; --cm-com: #8f7cb0; --cm-fn: #c77dff; --cm-type: #5fd3ff; }
+html[data-theme="hollow"] .workspace-pane { box-shadow: inset 0 0 60px -20px #ff8a1f33; }
+html[data-theme="hollow"] .journal, html[data-theme="hollow"] .card { background: linear-gradient(180deg, #2f1a52, #251443); }
+
+/* ================= HOLLOW MOON: a happy Halloween night =================
+   Violet sky, pumpkin orange, candy accents, rounded friendly shapes, cobweb corners.
+   Selectors are prefixed with html so they win over the shared rules in index.css. */
+html[data-theme="hollow"] {
+  --bg: #170c2b; --bg-2: #1f1138; --surface: #2a1748; --surface-2: #361e5c; --line: #4d2f7a;
+  --text: #fff4e6; --muted: #c4b0e0; --accent: #ff8a1f; --accent-2: #e06a00; --gold: #ffc94a; --danger: #ff5f8a;
+  --paper: #fff6e8; --paper-2: #ffe9cc; --ink: #2a1440; --ink-muted: #6e5590;
+  --st-unexplored: #8f7cb0; --st-progress: #ff8a1f; --st-practiced: #9be15d; --st-strong: #ffd25a; --st-revision: #ff5f8a;
+  --font-sans: "Nunito", system-ui, sans-serif; --font-display: "Mystery Quest", "Nunito", cursive; --font-label: "Mystery Quest", cursive;
+  --radius: 16px; --grain: .04; --panel-edge: rgba(255,138,31,.38);
+  --map-land: #4b3a78; --map-water: #24124a; --map-contour: rgba(255,179,90,.1);
+}
+html[data-theme="hollow"] body {
+  background:
+    radial-gradient(900px 500px at 10% 110%, rgba(255,138,31,.16), transparent 60%),
+    radial-gradient(1200px 700px at 70% -20%, #3a1f6e, transparent 65%), #170c2b;
+  background-attachment: fixed;
+}
+html[data-theme="hollow"] .h-display { font-weight: 400; letter-spacing: .02em; text-transform: none; }
+html[data-theme="hollow"] .eyebrow { color: var(--accent); letter-spacing: .2em; }
+/* panels: rounded, soft purple, a cobweb tucked in the corner */
+html[data-theme="hollow"] .journal, html[data-theme="hollow"] .card { border-radius: 18px; background: linear-gradient(180deg, #2f1a52, #251443); border: 1px solid #ff8a1f40; position: relative; box-shadow: 0 20px 40px -24px #000, inset 0 1px 0 #ffffff14; }
+html[data-theme="hollow"] .journal:not(.overflow-hidden):not(.p-0)::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 64px; height: 64px; pointer-events: none; opacity: .45;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23e9dcff' stroke-width='1'%3E%3Cpath d='M64 0L20 44M64 0L34 58M64 0L6 30M64 0L50 62M64 0L2 14'/%3E%3Cpath d='M56 8C52 12 52 14 50 16C46 14 44 12 42 10M50 18C44 24 42 26 36 26C34 22 30 20 26 16M42 30C36 36 32 38 26 38C22 32 18 30 12 26M44 42C40 46 36 50 30 50C26 46 20 42 10 38'/%3E%3C/svg%3E") no-repeat;
+}
+html[data-theme="hollow"] .banner { color: #2a1440; font-family: "Mystery Quest", cursive; font-weight: 400; font-size: 1rem; }
+html[data-theme="hollow"] .banner::before { background: linear-gradient(90deg, #ff8a1f, #ffc94a); }
+html[data-theme="hollow"] .btn-primary { background: linear-gradient(180deg, #ffa13d, #ff7a00); color: #2a1440; font-weight: 800; border-radius: 999px; box-shadow: 0 0 0 2px #2a1440, 0 6px 0 #a34a00, 0 12px 24px -10px #ff8a1f; }
+html[data-theme="hollow"] .btn-primary:active { transform: translateY(3px); box-shadow: 0 0 0 2px #2a1440, 0 3px 0 #a34a00; }
+html[data-theme="hollow"] .btn-ghost { border-radius: 999px; border-color: #c4b0e055; }
+html[data-theme="hollow"] .chip { border-color: #c4b0e055; }
+html[data-theme="hollow"] .input { border-radius: 12px; background: #1d0f35; border-color: #4d2f7a; }
+/* candy-stripe progress */
+html[data-theme="hollow"] [role="progressbar"] > div { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 6px, transparent 6px 12px) !important; }
+/* plaques: little candy tins */
+html[data-theme="hollow"] .plaque { border-radius: 18px; background: linear-gradient(180deg, #3a2066, #2a1748); border: 1px solid #ff8a1f55; box-shadow: 0 6px 0 #1a0d30, 0 14px 24px -12px #000; }
+html[data-theme="hollow"] .plaque-glyph { border-radius: 12px; box-shadow: none; }
+/* map frame: pumpkins in the corners */
+html[data-theme="hollow"] .world-frame { border-radius: 22px; border: 2px solid #ff8a1f66; box-shadow: inset 0 0 0 6px #241443, inset 0 0 0 7px #ffc94a33, 0 0 40px -18px #ff8a1f, 0 30px 60px -30px #000; }
+html[data-theme="hollow"] .world-frame > div:first-child { border-radius: 16px; }
+html[data-theme="hollow"] .world-frame::before, html[data-theme="hollow"] .world-frame::after {
+  content: ""; top: -14px; width: 30px; height: 30px; font-size: 0; z-index: 12;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6c-1-3 1-5 3-5' stroke='%234f7a2a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='10' cy='19' rx='8' ry='10' fill='%23e06a00'/%3E%3Cellipse cx='22' cy='19' rx='8' ry='10' fill='%23e06a00'/%3E%3Cellipse cx='16' cy='19' rx='8' ry='11' fill='%23ff8a1f'/%3E%3Cpath d='M10 16l3-3 1 4zM22 16l-3-3-1 4z' fill='%23ffd25a'/%3E%3Cpath d='M9 22q7 6 14 0l-2 1-2-1-2 2-2-2-2 2-2-2z' fill='%23ffd25a'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+html[data-theme="hollow"] .world-frame-title { font-family: "Mystery Quest", cursive; letter-spacing: .06em; text-transform: none; font-size: 15px; color: #ffc94a; background: #2a1748; border-radius: 0 0 14px 14px; }
+html[data-theme="hollow"] .map-label-name { font-family: "Mystery Quest", cursive; text-transform: none; letter-spacing: .03em; font-size: 15px; font-weight: 400; color: #fff4e6; background: rgba(36,18,74,.85); border: 1px solid #ff8a1f66; border-radius: 999px; padding: 3px 12px; text-shadow: none; }
+html[data-theme="hollow"] .map-label.is-selected .map-label-name { background: #ff8a1f; color: #2a1440; }
+html[data-theme="hollow"] .map-label-open { border-radius: 999px; background: #ffc94a; color: #2a1440; }
+/* rail + quest log */
+html[data-theme="hollow"] .rail { background: linear-gradient(180deg, #1f1138f2, #170c2bf2); box-shadow: inset -1px 0 0 #ff8a1f33; }
+html[data-theme="hollow"] .medallion { border-radius: 14px; background: #2a1748; border-color: #4d2f7a; }
+html[data-theme="hollow"] .rail-item[aria-current="page"] .medallion, html[data-theme="hollow"] .medallion.is-active { border-radius: 50% 50% 45% 45%; background: radial-gradient(circle at 50% 45%, #ffd25a, #ff8a1f 55%, #c55400); color: #2a1440; border-color: #ffd25a; box-shadow: 0 0 16px -2px #ff8a1f; }
+html[data-theme="hollow"] .quest-search, html[data-theme="hollow"] .quest-tabs { border-radius: 999px; }
+html[data-theme="hollow"] .quest-tabs > button { border-radius: 999px; }
+html[data-theme="hollow"] .quest-row[aria-selected="true"]::before { background: #ff8a1f; box-shadow: 0 0 10px #ff8a1f; }
+html[data-theme="hollow"] .quest-mark { border-radius: 10px; }
+html[data-theme="hollow"] .stamp { border-radius: 999px; transform: rotate(-2deg); }
+html[data-theme="hollow"] .paper { border-radius: 16px; }
+html[data-theme="hollow"] .pips > span { transform: none; border-radius: 50%; }
+html[data-theme="hollow"] .result-btn, html[data-theme="hollow"] .world-pad { border-radius: 999px; }
+html[data-theme="hollow"] .workspace-bar, html[data-theme="hollow"] .workspace-pane { border-radius: 18px; }
+html[data-theme="hollow"] .workspace-tabs > button { font-family: "Mystery Quest", cursive; font-size: 14px; }
+html[data-theme="hollow"] .workspace-tabs > button[aria-selected="true"] { border-bottom-color: #ff8a1f; }
+
+/* ---- base tokens and surfaces for this theme ---- */
+[data-theme="hollow"] {
+  --bg: #0b0710; --bg-2: #120c19; --surface: #1a1222; --surface-2: #24192f; --line: #3a2b45;
+  --text: #f0e6d6; --muted: #a596ad; --accent: #ef8a3c; --accent-2: #c0631f; --gold: #f2c46d; --danger: #e05a6a;
+  --paper: #ece1cc; --paper-2: #ddcfb5; --ink: #1d1620; --ink-muted: #625567;
+  --st-unexplored: #6e6478; --st-progress: #ef8a3c; --st-practiced: #b9d06a; --st-strong: #ffd36a; --st-revision: #ff5a6a;
+  --font-sans: "Manrope", system-ui, sans-serif; --font-display: "Cinzel", Georgia, serif; --font-label: "Cinzel", serif;
+  --radius: 12px; --grain: .08; --panel-edge: rgba(239,138,60,.3);
+  --map-land: #1c1526; --map-water: #0a0810; --map-contour: rgba(242,196,109,.07);
+}
+[data-theme="hollow"] .map-label-name { font-size: 14px; font-weight: 700; letter-spacing: .06em; color: #f6dcb0; text-shadow: 0 0 10px #ef8a3caa, 0 2px 2px #000; }
+[data-theme="hollow"] .map-label.is-selected .map-label-name { color: #ffd36a; }
+[data-theme="hollow"] .world-compass { color: var(--gold); box-shadow: 0 0 24px -6px var(--accent); }
+[data-theme="hollow"] .rail { background: linear-gradient(180deg, #120a18f2, #0b0710f2); box-shadow: inset -1px 0 0 #ef8a3c33; }
+[data-theme="hollow"] .rail-item[aria-current="page"] { background: radial-gradient(circle at 20px 50%, #ef8a3c33, transparent 70%); color: #ffd36a; }
+[data-theme="hollow"] .world-frame { border: 2px solid #3a2b45; box-shadow: inset 0 0 0 6px #140c1b, inset 0 0 0 7px #ef8a3c55, inset 0 0 40px #ef8a3c22, 0 0 50px -20px #ef8a3c66, 0 30px 60px -30px #000; }
+[data-theme="hollow"] .world-frame::before, [data-theme="hollow"] .world-frame::after { content: "✦"; position: absolute; z-index: 10; top: -2px; color: #ef8a3c; font-size: 14px; }
+[data-theme="hollow"] .world-frame::before { left: 10px; }
+[data-theme="hollow"] .world-frame::after { right: 10px; }
+[data-theme="hollow"] .plaque-glyph { box-shadow: 0 0 16px -4px currentColor; }
+
+/* ---- premium extras: easier reading, ambient layer, reveal, illuminated initial ---- */
+html[data-theme="hollow"] body { font-weight: 500; }
+html[data-theme="hollow"] .rail-item { font-weight: 600; }
+html[data-theme="hollow"] .statement .reading > p:first-child::first-letter { float: left; font-family: "Mystery Quest", "Cinzel", serif; font-size: 3.2em; line-height: .9; margin: 4px 8px 0 0; color: #e06a00; text-shadow: 0 0 10px rgba(255,138,31,.45); }
+
+@keyframes ho-drift { 0% { transform: translateX(-30vw); } 100% { transform: translateX(130vw); } }
+@keyframes ho-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(24px, -16px); } }
+@keyframes ho-rise-ember { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: .9; } 100% { transform: translateY(-80vh); opacity: 0; } }
+html[data-theme="hollow"] .ho-moonglow { position: absolute; right: -140px; top: -140px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(255,179,71,.16), transparent 65%); }
+html[data-theme="hollow"] .ho-bats { position: absolute; top: 6px; left: 0; width: 160px; height: 46px; animation: ho-drift 38s linear infinite; opacity: .85; }
+html[data-theme="hollow"] .ho-lanterns { position: absolute; left: 24px; bottom: 6px; width: 110px; }
+html[data-theme="hollow"] .ho-ember { position: fixed; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 8px #ff8a1f; animation: ho-rise-ember linear infinite; }
+@media (max-width: 1023px) { html[data-theme="hollow"] .ho-lanterns { display: none; } }
+
+@keyframes ho-burst-k { 0%, 25% { r: 0; opacity: 0; } 40% { r: 60px; opacity: .55; } 100% { r: 150px; opacity: 0; } }
+@keyframes ho-pop-k { 0% { transform: scale(.3); } 30% { transform: scale(1.15); } 45% { transform: scale(.95); } 60%, 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes ho-candy-k { 0%, 30% { transform: translateY(0) scale(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-90px) scale(1); opacity: 0; } }
+@keyframes ho-rise-k { 0%, 35% { transform: translateY(40px) scale(.4); opacity: 0; } 60% { transform: translateY(-20px) scale(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-50px) scale(1); opacity: 0; } }
+@keyframes ho-fade-k { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ho-text-k { 0%, 45% { opacity: 0; transform: translateY(8px); } 60%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.ho-reveal { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; background: radial-gradient(circle, rgba(42,22,80,.5), rgba(10,6,18,.82)); animation: ho-fade-k 2.2s ease forwards; }
+.ho-burst { animation: ho-burst-k 1.8s ease-out forwards; }
+.ho-pop { animation: ho-pop-k 2s ease-out forwards; transform-box: view-box; transform-origin: 0 40px; }
+.ho-candy { animation: ho-candy-k 1.7s ease-out forwards; }
+.ho-rise { animation: ho-rise-k 2s ease-out forwards; transform-box: view-box; transform-origin: 0 0; }
+.ho-reveal-text { margin-top: 4px; font-family: "Mystery Quest", serif; font-size: 1.6rem; color: #ffd25a; text-shadow: 0 0 16px #ff8a1f; animation: ho-text-k 2.2s ease forwards; }

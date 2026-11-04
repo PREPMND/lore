@@ -1,0 +1,18 @@
+# Runs on every push and pull request: install, typecheck, test, build.
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -p .
+      - run: npm run check:cosmetics
+      - run: npm test
+      - run: npx vite build
+      - run: npm audit --omit=dev --audit-level=high

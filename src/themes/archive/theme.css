@@ -1,0 +1,82 @@
+/* ================= THE ARCHIVE: a private library =================
+   Espresso leather and aged parchment, antique-gold rules, burgundy wax seals. Literary serif headlines,
+   restrained modern UI type. Every card is a bound volume; the Quest Log is a numbered catalogue. */
+html[data-theme="archive"] {
+  --bg: #1b120e; --bg-2: #22160f; --surface: #2a1a13; --surface-2: #35221a; --line: #4e3426;
+  --text: #fbf3e1; --muted: #dcc7a6; --accent: #d8b45c; --accent-2: #a8862f; --gold: #d8b45c; --danger: #d0545e;
+  --paper: #f1e4c8; --paper-2: #e6d4b0; --ink: #2a1810; --ink-muted: #6b5440;
+  --st-unexplored: #8a7462; --st-progress: #d8b45c; --st-practiced: #9fb07a; --st-strong: #e6c77a; --st-revision: #c4475a;
+  --font-sans: "Inter", system-ui, sans-serif; --font-display: "EB Garamond", "Cormorant Garamond", Georgia, serif; --font-label: "EB Garamond", Georgia, serif;
+  --radius: 6px; --grain: .035; --panel-edge: rgba(216,180,92,.32);
+  --map-land: #d9c39a; --map-water: #4a2a26; --map-contour: rgba(58,36,24,.25);
+  --cm-bg: #1d130e; --cm-text: #efe2c8; --cm-gutter: #7d6142; --cm-line: #d8b45c0a; --cm-sel: #d8b45c2e; --cm-kw: #e08a96; --cm-str: #b7c78e; --cm-num: #e6c77a; --cm-com: #8a7462; --cm-fn: #f0cf86; --cm-type: #c9a6d6;
+  --burgundy: #7a1f2b; --wax: #8c2433;
+}
+html[data-theme="archive"] body {
+  background:
+    radial-gradient(900px 520px at 12% -6%, rgba(255,207,122,.13), transparent 62%),
+    radial-gradient(800px 600px at 100% 110%, rgba(122,31,43,.22), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .7 0 0 0 0 .45 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #1a110d, #22160f 55%, #1d130e);
+  background-attachment: fixed;
+}
+html[data-theme="archive"] h1, html[data-theme="archive"] .h-display { letter-spacing: .005em; font-weight: 600; }
+html[data-theme="archive"] .eyebrow { color: var(--gold); font-family: var(--font-display); font-variant: small-caps; letter-spacing: .14em; text-transform: lowercase; font-size: .95rem; }
+
+/* every panel is a bound volume: leather with a gold double rule */
+html[data-theme="archive"] .journal, html[data-theme="archive"] .card, html[data-theme="archive"] .guild-card, html[data-theme="archive"] .store-card, html[data-theme="archive"] .premium-plan {
+  border-radius: 6px; background: linear-gradient(180deg, #2d1c14, #26170f); border: 1px solid #4e3426;
+  box-shadow: inset 0 0 0 4px #26170f, inset 0 0 0 5px rgba(216,180,92,.22), 0 22px 44px -28px #000;
+}
+html[data-theme="archive"] .plaque { border-radius: 6px; background: linear-gradient(180deg, #35221a, #2a1a13); border-color: rgba(216,180,92,.3); }
+html[data-theme="archive"] .plaque-glyph { border-radius: 50%; }
+
+/* buttons: antique gold leaf; ghosts are gold-ruled */
+html[data-theme="archive"] .btn-primary { background: linear-gradient(180deg, #e7c878, #b8913f); color: #2a1810; border-radius: 4px; font-family: var(--font-display); font-weight: 700; letter-spacing: .02em; box-shadow: 0 0 0 1px #8f6c2c, inset 0 1px 0 #fff2c8, 0 8px 22px -12px #d8b45c; }
+html[data-theme="archive"] .btn-ghost { border-radius: 4px; border-color: rgba(216,180,92,.35); }
+html[data-theme="archive"] .input { background: #1f140e; border-color: #4e3426; border-radius: 4px; }
+
+/* medallions are wax seals: dark until active, then burgundy wax with a gold glyph */
+html[data-theme="archive"] .medallion { clip-path: none; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a261b, #241710); border: 1px solid rgba(216,180,92,.35); color: #c9a97a; }
+html[data-theme="archive"] .rail-item[aria-current="page"] .medallion, html[data-theme="archive"] .medallion.is-active {
+  background: radial-gradient(circle at 38% 32%, #b8414f, #8c2433 55%, #5e1520); color: #f0cf86; border-color: #d8b45c;
+  box-shadow: 0 0 0 2px #5e1520, 0 0 14px -2px rgba(216,180,92,.55);
+}
+html[data-theme="archive"] .rail { background: linear-gradient(180deg, #1d130e, #170f0b); box-shadow: inset -1px 0 0 rgba(216,180,92,.22), inset -4px 0 0 #170f0b, inset -5px 0 0 rgba(216,180,92,.12); }
+
+/* banners are burgundy ribbons; dividers carry a fleuron */
+html[data-theme="archive"] .banner { color: #f0cf86; font-variant: small-caps; letter-spacing: .06em; }
+html[data-theme="archive"] .banner::before { background: linear-gradient(90deg, #7a1f2b, #8c2433); border: 1px solid rgba(216,180,92,.4); }
+html[data-theme="archive"] .ornament { background: linear-gradient(90deg, transparent, rgba(216,180,92,.5) 38%, transparent 46%, transparent 54%, rgba(216,180,92,.5) 62%, transparent); }
+html[data-theme="archive"] .ornament::after { content: "❦"; width: auto; height: auto; transform: translate(-50%, -54%); background: none; border: 0; color: var(--gold); font-size: 15px; line-height: 1; }
+
+/* stamps read like archival stamps: double-ruled, burgundy ink, slightly askew */
+html[data-theme="archive"] .stamp { border-radius: 3px; border: 2px double #b8414f; color: #e08a96; background: transparent; font-family: var(--font-display); font-variant: small-caps; letter-spacing: .08em; transform: rotate(-2deg); }
+
+/* the Quest Log is a catalogue: every entry carries its catalogue number */
+html[data-theme="archive"] .quest-list { counter-reset: catalog; }
+html[data-theme="archive"] .quest-row { counter-increment: catalog; }
+html[data-theme="archive"] .quest-row::after { content: "Nº " counter(catalog, decimal-leading-zero); order: -1; flex-shrink: 0; width: 38px; font-family: var(--font-display); font-size: 12px; color: rgba(216,180,92,.75); font-variant-numeric: oldstyle-nums; }
+html[data-theme="archive"] .quest-row[aria-selected="true"]::before { background: #8c2433; }
+html[data-theme="archive"] .quest-search, html[data-theme="archive"] .quest-tabs, html[data-theme="archive"] .quest-tabs > button { border-radius: 4px; }
+html[data-theme="archive"] .quest-mark { border-radius: 50%; border-color: rgba(216,180,92,.35); }
+
+/* revealing a problem breaks a wax seal */
+html[data-theme="archive"] .reveal-btn { position: relative; padding-left: 30px !important; border-radius: 999px; border-color: #b8414f; color: #f0cf86; background: linear-gradient(180deg, #8c2433, #6a1a26); }
+html[data-theme="archive"] .reveal-btn::before { content: ""; position: absolute; left: 8px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #e7c878, #b8913f 60%, #8f6c2c); box-shadow: 0 0 0 2px #5e1520; }
+
+/* the world frame is a gilt picture frame; map labels are catalogue tags */
+html[data-theme="archive"] .world-frame { border-radius: 8px; box-shadow: inset 0 0 0 6px #2a1a13, inset 0 0 0 8px #b8913f, inset 0 0 0 10px #2a1a13, 0 30px 60px -30px #000; }
+html[data-theme="archive"] .world-frame-title { color: #f0cf86; background: linear-gradient(90deg, #7a1f2b, #8c2433); border: 1px solid #d8b45c; border-top: 0; border-radius: 0 0 6px 6px; font-variant: small-caps; letter-spacing: .08em; }
+html[data-theme="archive"] .map-label-name { font-family: var(--font-display); font-size: 14px; color: #2a1810; background: #f1e4c8; border: 1px solid #b8913f; border-radius: 3px; padding: 1px 10px; box-shadow: 0 4px 10px -4px #000a; }
+html[data-theme="archive"] .map-label.is-selected .map-label-name { background: #8c2433; color: #f0cf86; }
+
+/* workspace: reading surfaces stay parchment */
+html[data-theme="archive"] .workspace-bar, html[data-theme="archive"] .workspace-pane { border-radius: 6px; }
+html[data-theme="archive"] .workspace-tabs > button[aria-selected="true"] { border-bottom-color: var(--gold); }
+html[data-theme="archive"] .result-btn { border-radius: 4px; }
+html[data-theme="archive"] .result-btn.is-on { background: var(--gold); border-color: var(--gold); color: #2a1810; }
+html[data-theme="archive"] .paper { border-radius: 4px; box-shadow: inset 0 0 40px rgba(122,82,40,.18); }
+html[data-theme="archive"] .example { border-left-color: #8c2433; }
+html[data-theme="archive"] .pixel-icon { filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }

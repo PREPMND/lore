@@ -1,0 +1,70 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, useSession } from '../lib';
+import { LANGS, parseSignature, renameFunction, stub, type Lang } from '../stubs';
+import { CodeEditor, type CodeEditorHandle } from './CodeEditor';
+import { Select } from './Select';
+
+/**
+ * Practice editor: starts from the admin's template for this language, else a stub generated from the
+ * question's real signature, else empty. Never runs or checks code; autosaves per question.
+ */
+export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, signature, templates, hideName }: {
+  questionId: number; initial?: string | null; initialLang?: string | null; sourceUrl?: string; fill?: boolean;
+  signature?: string | null; templates?: Record<string, string>;
+  /** while the canonical problem is hidden, rename the template's function to the scenario's */
+  hideName?: boolean;
+}) {
+  const { toast } = useSession();
+  const ed = useRef<CodeEditorHandle>(null);
+  const sig = useMemo(() => parseSignature(signature), [signature]);
+  // order: source/admin template (function renamed while hidden) → stub from the signature → empty
+  const starter = (l: Lang) => templates?.[l]?.trim() ? (hideName ? renameFunction(templates[l], sig?.name || 'solve') : templates[l]) : sig ? stub(l, sig) : '';
+  const [lang, setLang] = useState<Lang>((LANGS as readonly string[]).includes(initialLang || '') ? (initialLang as Lang) : (Object.keys(templates || {})[0] as Lang) || 'Python');
+  const seed = useMemo(() => initial || starter(lang), []);
+  const [code, setCode] = useState(seed.replace('¦', ''));
+  const [state, setState] = useState<'saved' | 'dirty' | 'saving'>('saved');
+  const first = useRef(true);
+  // editor colours are separate from the world theme: some people want a calm, plain editor
+  const [edTheme, setEdTheme] = useState(() => { try { return localStorage.getItem('dsa-editor-theme') || 'world'; } catch { return 'world'; } });
+  const pickEdTheme = (t: string) => { setEdTheme(t); try { localStorage.setItem('dsa-editor-theme', t); } catch { /* ignore */ } };
+  const hasStarter = !!starter(lang);
+
+  const changeLang = (l: Lang) => {
+    // untouched = empty, or exactly some language's starter (also covers code saved under another language)
+    const norm = (s: string) => s.replace('¦', '').trim();
+    const pristine = !code.trim() || LANGS.some((x) => norm(starter(x)) === code.trim());
+    setLang(l);
+    if (pristine) ed.current?.load(starter(l));
+    else toast(`Kept your code. Press Reset to load the ${l} starter instead.`);
+  };
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setState('dirty');
+    const t = setTimeout(async () => {
+      setState('saving');
+      try { await api(`/questions/${questionId}/progress`, { body: { code, code_lang: lang } }); setState('saved'); }
+      catch (e: any) { setState('dirty'); toast(e.message, 'err'); }
+    }, 900);
+    return () => clearTimeout(t);
+  }, [code, lang]);
+
+  return (
+    <section className={`scratchpad card flex flex-col overflow-hidden ${fill ? 'h-full' : ''}`} data-ed={edTheme} aria-label="Practice editor">
+      <header className="flex flex-wrap items-center gap-2 border-b border-line/60 px-4 py-2.5">
+        <span className="h-display mr-auto text-sm">Practice</span>
+        <span className="text-xs text-muted" aria-live="polite">{state === 'saving' ? 'Saving…' : state === 'dirty' ? 'Unsaved' : 'Saved · nothing runs or checks'}</span>
+        <Select className="input !w-auto !py-1 text-xs" value={edTheme} onChange={(e) => pickEdTheme(e.target.value)} aria-label="Editor colours" title="Editor colours">
+          <option value="world">Editor: match world</option><option value="calm">Editor: calm dark</option><option value="light">Editor: soft light</option><option value="mono">Editor: plain mono</option>
+        </Select>
+        <Select className="input !w-auto !py-1 text-xs" value={lang} onChange={(e) => changeLang(e.target.value as Lang)} aria-label="Language">{LANGS.map((l) => <option key={l}>{l}</option>)}</Select>
+        {hasStarter && <button className="btn-ghost !min-h-8 !px-3 !text-xs" onClick={() => ed.current?.load(starter(lang))} title="Replace the editor contents with the starter code">Reset</button>}
+        <button className="btn-ghost !min-h-8 !px-3 !text-xs" onClick={() => navigator.clipboard.writeText(code).then(() => toast('Copied to clipboard'), () => toast('Copy failed', 'err'))}>Copy</button>
+        {sourceUrl && <a className="btn-ghost !min-h-8 !px-3 !text-xs" href={sourceUrl} target="_blank" rel="noreferrer">Submit on source ↗</a>}
+      </header>
+      <CodeEditor ref={ed} value={seed} lang={lang} onChange={setCode} label={`${lang} solution`}
+        placeholder={hasStarter ? undefined : 'Write your solution here. Nothing is checked or run.'}
+        className={`relative ${fill ? 'min-h-0 flex-1' : 'h-[min(62vh,560px)]'}`} />
+    </section>
+  );
+}

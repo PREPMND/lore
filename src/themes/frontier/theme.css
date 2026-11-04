@@ -1,0 +1,75 @@
+/* ---- game UI pieces for this theme ---- */
+[data-theme="frontier"] .medallion { border-radius: 0; border: 0; background: #142843; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+[data-theme="frontier"] .rail-item[aria-current="page"] .medallion, [data-theme="frontier"] .medallion.is-active { background: linear-gradient(160deg, #a6dcf5, #74d4bf); color: #06101d; }
+[data-theme="frontier"] .pixel-icon { filter: drop-shadow(0 0 2px color-mix(in srgb, currentColor 35%, transparent)); }
+[data-theme="frontier"] .pips > span { border-radius: 1px; }
+[data-theme="frontier"] { --cm-bg: #050c16; --cm-text: #e5edf4; --cm-gutter: #3a5070; --cm-line: #74d4bf0a; --cm-sel: #74d4bf40; --cm-kw: #9a8cff; --cm-str: #74d4bf; --cm-num: #ffd36a; --cm-com: #5f7590; --cm-fn: #a6dcf5; --cm-type: #c9e6ff; }
+html[data-theme="frontier"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300V200l160-90 120 60 200-130 140 110 160-80 220 140 180-100 220 120 200-60v130z' fill='%23e8f0f6' fill-opacity='.05'/%3E%3C/svg%3E") bottom / 100% 36vh no-repeat fixed,
+    radial-gradient(1200px 300px at 30% -5%, rgba(116,212,191,.18), transparent 70%),
+    radial-gradient(900px 260px at 75% -5%, rgba(138,127,216,.16), transparent 70%), #050d18;
+}
+html[data-theme="frontier"] .journal { background: var(--surface); }
+
+/* ================= BEYOND THE FRONTIER: winter dusk =================
+   Indigo-to-periwinkle sky with a warm sunset at the horizon, lavender snow, snow-laden pines,
+   and cosy cabins with warm yellow windows. Dark but soft: muted violet, never harsh navy. */
+html[data-theme="frontier"] {
+  --bg: #1d1e3d; --bg-2: #232448; --surface: #2a2b56; --surface-2: #33356a; --line: #47498a;
+  --text: #f1f1ff; --muted: #b9bbe6; --accent: #ffd27a; --accent-2: #f2b04f; --gold: #ffb27a; --danger: #ff7f86;
+  --paper: #f6f5ff; --paper-2: #e9e8fb; --ink: #23244a; --ink-muted: #5d5f91;
+  --st-unexplored: #8f91c6; --st-progress: #ffd27a; --st-practiced: #a6e8cf; --st-strong: #ffb27a; --st-revision: #ff7f86;
+  --font-sans: "Manrope", system-ui, sans-serif; --font-display: "Fraunces", Georgia, serif; --font-label: "Fraunces", serif;
+  --radius: 16px; --grain: .03; --panel-edge: rgba(255,210,122,.28);
+  --map-land: #3a3c78; --map-water: #1d1e3d; --map-contour: rgba(241,241,255,.08);
+  --cm-bg: #1a1b38; --cm-text: #e9e9fb; --cm-gutter: #6466a3; --cm-line: #ffd27a0a; --cm-sel: #ffd27a2e; --cm-kw: #b9a8ff; --cm-str: #a6e8cf; --cm-num: #ffb27a; --cm-com: #8587bd; --cm-fn: #ffd27a; --cm-type: #9fd0ff;
+}
+html[data-theme="frontier"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='20' cy='30' r='1.2' opacity='.5'/%3E%3Ccircle cx='120' cy='60' r='1.6' opacity='.35'/%3E%3Ccircle cx='200' cy='20' r='1' opacity='.6'/%3E%3Ccircle cx='70' cy='150' r='1.4' opacity='.3'/%3E%3Ccircle cx='170' cy='190' r='1.1' opacity='.45'/%3E%3Ccircle cx='230' cy='120' r='1.3' opacity='.3'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300V200q200-60 420-30t440-40 420 30 320-20v160z' fill='%23c9c6f0' fill-opacity='.10'/%3E%3Cpath d='M0 300V250q400-40 800 0t800-20v70z' fill='%23d9d6ff' fill-opacity='.10'/%3E%3C/svg%3E") bottom / 100% 26vh no-repeat,
+    radial-gradient(1200px 260px at 50% 104%, rgba(255,160,120,.16), transparent 70%),
+    linear-gradient(180deg, #191a37 0%, #22234a 60%, #2b2a55 100%);
+  background-attachment: fixed;
+}
+html[data-theme="frontier"] .eyebrow { color: var(--accent); }
+html[data-theme="frontier"] .journal, html[data-theme="frontier"] .card { border-radius: 18px; background: linear-gradient(180deg, #2c2d5a, #272852); border: 1px solid #ffffff14; box-shadow: 0 0 0 1px #0000002a, 0 22px 44px -28px #0009, inset 0 1px 0 #ffffff12; backdrop-filter: none; }
+html[data-theme="frontier"] .banner { color: #2a1f10; }
+html[data-theme="frontier"] .banner::before { background: linear-gradient(90deg, #ffd27a, #ffb27a); }
+html[data-theme="frontier"] .btn-primary { background: linear-gradient(180deg, #ffdd94, #f2b04f); color: #2a1f10; border-radius: 999px; box-shadow: 0 0 0 1px #c98a2a, 0 8px 24px -10px #ffd27a; }
+html[data-theme="frontier"] .btn-ghost { border-radius: 999px; border-color: #ffffff22; }
+html[data-theme="frontier"] .input { background: #212246; border-color: #47498a; }
+html[data-theme="frontier"] .medallion { clip-path: none; border-radius: 50%; background: #2a2b56; border: 1px solid #47498a; color: #c9cbf2; }
+html[data-theme="frontier"] .rail-item[aria-current="page"] .medallion, html[data-theme="frontier"] .medallion.is-active { background: radial-gradient(circle at 50% 38%, #fff3c9, #ffd27a 55%, #e0962f); color: #2a1f10; border-color: #fff3c9; box-shadow: 0 0 16px -2px #ffd27a; }
+html[data-theme="frontier"] .rail { background: #1a1b37f5; box-shadow: inset -1px 0 0 #ffffff12; backdrop-filter: none; }
+html[data-theme="frontier"] .plaque { border-radius: 18px; background: linear-gradient(180deg, #33356a, #2a2b56); border-color: #ffffff18; }
+html[data-theme="frontier"] .plaque-glyph { border-radius: 50%; }
+html[data-theme="frontier"] .world-frame { border-radius: 22px; box-shadow: inset 0 0 0 6px #232448, inset 0 0 0 7px #ffffff14, 0 30px 60px -30px #0009; }
+html[data-theme="frontier"] .world-frame-title { color: #2a1f10; background: linear-gradient(90deg, #ffd27a, #ffb27a); border: 0; border-radius: 0 0 14px 14px; }
+html[data-theme="frontier"] .map-label-name { font-family: "Fraunces", serif; font-size: 14px; color: #f1f1ff; background: rgba(29,30,61,.88); border: 1px solid #ffffff26; border-radius: 999px; padding: 2px 12px; }
+html[data-theme="frontier"] .map-label.is-selected .map-label-name { background: #ffd27a; color: #2a1f10; }
+html[data-theme="frontier"] .quest-search, html[data-theme="frontier"] .quest-tabs, html[data-theme="frontier"] .quest-tabs > button { border-radius: 999px; }
+html[data-theme="frontier"] .quest-row[aria-selected="true"]::before { background: #ffd27a; }
+html[data-theme="frontier"] .stamp { border-radius: 999px; transform: none; }
+html[data-theme="frontier"] .workspace-bar, html[data-theme="frontier"] .workspace-pane { border-radius: 18px; }
+html[data-theme="frontier"] .workspace-tabs > button[aria-selected="true"] { border-bottom-color: #ffd27a; }
+html[data-theme="frontier"] .result-btn { border-radius: 999px; }
+html[data-theme="frontier"] .result-btn.is-on { background: #ffd27a; border-color: #ffd27a; color: #2a1f10; }
+html[data-theme="frontier"] .paper { border-radius: 16px; }
+html[data-theme="frontier"] .example { border-left-color: #b9a8ff; }
+
+/* ---- base tokens and surfaces for this theme ---- */
+[data-theme="frontier"] {
+  --bg: #050d18; --bg-2: #0a1626; --surface: #0e1d33; --surface-2: #142843; --line: #24395a;
+  --text: #e8f0f6; --muted: #93a6ba; --accent: #74d4bf; --accent-2: #4aa894; --gold: #a6dcf5; --danger: #f08b8b;
+  --paper: #edf2f6; --paper-2: #dde6ee; --ink: #12202e; --ink-muted: #51606f;
+  --st-unexplored: #6b6f7a; --st-progress: #5fd1b8; --st-practiced: #a8e07a; --st-strong: #c9e6ff; --st-revision: #ff6b5a;
+  --font-sans: "Manrope", system-ui, sans-serif; --font-display: "Instrument Serif", Georgia, serif; --font-label: "Instrument Serif", serif;
+  --radius: 18px; --grain: .04; --panel-edge: rgba(166,220,245,.22);
+  --map-land: #11233c; --map-water: #08121f; --map-contour: rgba(156,201,234,.08);
+}
+[data-theme="frontier"] .map-label-name { font-size: 18px; background: #0a1626a8; backdrop-filter: blur(6px); border: 1px solid #a6dcf540; border-radius: 999px; padding: 2px 12px; }
+[data-theme="frontier"] .rail { background: #050d18cc; backdrop-filter: blur(16px); }
+[data-theme="frontier"] .rail-item[aria-current="page"] { box-shadow: inset 0 0 0 1px #a6dcf540; border-radius: 12px; }
+[data-theme="frontier"] .world-frame { box-shadow: inset 0 0 0 6px #0a1626, inset 0 0 0 7px #a6dcf533, 0 0 60px -20px #74d4bf55, 0 30px 60px -30px #000; }

@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "./styles/game-ui.css";
+@import "./styles/arena.css";
+
+/* ================= Default tokens. Components read only these; each theme overrides them in src/themes/<id>/theme.css. ================= */
+:root {
+  --bg: #08101c; --bg-2: #0c1626; --surface: #111d31; --surface-2: #18273f; --line: #2a3a55;
+  --text: #ece4d0; --muted: #98a3b4; --accent: #e0b765; --accent-2: #b98e3e; --gold: #e0b765; --danger: #e07a68;
+  --paper: #efe6d1; --paper-2: #e2d6bc; --ink: #1c2130; --ink-muted: #5c6070;
+  --st-unexplored: #6b6f7a; --st-progress: #5fd1b8; --st-practiced: #a8e07a; --st-strong: #ffd36a; --st-revision: #ff6b5a;
+  --font-sans: "Inter", system-ui, sans-serif; --font-display: "Fraunces", Georgia, serif; --font-label: "Pixelify Sans", monospace;
+  --radius: 12px; --grain: .07; --panel-edge: rgba(224,183,101,.28);
+  --map-land: #182742; --map-water: #0b1424; --map-contour: rgba(212,176,106,.10);
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-bg-2: var(--bg-2); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
+  --color-line: var(--line); --color-text: var(--text); --color-muted: var(--muted); --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2); --color-gold: var(--gold); --color-danger: var(--danger); --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2); --color-ink: var(--ink); --color-ink-muted: var(--ink-muted);
+  --font-sans: var(--font-sans); --font-display: var(--font-display); --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-theme: var(--radius);
+}
+
+html { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; background: var(--bg); overflow-x: clip; font-weight: 500; }
+/* Film grain over everything: gives every surface a printed, material feel. */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: var(--grain); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[data-motion="reduced"] *, [data-motion="reduced"] *::before { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+
+/* ================= Surfaces ================= */
+@utility card {
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, white 4%), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 5%, transparent), 0 24px 48px -32px rgba(0,0,0,.55);
+}
+/* Journal panel: double-ruled frame, like a field notebook page. */
+@utility journal {
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--panel-edge);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--surface) 92%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--panel-edge) 60%, transparent), 0 30px 60px -30px rgba(0,0,0,.6);
+}
+@utility paper { border-radius: var(--radius); background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 30px 60px -36px rgba(0,0,0,.6); }
+.paper .muted { color: var(--ink-muted); }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-theme px-4 py-2 text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed min-h-10 cursor-pointer; }
+@utility btn-primary { @apply btn bg-accent text-bg hover:brightness-110; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, black), 0 8px 24px -10px var(--accent); }
+@utility btn-ghost { @apply btn border border-line text-text hover:bg-surface-2 hover:border-accent/60; }
+@utility btn-danger { @apply btn border border-danger/60 text-danger hover:bg-danger/10; }
+@utility input { @apply w-full rounded-theme border border-line bg-bg-2 px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-accent focus:outline-none; }
+@utility label { @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted; }
+@utility eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.24em] text-gold; }
+@utility h-display { @apply font-display font-semibold tracking-tight; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted; }
+
+/* Brush-stroke banner heading (journal style) */
+.banner { position: relative; display: inline-block; padding: .3rem 1.4rem .35rem 1rem; margin-bottom: .5rem; font-family: var(--font-display); font-size: .95rem; font-weight: 600; letter-spacing: .02em; color: var(--text); isolation: isolate; }
+.banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M4 8 C40 2 90 6 140 3 S190 5 197 9 L195 20 L198 32 C150 38 100 34 60 37 S12 35 3 31 L6 20Z'/%3E%3C/svg%3E") center/100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M4 8 C40 2 90 6 140 3 S190 5 197 9 L195 20 L198 32 C150 38 100 34 60 37 S12 35 3 31 L6 20Z'/%3E%3C/svg%3E") center/100% 100%; }
+.ornament { height: 9px; background: linear-gradient(90deg, transparent, var(--panel-edge) 30%, transparent 48%, transparent 52%, var(--panel-edge) 70%, transparent) center/100% 1px no-repeat; position: relative; }
+.ornament::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; transform: translate(-50%,-50%) rotate(45deg); border: 1px solid var(--gold); }
+
+/* ================= World overlay ================= */
+.world-shade { background:
+  linear-gradient(180deg, color-mix(in srgb, var(--bg) 75%, transparent) 0%, transparent 28%),
+  linear-gradient(0deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, transparent 22%),
+  linear-gradient(90deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 50%, transparent) 30%, transparent 48%); }
+.map-label { display: flex; flex-direction: column; align-items: center; white-space: nowrap; transform: translateY(-4px); transition: transform .2s, opacity .2s; }
+.map-label-name { font-family: var(--font-label); font-size: 15px; line-height: 1.2; padding: 3px 10px; color: var(--text); }
+.map-label-meta { margin-top: 2px; font-size: 11px; color: var(--muted); font-family: var(--font-sans); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.map-label.is-fog { opacity: .7; }
+.map-label.is-selected { transform: translateY(-10px) scale(1.08); }
+
+/* ================= Reading ================= */
+.reading { font-size: 1.04rem; line-height: 1.8; max-width: 72ch; }
+.reading p + p { margin-top: .9em; }
+.reading code, .code { font-family: "JetBrains Mono", monospace; font-size: .86em; }
+.example { background: var(--paper-2); border-left: 3px solid var(--accent-2); border-radius: 4px; padding: .8rem 1rem; }
+
+.fade-in { animation: fade .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: fade .8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes flicker { 0%,100% { opacity: .85 } 40% { opacity: 1 } 60% { opacity: .7 } 80% { opacity: .95 } }
+@keyframes drift { from { transform: translateX(-40px) } to { transform: translateX(40px) } }
+@keyframes flap { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(.55) } }
+.ember { animation: flicker 2.6s ease-in-out infinite; }
+.fog-drift { animation: drift 18s ease-in-out infinite alternate; }
+.bat { animation: flap .5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.map-label { transition: opacity .35s, transform .2s; }
+.map-label[data-far="true"] .map-label-meta { display: none; }
+.map-label[data-far="true"] .map-label-name { font-size: 12px; }
+
+/* ================= World controls (theme-specific chrome) ================= */
+.world-compass { width: 64px; height: 64px; padding: 4px; border-radius: 999px; color: var(--text); background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--panel-edge); cursor: pointer; transition: transform .2s; }
+.world-compass:hover { transform: scale(1.06); }
+.world-compass > span { transition: transform .15s linear; }
+.world-pad { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--panel-edge); background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); }
+.world-pad button { width: 32px; height: 32px; color: var(--text); font-size: 16px; cursor: pointer; }
+.world-pad button:hover { background: var(--surface-2); color: var(--accent); }
+
+/* ================= Rail (sidebar) ================= */
+.rail { background: color-mix(in srgb, var(--bg) 88%, transparent); border-right: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.rail-item[aria-current="page"] { color: var(--gold); background: var(--surface-2); }
+.rail-tip { position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%); opacity: 0; pointer-events: none; white-space: nowrap; padding: 4px 10px; font-size: 12px;
+  border-radius: var(--radius); background: var(--surface-2); color: var(--text); border: 1px solid var(--panel-edge); transition: opacity .15s, transform .15s; z-index: 50; }
+.rail-item:hover .rail-tip, .rail-item:focus-visible .rail-tip { opacity: 1; transform: translate(0, -50%); }
+[data-rail="pinned"] .rail-tip { display: none; }
+
+/* ================= Map frame (themed bezel around the 3D world) ================= */
+.world-frame { border-radius: calc(var(--radius) + 4px); background: var(--bg-2); border: 1px solid var(--panel-edge);
+  box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--surface) 90%, transparent), inset 0 0 0 7px var(--panel-edge), inset 0 0 60px rgba(0,0,0,.35), 0 30px 60px -30px rgba(0,0,0,.6); }
+.world-frame > div:first-child { inset: 7px; border-radius: calc(var(--radius) - 2px); overflow: hidden; }
+.world-frame-title { position: absolute; top: 0; left: 50%; transform: translate(-50%, -1px); z-index: 10; padding: 4px 18px; font-family: var(--font-display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold);
+  background: var(--surface); border: 1px solid var(--panel-edge); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.world-hint { font-size: 11px; padding: 3px 8px; border-radius: var(--radius); color: var(--muted); background: color-mix(in srgb, var(--surface) 75%, transparent); backdrop-filter: blur(6px); }
+
+ 
+
+/* ================= Stat plaques ================= */
+.plaque { display: flex; align-items: center; gap: 12px; min-width: 150px; padding: 10px 16px 10px 12px; border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--panel-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 24px -16px rgba(0,0,0,.6); }
+.plaque-glyph { display: grid; place-items: center; width: 36px; height: 36px; font-size: 18px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+
+/* ================= Trail ================= */
+.trail-node:hover circle:nth-of-type(2), .trail-node:focus-visible circle:nth-of-type(2) { stroke: var(--gold); }
+.trail-sel { animation: spin 12s linear infinite; transform-box: fill-box; transform-origin: center; }
+.trail-walked { filter: drop-shadow(0 0 4px var(--gold)); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ================= Themed scrollbars ================= */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gold) 45%, transparent) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--gold) 35%, transparent); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* A bare `grid` gets one column that can shrink, so long text wraps instead of pushing the page wider than a phone.
+   Lives in the base layer, so any grid-cols-* utility still wins. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  main { min-width: 0; }
+}
+
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }

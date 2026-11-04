@@ -1,0 +1,82 @@
+/* ================= THE WAY OF THE ALGORITHM: ink and lacquer =================
+   Dark sumi-ink chrome around a washi-paper world. Uppercase classical serif titles with wide
+   tracking, crimson brush strokes, hairline gold rules. Reading surfaces stay paper. */
+html[data-theme="way"] {
+  --bg: #0f0e0d; --bg-2: #161412; --surface: #1c1916; --surface-2: #26221d; --line: #3a332b;
+  --text: #efe7d6; --muted: #a39887; --accent: #c8352a; --accent-2: #9e2a21; --gold: #c9a35a; --danger: #d9493b;
+  --paper: #f2ebdc; --paper-2: #e6dcc7; --ink: #1b1915; --ink-muted: #5f574b;
+  --st-unexplored: #8a8174; --st-progress: #d8cdb8; --st-practiced: #9fb48a; --st-strong: #c9a35a; --st-revision: #d9493b;
+  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif; --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, serif; --font-label: "Cormorant Garamond", serif;
+  --radius: 3px; --grain: .09; --panel-edge: rgba(201,163,90,.35);
+  --map-land: #e2d9c4; --map-water: #c9dbdc; --map-contour: rgba(27,25,21,.14);
+}
+[data-theme="way"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 400' preserveAspectRatio='none'%3E%3Cpath d='M0 400V250l120-70 90 40 160-150 120 110 80-40 170 120 140-170 190 160 110-60 160 110 160-90 100 50v140z' fill='%23efe7d6' fill-opacity='.06'/%3E%3Cpath d='M0 400V310l200-60 140 50 220-110 160 90 200-70 180 100 240-90 260 120v60z' fill='%23efe7d6' fill-opacity='.05'/%3E%3C/svg%3E") bottom / 100% 42vh no-repeat fixed,
+    radial-gradient(1000px 600px at 80% -10%, rgba(200,53,42,.12), transparent 60%),
+    radial-gradient(900px 700px at 0% 100%, rgba(201,163,90,.06), transparent 60%), #0f0e0d;
+}
+[data-theme="way"] .h-display { font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+[data-theme="way"] h1.h-display { letter-spacing: .08em; font-weight: 500; }
+[data-theme="way"] .eyebrow { color: var(--gold); letter-spacing: .32em; }
+[data-theme="way"] .label { letter-spacing: .22em; }
+[data-theme="way"] .banner { color: #f6efe0; text-transform: uppercase; letter-spacing: .16em; font-size: .82rem; padding: .45rem 1.6rem .5rem 1.1rem; }
+[data-theme="way"] .banner::before { background: linear-gradient(90deg, #a82c22, #c8352a 40%, #c8352a 80%, rgba(200,53,42,.4)); }
+[data-theme="way"] .ornament { background-image: linear-gradient(90deg, transparent, #c9a35a80 25%, transparent 47%, transparent 53%, #c9a35a80 75%, transparent); }
+[data-theme="way"] .ornament::after { border: 0; width: 8px; height: 8px; background: #c8352a; }
+[data-theme="way"] .journal, [data-theme="way"] .card {
+  background: linear-gradient(180deg, rgba(38,34,29,.94), rgba(22,20,18,.94)); border: 0; border-radius: 3px; backdrop-filter: none;
+  box-shadow: inset 0 1px 0 #c9a35a55, inset 0 -1px 0 #c9a35a2a, 0 30px 60px -30px #000;
+}
+[data-theme="way"] .card:hover { box-shadow: inset 0 1px 0 #c9a35a, inset 0 -1px 0 #c9a35a55, 0 30px 60px -30px #000; }
+[data-theme="way"] .btn-primary { background: #c8352a; color: #f6efe0; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; box-shadow: 0 0 0 1px #6e1c16, 0 10px 24px -12px #c8352a; }
+[data-theme="way"] .btn-ghost { border-color: #c9a35a59; text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; }
+[data-theme="way"] .chip { border-color: #c9a35a40; }
+[data-theme="way"] .input { background: #12100f; border-color: #3a332b; }
+[data-theme="way"] .paper {
+  background-color: #f2ebdc; border-radius: 2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .36 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  box-shadow: 0 0 0 1px #00000040, 0 2px 0 #d9cdb3, 0 40px 80px -40px #000;
+}
+[data-theme="way"] .paper .h-display { color: #1b1915; }
+[data-theme="way"] .example { background: #e9e0cc; border-left-color: #c8352a; }
+[data-theme="way"] .world-frame { background: #0b0a09; border: 1px solid #c9a35a66; border-radius: 3px; box-shadow: inset 0 0 0 10px #0b0a09, inset 0 0 0 11px #c9a35a55, 0 40px 80px -40px #000; }
+[data-theme="way"] .world-frame > div:first-child { inset: 11px; border-radius: 1px; }
+[data-theme="way"] .world-frame-title { background: #0b0a09; color: #c9a35a; border: 1px solid #c9a35a66; border-top: 0; letter-spacing: .3em; font-weight: 600; }
+[data-theme="way"] .world-compass, [data-theme="way"] .world-pad { background: rgba(15,14,13,.82); border-color: #c9a35a66; color: #efe7d6; }
+[data-theme="way"] .world-compass { color: #c9a35a; }
+[data-theme="way"] .world-hint { background: rgba(15,14,13,.75); color: #d8cdb8; }
+[data-theme="way"] .map-label-name { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: #fffaf0;
+  text-shadow: 0 0 2px #1b1915, 0 0 10px rgba(27,25,21,.75), 0 1px 1px #1b1915; }
+[data-theme="way"] .map-label-meta { color: #f2ebdc; letter-spacing: .08em; text-shadow: 0 0 6px #1b1915, 0 1px 1px #1b1915; }
+[data-theme="way"] .map-label.is-selected .map-label-name { color: #ffd9c9; text-shadow: 0 0 2px #6e1c16, 0 0 14px #c8352a; }
+[data-theme="way"] .rail { background: #0b0a09f2; box-shadow: inset -1px 0 0 #c9a35a40; }
+[data-theme="way"] .rail-item { isolation: isolate; }
+[data-theme="way"] .rail-item[aria-current="page"] { background: transparent; color: #f6efe0; }
+[data-theme="way"] .rail-item[aria-current="page"]::before { content: ""; position: absolute; inset: 8px 2px; z-index: -1; background: #c8352a; opacity: .9;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M3 12C30 4 70 6 97 9L95 22 98 31C60 38 30 35 2 30L5 20Z'/%3E%3C/svg%3E") center / 100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M3 12C30 4 70 6 97 9L95 22 98 31C60 38 30 35 2 30L5 20Z'/%3E%3C/svg%3E") center / 100% 100%; }
+[data-theme="way"] .rail-tip { font-family: "Cormorant Garamond", serif; text-transform: uppercase; letter-spacing: .18em; background: #0b0a09; }
+[data-theme="way"] .plaque { background: linear-gradient(180deg, #221e1a, #161412); border: 0; border-radius: 2px; box-shadow: inset 0 1px 0 #c9a35a66, inset 0 -1px 0 #c9a35a33; }
+[data-theme="way"] .plaque-glyph { border-radius: 2px; background: #c8352a; color: #f6efe0 !important; border: 0; box-shadow: 0 0 0 1px #6e1c16; }
+[data-theme="way"] .h-display, [data-theme="way"] .map-label-meta { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1; }
+/* map labels: dark lacquer plates so names read clearly on the pale paper map */
+[data-theme="way"] .map-label-name { background: rgba(21,19,16,.86); color: #f6efe0; padding: 4px 12px; border-radius: 2px; border: 1px solid #c9a35a66; text-shadow: none; font-size: 14px; letter-spacing: .18em; }
+[data-theme="way"] .map-label.is-selected .map-label-name { background: #c8352a; border-color: #6e1c16; color: #fff; text-shadow: none; }
+[data-theme="way"] .map-label.is-active .map-label-meta { background: rgba(21,19,16,.86); color: #efe7d6; }
+
+/* ---- game UI pieces for this theme ---- */
+[data-theme="way"] .medallion { border-radius: 2px; background: transparent; border-color: transparent; }
+[data-theme="way"] .rail-item[aria-current="page"] .medallion, [data-theme="way"] .medallion.is-active { background: #c8352a; color: #f6efe0; border-color: #6e1c16; box-shadow: inset 0 0 0 2px #c8352a, inset 0 0 0 3px #f6efe055; }
+[data-theme="way"] .rail-item[aria-current="page"]::before { display: none; }
+[data-theme="way"] .stamp { border-radius: 1px; font-family: "Cormorant Garamond", serif; font-size: 11px; }
+[data-theme="way"] .stamp-solved_independent, [data-theme="way"] .stamp-mastered { color: #f6efe0; background: #c8352a; border-color: #c8352a; }
+[data-theme="way"] .quest-row[aria-selected="true"]::before { background: #c8352a; width: 4px; }
+[data-theme="way"] .quest-tabs > button[aria-selected="true"], [data-theme="way"] .quest-tabs > button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 #c8352a; }
+[data-theme="way"] .quest-preview::after { background: linear-gradient(transparent, #171513); }
+[data-theme="way"] .map-label-open { background: #c8352a; color: #f6efe0; font-family: "Cormorant Garamond", serif; text-transform: uppercase; letter-spacing: .16em; }
+[data-theme="way"] .workspace-tabs > button { font-family: "Cormorant Garamond", serif; text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
+[data-theme="way"] .workspace-tabs > button[aria-selected="true"] { border-bottom-color: #c8352a; }
+[data-theme="way"] .result-btn.is-on { background: #c8352a; border-color: #c8352a; color: #f6efe0; }
+html[data-theme="way"] { --cm-bg: #0d0c0b; --cm-text: #efe7d6; --cm-gutter: #5f574b; --cm-line: #ffffff07; --cm-sel: #c8352a44; --cm-kw: #e0705f; --cm-str: #b7c78f; --cm-num: #d9b26a; --cm-com: #7a7062; --cm-fn: #f2ebdc; --cm-type: #c9a35a; }
+[data-theme="way"] .medallion { background: #1a1714; border-color: #c9a35a33; }

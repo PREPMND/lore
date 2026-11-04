@@ -1,0 +1,19 @@
+node_modules
+dist
+data
+uploads
+.env
+interview
+CLAUDE.md
+.claude
+backups
+
+# docs: only the public ones go to GitHub; the owner's private guides stay local
+docs/*
+!docs/ISSUES.md
+!docs/FEATURES.md
+!docs/images/
+# a FULL content export (with Premium questions) must never be committed
+content/*.full.json
+content/bank.full.json
+content/snapshot.new.json
