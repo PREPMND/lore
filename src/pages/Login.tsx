@@ -28,18 +28,18 @@ export default function Login() {
     <div className="relative min-h-screen overflow-hidden">
       <div className="absolute inset-0"><AmbientWorld /></div>
       <div className="world-shade pointer-events-none absolute inset-0" />
-      <div className="relative grid min-h-screen items-end gap-10 p-6 md:p-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <div className="relative grid min-h-screen content-center items-end gap-5 p-5 md:gap-10 md:p-12 lg:content-normal lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <div className="rise max-w-xl">
           <p className="eyebrow">DSA Expedition</p>
-          <h1 className="h-display mt-3 text-5xl leading-[1.02] md:text-7xl">Every problem is a landmark.</h1>
-          <p className="mt-5 max-w-md text-muted md:text-lg">Every topic is a region of one continent. Map your preparation, return to what fades, and see the route you have actually walked.</p>
-          <div className="mt-6 flex flex-wrap gap-2" role="radiogroup" aria-label="Theme">
+          <h1 className="h-display mt-2 text-3xl leading-[1.05] md:mt-3 md:text-7xl">Every problem is a landmark.</h1>
+          <p className="mt-5 hidden max-w-md text-muted md:block md:text-lg">Every topic is a region of one continent. Map your preparation, return to what fades, and see the route you have actually walked.</p>
+          <div className="mt-6 hidden flex-wrap gap-2 md:flex" role="radiogroup" aria-label="Theme">
             {(Object.keys(THEMES) as ThemeId[]).filter((t) => !THEMES[t].premium).map((t) => (
               <button key={t} role="radio" aria-checked={theme === t} onClick={() => setTheme(t)} className={`chip !px-3 !py-1 backdrop-blur ${theme === t ? '!border-gold !text-gold' : 'bg-bg/40 hover:text-text'}`}>{THEMES[t].name}</button>
             ))}
           </div>
         </div>
-        <form onSubmit={submit} className="journal fade-in w-full max-w-sm justify-self-center p-7 lg:justify-self-end">
+        <form onSubmit={submit} className="journal fade-in w-full max-w-sm justify-self-center p-5 md:p-7 lg:justify-self-end">
           <h2 className="h-display text-3xl">{mode === 'login' ? 'Return to camp' : 'Begin the expedition'}</h2>
           <div className="ornament my-5" />
           <div className="space-y-4">
@@ -55,6 +55,9 @@ export default function Login() {
             <button type="button" className="text-accent hover:underline" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setErr(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button>
           </p>
         </form>
+        <div className="flex flex-wrap justify-center gap-2 md:hidden" role="radiogroup" aria-label="Theme">{(Object.keys(THEMES) as ThemeId[]).filter((t) => !THEMES[t].premium).map((t) => (
+              <button key={t} role="radio" aria-checked={theme === t} onClick={() => setTheme(t)} className={`chip !px-3 !py-1 backdrop-blur ${theme === t ? '!border-gold !text-gold' : 'bg-bg/40 hover:text-text'}`}>{THEMES[t].name}</button>
+            ))}</div>
       </div>
     </div>
   );
