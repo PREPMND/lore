@@ -11,7 +11,7 @@ RUN npx vite build
 FROM node:24-slim
 WORKDIR /app
 ADD https://github.com/benbjohnson/litestream/releases/download/v0.3.13/litestream-v0.3.13-linux-amd64.deb /tmp/litestream.deb
-RUN dpkg -i /tmp/litestream.deb && rm /tmp/litestream.deb
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/* && dpkg -i /tmp/litestream.deb && rm /tmp/litestream.deb
 ENV NODE_ENV=production PORT=4000 CONTENT_DB_PATH=/data/content.db USER_DB_PATH=/data/users.db UPLOADS_DIR=/data/uploads BACKUP_DIR=/data/backups
 COPY package*.json ./
 RUN npm ci --omit=dev
