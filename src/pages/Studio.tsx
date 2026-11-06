@@ -449,6 +449,13 @@ export function StudioAdmins() {
 function BackupCard() {
   const { toast } = useSession();
   const [key, setKey] = useState('');
+  const importBank = async (f?: File) => {
+    if (!f) return;
+    try {
+      const r = await api<{ rows: number }>('/admin/team/import-content', { body: { key, snapshot: JSON.parse(await f.text()) } });
+      toast(`Imported ${r.rows} rows.`);
+    } catch (e: any) { toast(e.message || 'Import failed.', 'err'); }
+  };
   const grab = async (which: 'users' | 'content') => {
     const r = await fetch('/api/admin/team/backup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, which }), credentials: 'same-origin' });
     if (!r.ok) return toast((await r.json().catch(() => ({}))).error || 'Backup failed.', 'err');
@@ -464,6 +471,8 @@ function BackupCard() {
         <button className="btn-primary" disabled={!key} onClick={() => grab('users')}>Download users.db</button>
         <button className="btn-ghost" disabled={!key} onClick={() => grab('content')}>Download content.db</button>
       </div>
+      <p className="pt-2 text-sm text-muted">Import a question bank file (<code>content/bank.full.json</code> from <code>npm run content:export -- --full</code>). It replaces questions and scenarios only; accounts are never touched.</p>
+      <label className={`btn-ghost inline-flex cursor-pointer ${key ? '' : 'pointer-events-none opacity-50'}`}>Import question bank<input type="file" accept="application/json,.json" className="hidden" onChange={(e) => importBank(e.target.files?.[0])} /></label>
     </section>
   );
 }

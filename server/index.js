@@ -139,6 +139,7 @@ app.use(
     '/api/avatar/upload',
     '/api/challenges/me',
     '/api/events/banner',
+    '/api/admin/team/import-content',
   ],
   express.json({ limit: '8mb' }),
 );

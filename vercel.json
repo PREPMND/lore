@@ -3,8 +3,8 @@
   "buildCommand": "npx vite build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-API-HOST/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://YOUR-API-HOST/uploads/:path*" },
+    { "source": "/api/:path*", "destination": "https://lore-sif4.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://lore-sif4.onrender.com/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

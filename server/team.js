@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { db, prep } from './db.js';
 import { requireAdmin, hash } from './auth.js';
+import { importSnapshot } from './snapshot.js';
 
 db.exec(
   `CREATE TABLE IF NOT EXISTS admin_audit (id INTEGER PRIMARY KEY, actor_id INTEGER, action TEXT NOT NULL, target TEXT NOT NULL, at TEXT DEFAULT CURRENT_TIMESTAMP)`,
@@ -90,4 +91,18 @@ team.post('/backup', (req, res) => {
     rmSync(dir, { recursive: true, force: true });
     if (err&&!res.headersSent) res.status(500).end();
   });
+});
+
+team.post('/import-content', (req, res) => {
+  if (!ownerKeyOk(req.body?.key)) return res.status(403).json({ error: 'Wrong owner key.' });
+  const dir=join(tmpdir(), `dsa-import-${randomBytes(6).toString('hex')}`);
+  mkdirSync(dir, { recursive: true });
+  db.prepare('VACUUM content INTO ?').run(join(dir, 'content-before-import.db'));
+  try {
+    const rows=importSnapshot(db, req.body?.snapshot);
+    log(req, 'imported question bank', `${rows} rows`);
+    res.json({ ok: true, rows });
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
 });

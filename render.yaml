@@ -1,22 +1,33 @@
-# Render blueprint: one web service with a persistent disk for both databases and uploads.
+# Render blueprint: one free web service. The databases are restored from Backblaze B2 on boot and streamed back
+# continuously by Litestream (see Dockerfile and litestream.yml), so Render's disk being wiped loses nothing.
 services:
   - type: web
     name: dsa-expedition
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: JWT_SECRET
         generateValue: true
+      - key: OWNER_KEY
+        generateValue: true
+      - key: SNAPSHOT_TOKEN
+        generateValue: true
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"
       - key: ADMIN_EMAILS
         sync: false
       - key: APP_URL
+        sync: false
+      - key: LITESTREAM_BUCKET
+        sync: false
+      - key: LITESTREAM_ENDPOINT
+        sync: false
+      - key: LITESTREAM_REGION
+        sync: false
+      - key: LITESTREAM_ACCESS_KEY_ID
+        sync: false
+      - key: LITESTREAM_SECRET_ACCESS_KEY
         sync: false
       - key: SMTP_HOST
         sync: false
@@ -35,4 +46,10 @@ services:
       - key: CF_ACCOUNT_ID
         sync: false
       - key: CF_API_TOKEN
+        sync: false
+      - key: DRILL_AI_URL
+        sync: false
+      - key: DRILL_AI_KEY
+        sync: false
+      - key: DRILL_AI_MODEL
         sync: false
