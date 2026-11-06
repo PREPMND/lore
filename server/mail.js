@@ -4,7 +4,33 @@ let transport=null;
 const env=(k, d='') => (process.env[k]||d).trim();
 export const appUrl=() => env('APP_URL', 'http://localhost:5173').replace(/\/$/, '');
 
+const sender=() => {
+  const from=env('MAIL_FROM', 'DSA Expedition <no-reply@example.com>');
+  const m=/^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from);
+  return m ? { name: m[1]||undefined, email: m[2] } : { email: from };
+};
+
 export async function sendMail({ to, subject, text, html }) {
+  if (env('BREVO_API_KEY')) {
+    const r=await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'api-key': env('BREVO_API_KEY'),
+      },
+      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({
+        sender: sender(),
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+        htmlContent: html||undefined,
+      }),
+    });
+    if (!r.ok) throw new Error(`Email failed (${r.status}): ${(await r.text()).slice(0, 200)}`);
+    return;
+  }
   if (!env('SMTP_HOST')) {
     console.log(`[mail] to=${to} subject="${subject}"\n${text}`);
     return;
@@ -15,6 +41,9 @@ export async function sendMail({ to, subject, text, html }) {
     port,
     secure: port===465,
     auth: env('SMTP_USER') ? { user: env('SMTP_USER'), pass: env('SMTP_PASS') } : undefined,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
   await transport.sendMail({
     from: env('MAIL_FROM', 'DSA Expedition <no-reply@example.com>'),
