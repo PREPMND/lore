@@ -5,7 +5,7 @@ import { PixelIcon } from '../components/Icons';
 import { ErrorBox, Loading, PageHead } from '../components/ui';
 import { Reading } from '../components/Reading';
 
-type Verdict = 'spot_on' | 'close' | 'partial' | 'off' | 'timeout';
+export type Verdict = 'spot_on' | 'close' | 'partial' | 'off' | 'timeout';
 interface Item { index: number; title: string; scenario: string; statement: string }
 interface Reveal { question_id: number; title: string; difficulty: string; source_url: string; topic: { slug: string; name: string } | null; pattern: { id: string; name: string; summary: string; aliases: string[] }; approach: string }
 interface Result { verdict: Verdict; why: string; judged_by: string; seconds: number; done: boolean; reveal: Reveal }

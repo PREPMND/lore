@@ -43,21 +43,30 @@ const premiumOnly=(req, res, next) =>
 const ended=(a) => !!a.submitted_at||a.ends_at<=iso();
 
 function scenarioOf(qid, n, plain=false) {
-  const v=plain
-    ? null
-    : parse(
-        get(
-          "SELECT * FROM variants WHERE question_id=? AND status='published' ORDER BY id LIMIT 1",
-          qid,
-        ),
-      );
+  const imported=get('SELECT origin FROM questions WHERE id=?', qid)?.origin==='imported';
+  const v=
+    plain&&!imported
+      ? null
+      : parse(
+          get(
+            "SELECT * FROM variants WHERE question_id=? AND status='published' ORDER BY id LIMIT 1",
+            qid,
+          ),
+        );
   const q=parse(
     get(
-      'SELECT id, statement, io_desc, examples, constraints, premium FROM questions WHERE id=?',
+      'SELECT id, statement, io_desc, examples, constraints, premium, origin FROM questions WHERE id=?',
       qid,
     ),
   );
   if (!q) return null;
+  if (imported)
+    Object.assign(q, {
+      statement: 'This problem has no scenario yet. Skip it and continue.',
+      io_desc: '',
+      examples: [],
+      constraints: '',
+    });
   return v
     ? {
         question_id: qid,

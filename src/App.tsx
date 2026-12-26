@@ -9,7 +9,7 @@ import Login from './pages/Login';
 import Welcome from './pages/Welcome';
 import Dashboard from './pages/Dashboard';
 import { Select } from './components/Select';
-import { PagePeek, ThemeAmbient, RailTrail } from './components/ThemeArt';
+import { PagePeek, ThemeAmbient, RailTrail, FocusSuggest } from './components/ThemeArt';
 import { Avatar } from './themes/avatars';
 import { FullscreenHelper } from './components/WhatsOn';
 import { STUDIOS } from './studios';
@@ -45,6 +45,12 @@ const VerifyBanner = named(() => import('./pages/Account'), 'VerifyBanner');
 const LoreIntro = lazy(() => import('./components/LoreIntro').then((m) => ({ default: m.LoreIntro })));
 const AiScenarios = lazy(() => import('./pages/Ai'));
 const DrillsPage = lazy(() => import('./pages/Drills'));
+const Readiness = lazy(() => import('./pages/Readiness'));
+const Contests = lazy(() => import('./pages/Contests'));
+const Rooms = lazy(() => import('./pages/Rooms'));
+const Room = lazy(() => import('./pages/Room'));
+const Landing = lazy(() => import('./pages/Landing'));
+const Legal = lazy(() => import('./pages/Legal'));
 const PotionDrop = named(() => import('./pages/Ai'), 'PotionDrop');
 const MocksPage = named(() => import('./pages/Practice'), 'MocksPage');
 const MockRunner = named(() => import('./pages/Practice'), 'MockRunner');
@@ -78,7 +84,7 @@ type NavItem = [string, string, IconName];
 const SECTIONS: [string, NavItem[]][] = [
   ['Journey', [['/', 'Expedition', 'camp'], ['/map', 'World map', 'map'], ['/questions', 'Quest log', 'tome'], ['/revision', 'Revision', 'hourglass'], ['/solves', 'Solved log', 'ledger']]],
   ['Library', [['/collections', 'Collections', 'satchel'], ['/topics', 'Regions', 'peaks'], ['/progress', 'Field report', 'banner']]],
-  ['Practice', [['/drills', 'Pattern drills', 'target'], ['/mocks', 'Mock OAs', 'stopwatch'], ['/ai', 'AI scenarios', 'potion']]],
+  ['Practice', [['/readiness', 'Readiness', 'star'], ['/drills', 'Pattern drills', 'target'], ['/mocks', 'Mock OAs', 'stopwatch'], ['/contests', 'Contests', 'trophy'], ['/rooms', 'Rooms', 'chat'], ['/ai', 'AI scenarios', 'potion']]],
   ['Arena', [['/arena', 'Summit', 'crown'], ['/events', 'Events', 'calendar'], ['/feed', 'Feed', 'flame'], ['/exhibition', 'Exhibition', 'spark'], ['/guilds', 'Guilds', 'crest']]],
   ['You', [['/cosmetics', 'Cosmetics', 'mask'], ['/premium', 'Premium', 'gem']]],
 ];
@@ -234,7 +240,7 @@ function Layout() {
     <div className="min-h-screen">
       {!focus && <Rail extra={extra} logout={logout} pinned={pinned} setPinned={setPinned} champion={champion} />}
       <div className={`relative min-h-screen transition-[padding] duration-300 ${focus ? '' : pinned ? 'lg:pl-60' : 'lg:pl-[68px]'}`}>
-        <div className={`${focus && wide ? 'hidden ' : ''}${immersive ? 'pointer-events-none fixed right-0 top-0 z-30' : 'flex justify-end'} flex items-center gap-2 px-4 pt-4 md:px-8`}>
+        <div className={`${wide ? 'hidden ' : ''}${immersive ? 'pointer-events-none fixed right-0 top-0 z-30' : 'flex justify-end'} flex items-center gap-2 px-4 pt-4 md:px-8`}>
           <div className="pointer-events-auto flex items-center gap-2">
             {focus && !wide && <NavLink to={loc.pathname} className="btn-ghost !min-h-8 !py-1 text-xs">Exit focus mode</NavLink>}
             <ThemeSwitch compact={immersive} />
@@ -242,8 +248,9 @@ function Layout() {
         </div>
         <ThemeAmbient quiet={wide} />
         {!immersive && !wide && !/^\/(map|world)/.test(loc.pathname) && <PagePeek seed={[...loc.pathname.split('/')[1] || 'home'].reduce((n, c) => n + c.charCodeAt(0), 0)} />}
-        <Suspense fallback={null}><PreviewBar />{!immersive && <VerifyBanner />}<PotionDrop /></Suspense>
+        <Suspense fallback={null}><PreviewBar />{!immersive && !wide && <VerifyBanner />}<PotionDrop /></Suspense>
         <RailTrail />
+        <FocusSuggest />
         <FullscreenHelper />
         <ScrollManager />
         <Suspense fallback={<Loading />}>{immersive ? <Outlet /> : <main className={`relative mx-auto px-4 pt-2 ${wide ? 'max-w-[1900px] pb-24 md:px-6 lg:pb-4' : 'max-w-7xl pb-28 md:px-10 lg:pb-16'}`}><Outlet /></main>}</Suspense>
@@ -268,7 +275,7 @@ function Layout() {
 function Guard({ admin }: { admin?: boolean }) {
   const { user, loading } = useSession();
   if (loading) return <div className="p-8"><Loading label="Opening your journal…" /></div>;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return location.pathname === '/' ? <Suspense fallback={null}><Landing /></Suspense> : <Navigate to="/login" replace />;
   if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
   return <Outlet />;
 }
@@ -277,7 +284,9 @@ export default function App() {
   // the LORE intro plays for signed-out visitors (settings from Studio → Lore); links from emails and certificates skip it
   const { user, loading } = useSession();
   const [lore, setLore] = useState<LoreConfig | null>(null), [played, setPlayed] = useState(false);
-  const deepLink = /^\/(certificate|verify|reset|forgot)/.test(location.pathname);
+  const deepLink = /^\/(certificate|verify|reset|forgot|terms|privacy|refunds|contact)/.test(location.pathname) || location.hash === '#drill';
+  // an invite link (?ref=CODE) is remembered until this visitor signs up
+  useEffect(() => { const ref = new URLSearchParams(location.search).get('ref'); if (ref) try { localStorage.setItem('dsa-ref', ref.slice(0, 12)); } catch { /* storage unavailable */ } }, []);
   useEffect(() => { if (!loading && !user && !deepLink) api<LoreConfig>('/lore').then(setLore).catch(() => {}); }, [loading, user]);
   if (!played && !deepLink && !loading && shouldPlayLore(lore, !!user)) return <Suspense fallback={<div className="lore" />}><LoreIntro cfg={lore!} onDone={() => setPlayed(true)} /></Suspense>;
   return (
@@ -288,6 +297,7 @@ export default function App() {
         <Route path="/reset" element={<Suspense fallback={null}><ResetPassword /></Suspense>} />
         <Route path="/verify" element={<Suspense fallback={null}><VerifyEmail /></Suspense>} />
         <Route path="/certificate/:code" element={<Certificate />} />
+        {['/terms', '/privacy', '/refunds', '/contact'].map((p) => <Route key={p} path={p} element={<Suspense fallback={null}><Legal /></Suspense>} />)}
         <Route element={<Guard />}>
           <Route path="/welcome" element={<Welcome />} />
           <Route element={<Layout />}>
@@ -314,6 +324,10 @@ export default function App() {
             <Route path="premium" element={<Premium />} />
             <Route path="ai" element={<AiScenarios />} />
             <Route path="drills" element={<DrillsPage />} />
+            <Route path="readiness" element={<Readiness />} />
+            <Route path="contests" element={<Contests />} />
+            <Route path="rooms" element={<Rooms />} />
+            <Route path="rooms/:id" element={<Room />} />
             <Route path="mocks" element={<MocksPage />} />
             <Route path="mocks/a/:aid" element={<MockRunner />} />
             <Route path="sheets" element={<SheetsPage />} />

@@ -8,6 +8,7 @@ import { JourneyMap } from '../components/JourneyMap';
 import { Confirm, Diff, Empty, ErrorBox, Field, Loading, PageHead } from '../components/ui';
 import { Select } from '../components/Select';
 import { StudioStoreManager } from './Store';
+import { CouponManager, type Coupon } from './StudioCoupons';
 import { StudioMocksManager } from './Practice';
 import { LoreSettings } from '../components/LoreIntro';
 import { StudioChallengesManager, StudioEventsManager } from './StudioChallenges';
@@ -284,7 +285,7 @@ export function StudioColleges() {
 /** Members, payments, and manual grants (useful before payments are switched on, or for comps). */
 export function StudioPremium() {
   const { toast } = useSession();
-  const { data, error, loading, reload } = useApi<{ configured: boolean; members: any[]; payments: any[]; sharing: { id: number; name: string; email: string; networks: number }[] }>('/admin/premium');
+  const { data, error, loading, reload } = useApi<{ configured: boolean; members: any[]; payments: any[]; coupons: Coupon[]; sharing: { id: number; name: string; email: string; networks: number }[] }>('/admin/premium');
   const [email, setEmail] = useState(''), [days, setDays] = useState('30');
   const grant = async (d: number) => { try { const r = await api('/admin/premium/grant', { body: { email, days: d } }); toast(r.premium_until ? `Premium until ${r.premium_until.slice(0, 10)}` : 'Premium removed'); setEmail(''); reload(); } catch (e: any) { toast(e.message, 'err'); } };
   return (
@@ -303,6 +304,7 @@ export function StudioPremium() {
             <TraceLeak />
           </section>
           <section className="space-y-6">
+            <CouponManager coupons={data!.coupons} reload={reload} />
             <div className="journal p-5"><p className="label">Active members ({data!.members.length})</p>
               {data!.members.length ? <ul className="divide-y divide-line/40 text-sm">{data!.members.map((m) => <li key={m.id} className="flex justify-between gap-2 py-2"><span className="truncate">{m.name} · <span className="text-muted">{m.email}</span></span><span className="shrink-0 text-muted">until {String(m.premium_until).slice(0, 10)}</span></li>)}</ul> : <p className="text-sm text-muted">No members yet.</p>}</div>
             {data!.sharing?.length > 0 && (

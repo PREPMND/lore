@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { scryptSync, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
@@ -162,6 +163,15 @@ export const requireAdmin=(req, res, next) =>
       : res.status(403).json({ error: 'The Question Studio is limited to admins.' }),
   );
 
+export const authEvents=new EventEmitter();
+const emit=(name, ...args) => {
+  try {
+    authEvents.emit(name, ...args);
+  } catch (e) {
+    console.error(name, e.message);
+  }
+};
+
 export const authRouter=Router();
 authRouter.post('/register', (req, res) => {
   const email=String(req.body?.email||'')
@@ -186,6 +196,7 @@ authRouter.post('/register', (req, res) => {
     hash(password),
     role,
   );
+  emit('registered', Number(r.lastInsertRowid), req.body);
   const user=prep('SELECT * FROM users WHERE id=?').get(r.lastInsertRowid);
   setSession(res, user);
   emailToken(user, 'verify');
@@ -222,6 +233,7 @@ authRouter.post('/verify', (req, res) => {
       error: 'This link has expired or was already used. Send a new one from your account.',
     });
   prep('UPDATE users SET email_verified=1 WHERE id=?').run(t.user_id);
+  emit('verified', t.user_id);
   res.json({ ok: true });
 });
 
@@ -251,6 +263,7 @@ authRouter.post('/reset', (req, res) => {
   prep(
     'UPDATE users SET password_hash=?, token_version=COALESCE(token_version,0)+1, email_verified=1 WHERE id=?',
   ).run(hash(password), t.user_id);
+  emit('verified', t.user_id);
   prep('DELETE FROM email_tokens WHERE user_id=? AND kind=? AND used_at IS NULL').run(
     t.user_id,
     'reset',

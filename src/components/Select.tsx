@@ -40,7 +40,8 @@ export function Select({ value, onChange, children, className = 'input', require
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => { if (!list.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false); };
-    const off = () => !sheet && setOpen(false); // the list is fixed-positioned, so close rather than drift on scroll
+    // the list is fixed-positioned, so it closes when the page scrolls away, but never for scrolling inside the list itself
+    const off = (e: Event) => { if (!sheet && !(e.target instanceof Node && list.current?.contains(e.target))) setOpen(false); };
     document.addEventListener('mousedown', away); window.addEventListener('resize', off); window.addEventListener('scroll', off, true);
     return () => { document.removeEventListener('mousedown', away); window.removeEventListener('resize', off); window.removeEventListener('scroll', off, true); };
   }, [open]);
@@ -62,7 +63,7 @@ export function Select({ value, onChange, children, className = 'input', require
   const items = (
     <ul ref={list} id={id} role="listbox" aria-label={ariaLabel || title} tabIndex={-1} onKeyDown={key} className="ui-select-list scroll-theme">
       {opts.map((o, i) => (
-        <li key={o.value + i} data-i={i} role="option" aria-selected={o.value === val} onMouseEnter={() => setActive(i)} onClick={() => pick(o)}
+        <li key={o.value + i} data-i={i} role="option" aria-selected={o.value === val} onMouseMove={() => i !== active && setActive(i)} onClick={() => pick(o)}
           className={`ui-select-opt ${i === active ? 'is-active' : ''} ${o.value === val ? 'is-chosen' : ''}`}>
           <span className="truncate">{o.label}</span>{o.value === val && <span aria-hidden>✓</span>}
         </li>

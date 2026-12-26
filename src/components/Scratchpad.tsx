@@ -28,6 +28,11 @@ export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, 
   const [edTheme, setEdTheme] = useState(() => { try { return localStorage.getItem('dsa-editor-theme') || 'world'; } catch { return 'world'; } });
   const pickEdTheme = (t: string) => { setEdTheme(t); try { localStorage.setItem('dsa-editor-theme', t); } catch { /* ignore */ } };
   const hasStarter = !!starter(lang);
+  const saved = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  const [font, setFontState] = useState(() => Math.min(22, Math.max(11, +saved('dsa-ed-font', '14') || 14)));
+  const [wrap, setWrapState] = useState(() => saved('dsa-ed-wrap', '0') === '1');
+  const setFont = (n: number) => { const v = Math.min(22, Math.max(11, n)); setFontState(v); try { localStorage.setItem('dsa-ed-font', String(v)); } catch { /* ignore */ } };
+  const setWrap = (w: boolean) => { setWrapState(w); try { localStorage.setItem('dsa-ed-wrap', w ? '1' : '0'); } catch { /* ignore */ } };
 
   const changeLang = (l: Lang) => {
     // untouched = empty, or exactly some language's starter (also covers code saved under another language)
@@ -51,18 +56,19 @@ export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, 
 
   return (
     <section className={`scratchpad card flex flex-col overflow-hidden ${fill ? 'h-full' : ''}`} data-ed={edTheme} aria-label="Practice editor">
-      <header className="flex flex-wrap items-center gap-2 border-b border-line/60 px-4 py-2.5">
-        <span className="h-display mr-auto text-sm">Practice</span>
-        <span className="text-xs text-muted" aria-live="polite">{state === 'saving' ? 'Saving…' : state === 'dirty' ? 'Unsaved' : 'Saved · nothing runs or checks'}</span>
+      <header className="ed-toolbar">
+        <span className="ed-state" aria-live="polite" title="Your code is saved to your account. Nothing is run or checked.">{state === 'saving' ? 'Saving…' : state === 'dirty' ? 'Unsaved' : 'Saved'}</span>
         <Select className="input !w-auto !py-1 text-xs" value={edTheme} onChange={(e) => pickEdTheme(e.target.value)} aria-label="Editor colours" title="Editor colours">
           <option value="world">Editor: match world</option><option value="calm">Editor: calm dark</option><option value="light">Editor: soft light</option><option value="mono">Editor: plain mono</option>
         </Select>
         <Select className="input !w-auto !py-1 text-xs" value={lang} onChange={(e) => changeLang(e.target.value as Lang)} aria-label="Language">{LANGS.map((l) => <option key={l}>{l}</option>)}</Select>
+        <span className="ed-size" role="group" aria-label="Text size"><button type="button" onClick={() => setFont(font - 1)} disabled={font <= 11} aria-label="Smaller text">A−</button><span aria-live="polite">{font}</span><button type="button" onClick={() => setFont(font + 1)} disabled={font >= 22} aria-label="Bigger text">A+</button></span>
+        <button type="button" className={`btn-ghost !min-h-8 !px-3 !text-xs ${wrap ? '!border-gold !text-gold' : ''}`} aria-pressed={wrap} onClick={() => setWrap(!wrap)} title="Wrap long lines">Wrap</button>
         {hasStarter && <button className="btn-ghost !min-h-8 !px-3 !text-xs" onClick={() => ed.current?.load(starter(lang))} title="Replace the editor contents with the starter code">Reset</button>}
         <button className="btn-ghost !min-h-8 !px-3 !text-xs" onClick={() => navigator.clipboard.writeText(code).then(() => toast('Copied to clipboard'), () => toast('Copy failed', 'err'))}>Copy</button>
         {sourceUrl && <a className="btn-ghost !min-h-8 !px-3 !text-xs" href={sourceUrl} target="_blank" rel="noreferrer">Submit on source ↗</a>}
       </header>
-      <CodeEditor ref={ed} value={seed} lang={lang} onChange={setCode} label={`${lang} solution`}
+      <CodeEditor ref={ed} value={seed} lang={lang} onChange={setCode} label={`${lang} solution`} fontSize={font} wrap={wrap}
         placeholder={hasStarter ? undefined : 'Write your solution here. Nothing is checked or run.'}
         className={`relative ${fill ? 'min-h-0 flex-1' : 'h-[min(62vh,560px)]'}`} />
     </section>

@@ -208,6 +208,9 @@ try {
     "UPDATE content.questions SET origin='imported' WHERE source='leetcode' AND (approach IS NULL OR approach='')",
   );
 } catch {}
+try {
+  db.exec('ALTER TABLE content.questions ADD COLUMN rewritten TEXT');
+} catch {}
 export const freshContent=
   !db.prepare('SELECT COUNT(*) c FROM topics').get().c&&existsSync(SNAPSHOT_FILE);
 if (!freshContent&&!db.prepare('SELECT COUNT(*) c FROM topics').get().c) {

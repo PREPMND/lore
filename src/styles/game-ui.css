@@ -358,3 +358,4 @@ html:fullscreen .workspace { height: calc(100vh - 16px); }
   .workspace-bar .ws-focus { display: none; }
 }
 .home-avatar { margin: 18px 18px 22px; } .home-avatar-gem { right: -8px; bottom: -6px; z-index: 2; }
+.site-page { position: relative; z-index: 1; background: linear-gradient(180deg, var(--surface), var(--bg) 420px); }

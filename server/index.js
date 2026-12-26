@@ -31,6 +31,10 @@ import { lore, loreAdmin } from './lore.js';
 import { team } from './team.js';
 import { insights } from './insights.js';
 import { drills } from './drills.js';
+import { growth } from './growth.js';
+import { contests, calendarFeed } from './contests.js';
+import { rooms } from './rooms.js';
+import { publicApi, publicPages } from './public.js';
 import { watermark, allowView, noteNetwork } from './guard.js';
 import './indexes.js';
 import compression from 'compression';
@@ -61,7 +65,7 @@ app.use('/api', (req, res, next) => {
 app.use((req, res, next) => {
   res.set(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")',
+    'camera=(), microphone=(self), geolocation=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")',
   );
   next();
 });
@@ -128,6 +132,13 @@ app.use(['/api/premium/order', '/api/premium/order-item'], limiter(60, 20, byUse
 app.use('/api/ai/scenario', limiter(60, 30, byUser));
 app.use('/api/ai/potion', limiter(10, 10, byUser));
 app.use('/api/drills', limiter(60, 240, byUser));
+app.use('/api/public/drill', limiter(60, 60));
+app.use('/api/premium/coupon', limiter(60, 15, byUser));
+app.use('/api/contests/sync', limiter(60, 6, byUser));
+app.use('/calendar', limiter(60, 120));
+app.use('/api/rooms', limiter(1, 90, byUser));
+app.use('/api/rooms/slots', limiter(60, 20, byUser));
+app.use('/api/rooms/ice', limiter(60, 30, byUser));
 app.use('/api/champions/chat', limiter(1, 30, byUser));
 
 app.post('/api/premium/webhook', ...premiumWebhook);
@@ -171,6 +182,12 @@ app.get('/api/health', (req, res) => {
 });
 app.use('/api/auth', authRouter);
 app.use('/api/drills', drills);
+app.use('/api/public', publicApi);
+app.use(publicPages);
+app.use('/api', growth);
+app.use('/api/contests', contests);
+app.use(calendarFeed);
+app.use('/api/rooms', rooms);
 
 const all=(sql, ...p) => prep(sql).all(...p);
 const get=(sql, ...p) => prep(sql).get(...p);
@@ -187,6 +204,34 @@ const log=(uid, kind, { question_id=null, topic_id=null, detail=null }={}) =>
     topic_id,
     detail,
   );
+
+const hideImported=(q) => {
+  if (q.origin==='imported')
+    Object.assign(q, {
+      statement: '',
+      examples: [],
+      constraints: '',
+      io_desc: '',
+      hints: [],
+      text_removed: true,
+    });
+  return q;
+};
+const WORDING=['statement', 'examples', 'constraints', 'io_desc', 'hints'];
+const noteRewrite=(prev, id) => {
+  if (prev?.origin!=='imported') return;
+  const q=get('SELECT * FROM questions WHERE id=?', id);
+  const empty=(v) => !v||v==='[]';
+  const ours=new Set((prev.rewritten||'').split(','));
+  for (const k of WORDING) if (empty(q[k])||q[k]!==prev[k]) ours.add(k);
+  const done=WORDING.every((k) => ours.has(k))&&!empty(q.statement);
+  run(
+    'UPDATE questions SET rewritten=?, origin=? WHERE id=?',
+    [...ours].filter(Boolean).join(','),
+    done ? 'original' : 'imported',
+    id,
+  );
+};
 
 export const SOLVED=['solved_independent', 'solved_hints', 'mastered'];
 const solvedSql=`('${SOLVED.join("','")}')`;
@@ -352,6 +397,7 @@ app.get('/api/questions/:id', requireUser, (req, res) => {
   const progress=parse(
     get('SELECT * FROM progress WHERE user_id=? AND question_id=?', uid, q.id),
   );
+  hideImported(q);
   const variants=all(
     `SELECT * FROM variants WHERE question_id=? ${req.user.role==='admin'&&req.query.preview ? '' : "AND status='published'"} ORDER BY id`,
     q.id,
@@ -1002,7 +1048,10 @@ function compose(req, res) {
   db.exec('BEGIN');
   try {
     const qid=id||Number(upsert('questions', Q_FIELDS, norm(qb, Q_FIELDS)).lastInsertRowid);
-    if (id) upsert('questions', Q_FIELDS, norm(qb, Q_FIELDS), id);
+    if (id) {
+      upsert('questions', Q_FIELDS, norm(qb, Q_FIELDS), id);
+      noteRewrite(prev, id);
+    }
     const keep=[];
     for (const v of vs) {
       const data=norm(v, V_FIELDS);
@@ -1159,6 +1208,7 @@ const saveQuestion=(req, res) => {
     return res.status(400).json({ error: 'Please fix the highlighted fields.', errors });
   try {
     const r=upsert('questions', Q_FIELDS, data, id);
+    if (id) noteRewrite(prev, id);
     res.json({ id: id||Number(r.lastInsertRowid) });
   } catch (e) {
     if (/UNIQUE/.test(e.message))
@@ -1463,3 +1513,13 @@ if (existsSync('dist')) {
 }
 const port=process.env.PORT||4000;
 app.listen(port, () => console.log(`DSA Expedition API on :${port}`));
+
+const awake=process.env.KEEP_AWAKE_URL||process.env.RENDER_EXTERNAL_URL;
+if (awake)
+  setInterval(
+    () =>
+      fetch(`${awake.replace(/\/$/, '')}/api/health`, { signal: AbortSignal.timeout(20000) }).catch(
+        (e) => console.error('keep awake', e.message),
+      ),
+    10*60e3,
+  ).unref();

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate , Link } from 'react-router-dom';
+import { Navigate, Link, useSearchParams } from 'react-router-dom';
 import { api, useSession } from '../lib';
 import { THEMES } from '../themes';
 import type { ThemeId, User } from '../types';
@@ -7,7 +7,8 @@ import { AmbientWorld } from '../world/WorldExplorer';
 
 export default function Login() {
   const { user, setUser, setTheme, theme } = useSession();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<'login' | 'register'>(params.get('new') ? 'register' : 'login');
   const [form, setForm] = useState({ email: '', password: '', name: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,7 +17,9 @@ export default function Login() {
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
     try {
-      let u = await api<User>(`/auth/${mode}`, { body: form });
+      let ref = ''; try { ref = localStorage.getItem('dsa-ref') || ''; } catch { /* storage unavailable */ }
+      let u = await api<User>(`/auth/${mode}`, { body: mode === 'register' && ref ? { ...form, ref } : form });
+      if (mode === 'register') try { localStorage.removeItem('dsa-ref'); } catch { /* storage unavailable */ }
       if (mode === 'register') u = await api<User>('/auth/me', { method: 'PATCH', body: { theme } });
       else setTheme(u.theme);
       setUser(u);
@@ -50,6 +53,7 @@ export default function Login() {
           {err && <p className="mt-4 text-sm text-danger" role="alert">{err}</p>}
           {mode === 'login' && <p className="mt-2 text-right text-xs"><Link to="/forgot" className="text-muted hover:text-accent">Forgot password?</Link></p>}
           <button className="btn-primary mt-6 w-full" disabled={busy}>{busy ? 'One moment…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
+          {mode === 'register' && <p className="mt-3 text-center text-xs text-muted">By joining you agree to the <Link to="/terms" className="underline">terms</Link> and <Link to="/privacy" className="underline">privacy policy</Link>.</p>}
           <p className="mt-4 text-center text-sm text-muted">
             {mode === 'login' ? 'New here?' : 'Already have an account?'}{' '}
             <button type="button" className="text-accent hover:underline" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setErr(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button>

@@ -16,7 +16,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const KEY_SECRET = 'test_key_secret', HOOK_SECRET = 'test_hook_secret', JWT_SECRET = 'x'.repeat(48);
 const env = {
   ...process.env, NODE_ENV: 'production', PORT: String(PORT), JWT_SECRET,
-  AUTH_RATE_LIMIT: '90', PRIVATE_DIR: join(dir, 'private'), DAILY_QUESTION_LIMIT: '5', USER_DB_PATH: join(dir, 'users.db'), CONTENT_DB_PATH: join(dir, 'content.db'), ADMIN_EMAILS: 'admin@test.local', OWNER_KEY: 'owner-key-for-tests', SNAPSHOT_TOKEN: 'snapshot-token-for-the-tests-0123',
+  AUTH_RATE_LIMIT: '90', CONTESTS_FETCH: '0', PRIVATE_DIR: join(dir, 'private'), DAILY_QUESTION_LIMIT: '5', USER_DB_PATH: join(dir, 'users.db'), CONTENT_DB_PATH: join(dir, 'content.db'), ADMIN_EMAILS: 'admin@test.local', OWNER_KEY: 'owner-key-for-tests', SNAPSHOT_TOKEN: 'snapshot-token-for-the-tests-0123',
   RAZORPAY_KEY_ID: 'rzp_test_dummy', RAZORPAY_KEY_SECRET: KEY_SECRET, RAZORPAY_WEBHOOK_SECRET: HOOK_SECRET,
 };
 let server, serverLog = '';
@@ -592,6 +592,137 @@ test('pattern drills are Premium: four hidden scenarios, graded once each, in or
   const ok = await admin.call('POST', `/api/drills/${s.body.id}/answer`, { index: 1, guess: '' });
   assert.equal(ok.body.verdict, 'timeout');
   assert.equal((await other.call('POST', `/api/drills/${s.body.id}/answer`, { index: 2, guess: 'x' })).status === 200, false, "someone else's drill");
+});
+
+test('visitors can try the drill and read public scenarios, and nothing else', async () => {
+  const guest = client();
+  const d = await guest.call('POST', '/api/public/drill', {});
+  assert.equal(d.status, 200); assert.equal(d.body.items.length, 3);
+  assert.deepEqual(Object.keys(d.body.items[0]).sort(), ['scenario', 'statement', 'title', 'token']);
+  const a = await guest.call('POST', '/api/public/drill/answer', { token: d.body.items[0].token, guess: 'zzz' });
+  assert.equal(a.body.verdict, 'off'); assert.ok(a.body.pattern && a.body.summary);
+  assert.equal((await guest.call('POST', '/api/public/drill/answer', { token: d.body.items[0].token, guess: a.body.pattern })).body.verdict, 'spot_on');
+  assert.equal((await guest.call('POST', '/api/public/drill/answer', { token: 'nope', guess: 'x' })).status, 400);
+  const map = await (await fetch(BASE + '/sitemap.xml')).text();
+  const path = /<loc>[^<]*(\/practice\/[^<]+)<\/loc>/.exec(map)[1];
+  const page = await fetch(BASE + path); assert.equal(page.status, 200);
+  const html = await page.text(); assert.match(html, /<h1>/); assert.ok(!html.includes('leetcode.com'));
+  assert.equal((await fetch(BASE + '/practice/not-real-99999')).status, 404);
+  assert.equal((await guest.call('GET', '/api/readiness')).status, 401);
+});
+
+test("imported LeetCode wording is never served to learners, and rewriting it makes it ours", async () => {
+  const c = contentDb();
+  const id = c.prepare("SELECT id FROM questions WHERE source_id='climbing-stairs'").get().id;
+  c.prepare("UPDATE questions SET origin='imported', statement='THEIR WORDS', constraints='THEIR LIMITS', hints='[]', examples='[]', io_desc='' WHERE id=?").run(id); c.close();
+  const fresh = client();
+  await fresh.call('POST', '/api/auth/register', { email: 'wording@test.local', password: 'correct-horse' });
+  const q = await fresh.call('GET', '/api/questions/' + id);
+  assert.equal(q.status, 200); assert.ok(q.body.question.text_removed); assert.ok(!JSON.stringify(q.body).includes('THEIR')); assert.ok(q.body.variants.length);
+  await admin.call('PUT', '/api/admin/questions/' + id, { statement: 'Our own statement.' });
+  assert.ok((await fresh.call('GET', '/api/questions/' + id)).body.question.text_removed, 'their constraints are still there');
+  await admin.call('PUT', '/api/admin/questions/' + id, { constraints: 'n up to 45' });
+  assert.equal((await fresh.call('GET', '/api/questions/' + id)).body.question.statement, 'Our own statement.');
+});
+
+test('an invite rewards both people once, and only after the email is confirmed', async () => {
+  const inviter = client(), friend = client();
+  await inviter.call('POST', '/api/auth/register', { email: 'inviter@test.local', password: 'correct-horse' });
+  const ref = (await inviter.call('GET', '/api/referral')).body.url.split('ref=')[1];
+  await friend.call('POST', '/api/auth/register', { email: 'friend@test.local', password: 'correct-horse', ref });
+  assert.equal((await friend.call('GET', '/api/auth/me')).body.plan, 'free');
+  await friend.call('POST', '/api/auth/verify', { token: await mailedToken('friend@test.local', 'verify') });
+  const until = (await friend.call('GET', '/api/auth/me')).body.premium_until;
+  assert.equal((await inviter.call('GET', '/api/auth/me')).body.plan, 'premium'); assert.ok(until);
+  await friend.call('POST', '/api/auth/forgot', { email: 'friend@test.local' });
+  await friend.call('POST', '/api/auth/reset', { token: await mailedToken('friend@test.local', 'reset'), password: 'another-horse' });
+  assert.equal((await friend.call('GET', '/api/auth/me')).body.premium_until, until, 'no second reward');
+  assert.equal((await inviter.call('GET', '/api/referral')).body.earned, 7);
+});
+
+test('codes: admin-made, limited, one use per person, recorded only when paid; the pass is once per account', async () => {
+  const buyer = client();
+  const reg = await buyer.call('POST', '/api/auth/register', { email: 'code-buyer@test.local', password: 'correct-horse' });
+  assert.equal(reg.status, 200, JSON.stringify(reg.body));
+  assert.equal((await buyer.call('POST', '/api/admin/premium/coupons', { code: 'HACK100', kind: 'days', value: 90, max_uses: 1 })).status, 403);
+  assert.equal((await admin.call('POST', '/api/admin/premium/coupons', { code: 'all', kind: 'percent', value: 100 })).status, 400);
+  assert.equal((await admin.call('POST', '/api/admin/premium/coupons', { code: 'club20', kind: 'percent', value: 20, max_uses: 1 })).status, 200);
+  assert.equal((await admin.call('POST', '/api/admin/premium/coupons', { code: 'FREE7', kind: 'days', value: 7, max_uses: 1 })).status, 200);
+  assert.equal((await buyer.call('POST', '/api/premium/coupon', { code: 'FREE7' })).status, 403, 'unconfirmed email');
+  await buyer.call('POST', '/api/auth/verify', { token: await mailedToken('code-buyer@test.local', 'verify') });
+  assert.equal((await buyer.call('POST', '/api/premium/coupon', { code: 'free7' })).body.value, 7);
+  assert.equal((await buyer.call('POST', '/api/premium/coupon', { code: 'FREE7' })).status, 400, 'used');
+  assert.equal((await buyer.call('POST', '/api/premium/coupon', { code: 'CLUB20' })).body.value, 20);
+  const db = userDb(), uid = db.prepare("SELECT id FROM users WHERE email='code-buyer@test.local'").get().id;
+  db.prepare("INSERT INTO payments (user_id, order_id, plan, amount, currency, coupon) VALUES (?,'order_pass','placement',23920,'INR','CLUB20')").run(uid);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM coupon_uses WHERE code='CLUB20'").get().n, 0);
+  const body = { razorpay_order_id: 'order_pass', razorpay_payment_id: 'pay_pass', razorpay_signature: sign('order_pass|pay_pass', KEY_SECRET) };
+  const before = Date.parse((await buyer.call('GET', '/api/auth/me')).body.premium_until.replace(' ', 'T') + 'Z');
+  const r = await buyer.call('POST', '/api/premium/verify', body); assert.equal(r.status, 200);
+  assert.equal(Math.round((Date.parse(r.body.premium_until.replace(' ', 'T') + 'Z') - before) / 864e5), 90);
+  assert.equal((await buyer.call('POST', '/api/premium/verify', body)).body.premium_until, r.body.premium_until, 'settles once');
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM coupon_uses WHERE code='CLUB20'").get().n, 1); db.close();
+  assert.equal((await buyer.call('POST', '/api/premium/order', { plan: 'placement' })).status, 409, 'one pass per account');
+  assert.equal((await other.call('POST', '/api/premium/order', { plan: 'monthly', coupon: 'CLUB20' })).status, 400, 'limit reached');
+});
+
+test('readiness starts at zero and rises with a solved problem', async () => {
+  const me = client();
+  await me.call('POST', '/api/auth/register', { email: 'ready@test.local', password: 'correct-horse' });
+  const a = (await me.call('GET', '/api/readiness')).body;
+  assert.equal(a.score, 0); assert.ok(a.next.length);
+  await me.call('POST', `/api/questions/${a.next[0].id}/progress`, { status: 'solved_independent' });
+  const b = (await me.call('GET', '/api/readiness')).body;
+  assert.ok(b.score > 0); assert.ok(!b.next.some((q) => q.id === a.next[0].id));
+});
+
+test('next-for-you picks come with reasons and skip what is already solved', async () => {
+  const me = client();
+  await me.call('POST', '/api/auth/register', { email: 'next@test.local', password: 'correct-horse' });
+  const a = (await me.call('GET', '/api/next')).body;
+  assert.ok(a.items.length > 0); assert.ok(a.items.every((q) => q.reason && q.title && q.difficulty));
+  await me.call('POST', '/api/questions/' + a.items[0].id + '/progress', { status: 'solved_independent' });
+  assert.ok(!(await me.call('GET', '/api/next')).body.items.some((q) => q.id === a.items[0].id));
+});
+
+test('contest calendar link serves an ics feed and stops working when revoked', async () => {
+  const me = client();
+  await me.call('POST', '/api/auth/register', { email: 'cal@test.local', password: 'correct-horse' });
+  const u = userDb(); u.prepare("INSERT OR REPLACE INTO contests (site, id, name, kind, start_at, duration_s, url, estimated) VALUES ('cf','9999','Test Round','div2',?,7200,'https://codeforces.com/contests/9999',0)").run(Math.floor(Date.now() / 1000) + 86400); u.close();
+  assert.ok((await me.call('GET', '/api/contests')).body.contests.some((c) => c.id === '9999'));
+  const made = (await me.call('POST', '/api/contests/calendar', { sites: ['cf'] })).body;
+  const path = new URL(made.url).pathname;
+  const ics = await me.call('GET', path);
+  assert.equal(ics.status, 200); assert.match(ics.body, /BEGIN:VCALENDAR/); assert.match(ics.body, /Test Round/); assert.match(ics.body, /TRIGGER:-PT30M/);
+  await me.call('DELETE', '/api/contests/calendar');
+  assert.equal((await me.call('GET', path)).status, 404);
+  assert.equal((await me.call('PUT', '/api/contests/digest', { on: true })).status, 403);
+  for (const p of ['/api/contests/mine', '/api/contests/progress', '/api/contests/next', '/api/contests/summary']) assert.equal((await me.call('GET', p)).status, 200, p);
+});
+
+test('a mock slot can be booked by exactly one person when many try at once', async () => {
+  const host = client(), rivals = Array.from({ length: 8 }, () => client());
+  await host.call('POST', '/api/auth/register', { email: 'mockhost@test.local', password: 'correct-horse' });
+  for (const [i, c] of rivals.entries()) await c.call('POST', '/api/auth/register', { email: `rival${i}@test.local`, password: 'correct-horse' });
+  const u = userDb(); u.exec("UPDATE users SET email_verified=1 WHERE email LIKE 'mockhost@%' OR email LIKE 'rival%'"); u.close();
+  const slot = await host.call('POST', '/api/rooms/slots', { start_at: Math.floor(Date.now() / 1000) + 3600, level: 'Easy' });
+  assert.equal(slot.status, 200);
+  const results = await Promise.all(rivals.map((c) => c.call('POST', `/api/rooms/slots/${slot.body.id}/claim`)));
+  const won = results.filter((r) => r.status === 200);
+  assert.equal(won.length, 1); assert.ok(results.filter((r) => r.status === 409).length === rivals.length - 1);
+  const winner = rivals[results.indexOf(won[0])], rid = won[0].body.room_id;
+  assert.equal((await rivals[results.indexOf(won[0]) === 0 ? 1 : 0].call('GET', `/api/rooms/${rid}`)).status, 403);
+  assert.equal((await host.call('GET', `/api/rooms/${rid}/kit`)).status, 403);
+  await host.call('POST', `/api/rooms/${rid}/join`); await winner.call('POST', `/api/rooms/${rid}/join`);
+  const room = (await host.call('GET', `/api/rooms/${rid}`)).body;
+  assert.equal(room.phase.half, 1); assert.equal(room.you_lead, true);
+  assert.equal((await host.call('GET', `/api/rooms/${rid}/kit`)).status, 200);
+  assert.equal((await winner.call('GET', `/api/rooms/${rid}/kit`)).status, 403);
+  const peer = (await winner.call('GET', `/api/rooms/${rid}`)).body.members.find((m) => m.role === 'a').id;
+  assert.equal((await winner.call('POST', `/api/rooms/${rid}/signal`, { to: peer, kind: 'offer', body: '{"sdp":1}' })).status, 200);
+  const polled = (await host.call('GET', `/api/rooms/${rid}/poll`)).body;
+  assert.equal(polled.signals.length, 1); assert.equal(polled.signals[0].kind, 'offer');
+  assert.equal((await host.call('GET', `/api/rooms/ice/servers`)).body.relay, false);
 });
 
 // keep last: it uses up the sign-in allowance for this IP

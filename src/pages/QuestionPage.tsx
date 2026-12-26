@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, useApi, useSession, STATUS_META, relDays, fmtDate } from '../lib';
 import type { Notes, Progress, Question, Status, Variant } from '../types';
@@ -7,6 +8,8 @@ import { Confirm, Diff, ErrorBox, Loading, StatusPill } from '../components/ui';
 import { PixelIcon, type IconName } from '../components/Icons';
 import { Scratchpad } from '../components/Scratchpad';
 import { WorkspaceDecor, RevealFx } from '../components/ThemeArt';
+import { Split } from '../components/Split';
+import { ScratchNotes } from '../components/ScratchNotes';
 
 const SOURCE_NAME: Record<string, string> = { leetcode: 'LeetCode', codeforces: 'Codeforces', original: 'Original' };
 const NOTE_FIELDS: [keyof Notes, string, string][] = [
@@ -25,11 +28,13 @@ function useCountdown(target: number | null) {
 
 export default function QuestionPage() {
   const { id } = useParams();
-  const { toast, user } = useSession();
+  const { toast, user, lite, setLite } = useSession();
+  const [wideScreen, setWideScreen] = useState(() => matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => { const m = matchMedia('(min-width: 1024px)'), on = () => setWideScreen(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   const [tab, setTab] = useState<'desc' | 'approach' | 'journal' | 'revision' | 'code'>('desc');
   const [params] = useSearchParams();
   const navTo = useNavigate();
-  const focus = params.get('focus') === '1'; // focus mode: rail hidden, editor centre stage, problem in a drawer
+  const focus = params.get('focus') === '1'; // wide layout: rail hidden, editor centre stage, problem in a drawer
   const [drawer, setDrawer] = useState(true);
   // true full screen: browser chrome gone, workspace in focus mode
   const [isFull, setIsFull] = useState(!!document.fullscreenElement);
@@ -127,13 +132,13 @@ export default function QuestionPage() {
         ) : q.source_url && <a href={q.source_url} target="_blank" rel="noreferrer" className="btn-primary !min-h-8 !text-xs">Solve on {SOURCE_NAME[q.source] || 'source'} ↗</a>}
         {focus && <button className="btn-ghost !min-h-8 !text-xs max-lg:!hidden" onClick={() => setDrawer(!drawer)} aria-pressed={drawer}>{drawer ? 'Hide problem' : 'Show problem'}</button>}
         <button className="btn-ghost !min-h-8 !px-2.5 !text-xs" onClick={toggleFull} title={isFull ? 'Exit full screen' : 'Full screen'} aria-pressed={isFull}>{isFull ? '⤡ Exit full screen' : '⤢ Full screen'}</button>
-        <Link to={focus ? `/questions/${id}` : `/questions/${id}?focus=1`} className={`ws-focus ${focus ? 'btn-primary !min-h-8 !text-xs' : 'btn-ghost !min-h-8 !text-xs'}`} title={focus ? 'Exit focus mode (Esc)' : 'Focus mode: editor centre stage'}>{focus ? 'Exit focus' : 'Focus'}</Link>
+        <Link to={focus ? `/questions/${id}` : `/questions/${id}?focus=1`} className={`ws-focus ${focus ? 'btn-primary !min-h-8 !text-xs' : 'btn-ghost !min-h-8 !text-xs'}`} title={focus ? 'Back to the normal layout (Esc)' : 'Hide the sidebar: editor centre stage'}>{focus ? 'Exit wide' : 'Wide'}</Link>
+        <button className={`btn-ghost !min-h-8 !px-2.5 !text-xs ${lite ? '!border-gold !text-gold' : ''}`} aria-pressed={lite} onClick={() => setLite(!lite)} title="Focus mode: no decorations or effects, plain colours">Focus</button>
         {user?.role === 'admin' && <Link to={`/studio/q/${id}`} className="btn-ghost !min-h-8 !px-2.5 !text-xs" title="Edit in Studio"><PixelIcon name="quill" size={12} /></Link>}
       </header>
 
-      <div className={`workspace-split relative ${focus ? (drawer ? 'is-drawer' : 'no-drawer') : ''}`}>
-        {/* left: reading + tabs */}
-        <section className={`workspace-pane ${focus && !drawer ? 'lg:invisible' : ''}`}>
+      <WorkspaceSplit wide={wideScreen} focus={focus} drawer={drawer} reading={
+        <section className={`workspace-pane h-full ${focus && !drawer ? 'lg:invisible' : ''}`}>
           <nav className="workspace-tabs" role="tablist">
             {TABS.map(([k, l], i) => [
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}><PixelIcon name={TAB_ICON[k]} size={13} className="mr-1.5 inline -mt-0.5" />{l}{k === 'revision' && p?.revision_due ? <span className="ml-1.5 text-danger">●</span> : null}</button>,
@@ -151,7 +156,9 @@ export default function QuestionPage() {
                   </div>
                 )}
                 <article className="paper p-6 md:p-8">
-                  {showScenario ? <Reading doc={v} key={v.id} /> : <Reading doc={q} key={q.id} />}
+                  {showScenario ? <Reading doc={v} key={v.id} /> : (q as any).text_removed
+                    ? <div><h2 className="h-display text-2xl">{q.title}</h2><p className="reading mt-3">The original statement belongs to {SOURCE_NAME[q.source] || 'its source'}, so read it there. The scenarios here are our own version of the same idea.</p>{q.source_url && <a className="btn-primary mt-5 inline-flex" href={q.source_url} target="_blank" rel="noreferrer">Read it on {SOURCE_NAME[q.source] || 'the source'} ↗</a>}</div>
+                    : <Reading doc={q} key={q.id} />}
                   {!q.source_url && revealed && <p className="mt-8 text-xs text-ink-muted">This question has no external link. Solve it in the editor, then record your result.</p>}
                 </article>
                 {revealed && (
@@ -219,13 +226,18 @@ export default function QuestionPage() {
               </div>
             )}
 
-            {tab === 'code' && <div className="h-[70vh] lg:hidden"><Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} /></div>}
+            {tab === 'code' && !wideScreen && createPortal(
+              <div className="editor-sheet" role="dialog" aria-label="Code editor">
+                <div className="editor-sheet-bar"><span className="min-w-0 flex-1 truncate font-semibold">{showScenario ? v.title : q.title}</span><button className="btn-primary !min-h-9 !py-1 text-sm" onClick={() => setTab('desc')}>Done</button></div>
+                <div className="min-h-0 flex-1"><Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} /></div>
+              </div>, document.body)}
           </div>
         </section>
-
-        {/* right: editor + how it went */}
-        <section className="workspace-pane max-lg:!hidden">
-          <div className="min-h-0 flex-1"><Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} /></div>
+      } coding={wideScreen &&
+        <section className="workspace-pane h-full">
+          <Split dir="y" storageKey="dsa-split-editor-v2" initial={0.86} min={0.35} max={0.95} label="Resize the editor and the notes" className="min-h-0 flex-1"
+            first={<Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} />}
+            second={<ScratchNotes key={q.id} id={q.id} />} />
           <div className="workspace-result">
             <span className="text-xs text-muted">How did it go?</span>
             {([['solved_independent', 'Solved alone'], ['solved_hints', 'With hints'], ['viewed_solution', 'Peeked'], ['attempted', 'Not yet']] as [Exclude<Status, null>, string][]).map(([s, l]) => (
@@ -234,7 +246,7 @@ export default function QuestionPage() {
             ))}
           </div>
         </section>
-      </div>
+      } />
 
       <WorkspaceDecor />
       <Confirm open={confirmReveal} onClose={() => setConfirmReveal(false)} title="Reveal the canonical problem?" confirm="Reveal"
@@ -242,4 +254,11 @@ export default function QuestionPage() {
       {revealFx && <RevealFx onDone={() => setRevealFx(false)} />}
     </div>
   );
+}
+
+/** Desktop: statement and editor side by side with a draggable divider (the wide layout keeps its drawer). Phones: one column. */
+function WorkspaceSplit({ wide, focus, drawer, reading, coding }: { wide: boolean; focus: boolean; drawer: boolean; reading: ReactNode; coding: ReactNode }) {
+  if (!wide) return <div className="workspace-split relative">{reading}</div>;
+  if (focus) return <div className={`workspace-split relative ${drawer ? 'is-drawer' : 'no-drawer'}`}>{reading}{coding}</div>;
+  return <Split dir="x" storageKey="dsa-split-workspace" initial={0.5} min={0.28} max={0.72} label="Resize the statement and the editor" className="workspace-split relative" first={reading} second={coding} />;
 }

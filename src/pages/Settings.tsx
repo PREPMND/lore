@@ -12,7 +12,7 @@ import { PageHead } from '../components/ui';
 import { LinkedAccounts } from '../components/LinkedAccounts';
 
 export default function Settings() {
-  const { user, setUser, toast } = useSession();
+  const { user, setUser, toast, lite, setLite } = useSession();
   const [reveal, setReveal] = useState(user!.reveal_minutes);
   const [name, setName] = useState(user!.name);
   const save = async (body: Partial<User>) => {
@@ -50,6 +50,10 @@ export default function Settings() {
             <button className="btn-ghost" disabled={reveal === user!.reveal_minutes} onClick={() => save({ reveal_minutes: reveal })}>Save</button>
           </div>
         </div>
+        <label className="flex items-center justify-between gap-4">
+          <span><span className="label">Focus mode</span><span className="text-sm text-muted">Hides decorations and effects and uses plain theme colours. Good for slow devices and deep work. A link ending in ?mode=lite turns it on too.</span></span>
+          <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={lite} onChange={(e) => setLite(e.target.checked)} />
+        </label>
         <label className="flex items-center justify-between gap-4">
           <span><span className="label">Reduced motion</span><span className="text-sm text-muted">Turns off transitions and animations. Your system setting is respected either way.</span></span>
           <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={!!user!.reduced_motion} onChange={(e) => save({ reduced_motion: e.target.checked ? 1 : 0 })} />

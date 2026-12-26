@@ -25,7 +25,7 @@ function Preview({ id }: { id: number }) {
   const { question: q, variants, progress } = data;
   const hidden = variants.length > 0 && !progress?.revealed_at;
   const v = variants[0];
-  const text = (hidden ? `${v.scenario}\n\n${v.statement}` : q.statement).trim();
+  const text = ((hidden || !q.statement) && v ? `${v.scenario}\n\n${v.statement}` : q.statement || 'The original statement is on its source site.').trim();
   return (
     <div className="fade-in flex h-full flex-col" key={id}>
       <div className="border-b border-line/50 p-6">

@@ -158,7 +158,7 @@ ai.post('/scenario', requireUser, async (req, res) => {
     qid=null;
   if (req.body?.question_id) {
     const qq=get(
-      "SELECT id, title, statement FROM questions WHERE id=? AND status='published' AND premium=0",
+      "SELECT id, title, CASE WHEN origin='imported' THEN '' ELSE statement END statement FROM questions WHERE id=? AND status='published' AND premium=0",
       +req.body.question_id,
     );
     if (!qq) return res.status(404).json({ error: 'Question not found.' });

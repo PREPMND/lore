@@ -36,6 +36,8 @@ interface Session {
   preview: ThemeId | null; setPreview: (t: ThemeId | null) => void;
   /** Whether this user may use a theme (free themes always; premium ones with Premium or a purchase). */
   canUse: (t: ThemeId) => boolean;
+  /** Focus mode: no ambient effects or decorations, plain theme colours, for low-power devices and deep work. */
+  lite: boolean; setLite: (on: boolean) => void;
 }
 const Ctx = createContext<Session>(null as any);
 export const useSession = () => useContext(Ctx);
@@ -50,6 +52,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const previewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // previews end on their own after 90 seconds
   const setPreview = (t: ThemeId | null) => { clearTimeout(previewTimer.current); setPreviewState(t); if (t) previewTimer.current = setTimeout(() => setPreviewState(null), 90e3); };
+  const [lite, setLiteState] = useState(() => { try { const m = new URLSearchParams(location.search).get('mode'); if (m === 'lite' || m === 'full') localStorage.setItem('dsa-lite', m === 'lite' ? '1' : '0'); return localStorage.getItem('dsa-lite') === '1'; } catch { return false; } });
+  const setLite = (on: boolean) => { setLiteState(on); try { localStorage.setItem('dsa-lite', on ? '1' : '0'); } catch { /* storage unavailable */ } };
+  useEffect(() => { if (lite) document.documentElement.dataset.lite = '1'; else delete document.documentElement.dataset.lite; }, [lite]);
   const [toasts, setToasts] = useState<{ id: number; msg: string; tone: string }[]>([]);
 
   const unlocked = (u: User | null, t: ThemeId) => !THEMES[t].premium || !!u?.unlocked?.some((id) => id === '*' || id === `theme:${t}`);
@@ -59,6 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = shown;
     try { localStorage.setItem('dsa-theme', theme); } catch { /* storage unavailable */ }
   }, [theme, shown]);
+  useEffect(() => { document.documentElement.dataset.plan = user?.plan === 'premium' ? 'premium' : 'free'; }, [user?.plan]);
   useEffect(() => { document.documentElement.dataset.motion = user?.reduced_motion ? 'reduced' : 'full'; }, [user?.reduced_motion]);
 
   const canUse = (t: ThemeId) => unlocked(user, t);
@@ -74,7 +80,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3500);
   };
   return (
-    <Ctx.Provider value={{ user, loading, setUser, theme: shown, setTheme, toast, preview, setPreview, canUse }}>
+    <Ctx.Provider value={{ user, loading, setUser, theme: shown, setTheme, toast, preview, setPreview, canUse, lite, setLite }}>
       {children}
       <div className="fixed bottom-20 right-4 z-50 flex flex-col gap-2 md:bottom-6" role="status" aria-live="polite">
         {toasts.map((t) => (

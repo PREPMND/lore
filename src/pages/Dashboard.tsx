@@ -3,6 +3,7 @@ import { Avatar as ProfileAvatar } from '../themes/avatars';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi, useSession, relDays, fmtDate } from '../lib';
+import { QuestBox, type QuestPick } from '../components/QuestBox';
 import { THEMES } from '../themes';
 import type { Activity, Topic, TopicLink } from '../types';
 import { WorldExplorer, Legend } from '../world/WorldExplorer';
@@ -89,7 +90,7 @@ export default function Dashboard() {
               <Link to="/arena" className="home-chip"><PixelIcon name="crown" size={13} />{sum?.week.rank ? `#${sum.week.rank} this week · ${sum.week.points} pts` : 'Not ranked this week'}</Link>
               <Link to="/exhibition" className="home-chip"><PixelIcon name="spark" size={13} />{sum?.sparks ?? 0} Sparks received</Link>
               <Link to="/awards" className="home-chip"><PixelIcon name="trophy" size={13} />{sum?.laurels ?? 0} laurels{sum?.claimable ? <span className="text-gold"> · claim a certificate</span> : ''}</Link>
-              {!premium && <Link to="/premium" className="home-chip !text-gold"><PixelIcon name="gem" size={13} />Premium</Link>}
+              {premium ? <Link to="/premium" className="member-tag foil"><PixelIcon name="gem" size={13} />Premium member</Link> : <Link to="/premium" className="home-chip !text-gold"><PixelIcon name="gem" size={13} />Premium</Link>}
             </div>
           </div>
         </div>
@@ -103,6 +104,10 @@ export default function Dashboard() {
         <Tile to="/questions" icon="lens" title="Quest log" sub={`${solved} of ${n('published')} solved`} />
         <Tile to="/arena" icon="crown" title={words.world === 'Pumpkin Hollow' ? 'Spooky summit' : 'Summit'} sub={sum?.week.rank ? `You're #${sum.week.rank} of ${sum.week.climbers}` : 'Climb the weekly board'} />
       </section>
+
+      <NextForYou />
+
+      <ContestStrip />
 
       <WhatsOn />
 
@@ -157,4 +162,24 @@ export default function Dashboard() {
       </section>
     </div>
   );
+}
+
+/** One line about contests: the next one, upsolves waiting, and weak tags. Opens the contest companion. */
+function ContestStrip() {
+  const { data } = useApi<{ next: { site: string; name: string; start_at: number } | null; upsolves: number; weak: number }>('/contests/summary');
+  if (!data) return null;
+  const h = data.next ? Math.max(0, Math.round((data.next.start_at - Date.now() / 1000) / 3600)) : 0;
+  const bits = [data.next && (h < 48 ? `${data.next.name} in ${h}h` : `${data.next.name} in ${Math.round(h / 24)} days`), data.upsolves ? `${data.upsolves} upsolve${data.upsolves > 1 ? 's' : ''}` : '', data.weak ? `${data.weak} weak topic${data.weak > 1 ? 's' : ''}` : ''].filter(Boolean);
+  return (
+    <Link to="/contests" className="card ct-strip">
+      <Medallion name="trophy" size={34} />
+      <span className="min-w-0 flex-1"><span className="h-display block text-base">Contests</span><span className="block truncate text-sm text-muted">{bits.join(' · ') || 'See what is coming up'}</span></span>
+      <PixelIcon name="chevronR" size={12} className="text-muted" />
+    </Link>
+  );
+}
+
+function NextForYou() {
+  const { data, loading } = useApi<{ items: QuestPick[]; level: string }>('/next');
+  return <QuestBox title="Next for you" icon="compass" items={data?.items} loading={loading} empty="You have solved everything we would suggest. Try a drill or a mock." action={<Link to="/readiness" className="text-sm font-semibold text-muted hover:text-text max-sm:hidden">Readiness</Link>} />;
 }

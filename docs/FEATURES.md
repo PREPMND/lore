@@ -14,6 +14,10 @@ Legend: 👤 learners · 🛡 admins · 💎 Premium.
 | Collections | Library → Collections | `src/pages/Collections.tsx` | Curated lists. |
 | Revision | Revision | `server/index.js` (revision routes), `src/pages/Revision.tsx` | Spaced review; synced solves can join the checklist. |
 | Solved log | Solved log | `src/pages/Solves.tsx`, `server/providers.js` | 👤 Link LeetCode/Codeforces in Settings, sync by hand. Solves stay forever. Unknown problems feed the admin's Requested list. |
+| Next for you (Quest box) | Expedition (home) | `/api/next` in `server/growth.js`, `src/components/QuestBox.tsx` | 4 to 5 picks with a one-line reason (due review, weak area, new pattern, your level). Shuffle shows the next set. The same box serves the interview picker and the contest warm-up. |
+| Workspace | Any question | `src/components/Split.tsx`, `ScratchNotes.tsx`, `CodeEditor.tsx` | Drag the divider between statement and editor, and between editor and custom input & notes. Sizes saved per device. Text size and word wrap. Full-screen editor on phones. |
+| Focus mode | Workspace button, Settings, `?mode=lite` | `lite` in `src/lib.tsx`, rules in `src/styles/finish.css` | Hides every decoration, effect and the intro; plain theme colours. Suggested once on reduced motion or slow connections. |
+| Interview readiness | Practice → Readiness | `server/growth.js`, `src/pages/Readiness.tsx` | Score per pattern (up to 3 solved each, less when reviews are overdue), what to solve next, a share card drawn in the browser, and the invite link. |
 | Pattern drills | Practice → Pattern drills | `server/drills.js`, `server/patterns.js`, `src/pages/Drills.tsx` | 💎 Four random scenarios, 60 seconds each: name the pattern in your own words. Verdicts: Spot on, Close, Partly there, Not quite, Time's up. A free matcher decides most answers (40 patterns with their names and families); an optional AI judge (`DRILL_AI_*`, any OpenAI-compatible free API) handles the rest, capped at 20 a day per person and `DRILL_AI_DAILY_LIMIT` for the site. Then the reveal: problem, topic, the pattern in plain words. Accuracy per pattern, weakest first. |
 | Mock OAs | Practice → Mock OAs | `server/practice.js`, `src/pages/Practice.tsx` | Timed sets, canonical problems hidden until submit. The question scrolls on its own, the editor stays put, full screen button. 🛡 sets in Experience Studio → Mock OAs. 💎 custom mocks. |
 | Revision sheets | Premium tools | `server/practice.js` | 💎 Printable notes. |
@@ -77,3 +81,20 @@ Legend: 👤 learners · 🛡 admins · 💎 Premium.
 | Auto-deploy | `.github/workflows/deploy.yml` | Every push to main updates the server (git pull, install, restart). Databases are never touched. |
 | Checks | `.github/workflows/ci.yml` | Typecheck, tests, `check:cosmetics`, build. |
 | Deploy kit | `Dockerfile`, `render.yaml`, `vercel.json` | Env and hosting are up to you; see `.env.example`. |
+
+## Getting people in, and paid plans
+
+| Feature | Where | Code | Notes |
+|---|---|---|---|
+| Landing page and free drill | `/` when signed out | `src/pages/Landing.tsx`, `server/public.js` | Three scenarios, no account, free matcher only. |
+| Public scenario pages | `/practice`, `/sitemap.xml`, `/robots.txt` | `server/public.js` | Plain HTML for search engines. The first `PUBLIC_SCENARIOS` (40) non-Premium scenarios only. |
+| Terms, Privacy, Refunds, Contact | Footer links | `src/pages/Legal.tsx` | Owner details come from `LEGAL_NAME` and `CONTACT_*`. |
+| Invites | Readiness page | `server/growth.js` | Both get 7 Premium days once the friend confirms their email. Up to 8 rewarded friends. |
+| Codes | 🛡 Store Studio → Premium | `server/coupons.js` | Percent off a plan, or free days. One use per person. |
+| Placement Pass | Premium page | `server/premium.js` | 90 days for `PLACEMENT_PAISE` (₹299), once per account. |
+| Keep awake | (server) | end of `server/index.js` | Pings its own public address every 10 minutes. |
+| LeetCode wording | (server) | `hideImported` in `server/index.js` | Imported statements are never sent to learners, mocks or the AI. Rewriting the text in Studio makes the question ours. |
+| Contests | Practice → Contests | `server/contests.js`, `src/pages/Contests.tsx` | Upcoming Codeforces, CodeChef, AtCoder and LeetCode contests (sites marked stale when unreachable); My contests with history and upsolve; Progress (ratings, solves per week, tag and topic coverage); Next for you with a warm-up before a contest. Home shows a one-line strip. |
+| Contest reminders | Contests → Reminders | `server/contests.js` | Private `.ics` link with a 30-minute alert, revocable; optional morning email for verified accounts. |
+| Study rooms | Practice → Rooms | `server/rooms.js`, `src/pages/Rooms.tsx`, `src/pages/Room.tsx`, `src/rooms/call.ts` | Voice rooms for 2–6 people with one shared editor (Yjs over WebRTC) and an optional problem. Confirmed accounts only. Free, nothing recorded. |
+| Mock interviews | Rooms → Mock interviews | `server/rooms.js` | Post a time or book one (only one person can get a slot); a private interviewer kit, 5/30/5-minute phases, a swap, then feedback. Standby pool for no-shows, and a reliability score. |

@@ -5,6 +5,7 @@ import { requireUser, requireAdmin } from './auth.js';
 import { getItem, grantItem, unlockedItems } from './store.js';
 import { grantAiPlus } from './ai.js';
 import { sharingSuspects, traceLeak } from './guard.js';
+import { checkCoupon, listCoupons, saveCoupon, setCouponActive, useCoupon } from './coupons.js';
 
 const all=(sql, ...p) => prep(sql).all(...p);
 const get=(sql, ...p) => prep(sql).get(...p);
@@ -27,6 +28,12 @@ db.exec(`CREATE TABLE IF NOT EXISTS payments (
 
 export const PLANS={
   monthly: { label: 'Monthly', days: 30, amount:+env('PREMIUM_MONTHLY_PAISE', '20000') },
+  placement: {
+    label: 'Placement Pass',
+    days: 90,
+    amount:+env('PLACEMENT_PAISE', '29900'),
+    once: true,
+  },
   yearly: { label: 'Yearly', days: 365, amount:+env('PREMIUM_YEARLY_PAISE', '199900') },
 };
 
@@ -60,6 +67,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS payments_payment_id ON payments(payment_id) WH
 try {
   db.exec('ALTER TABLE payments ADD COLUMN refunded_at TEXT');
 } catch {}
+try {
+  db.exec('ALTER TABLE payments ADD COLUMN coupon TEXT');
+} catch {}
 
 function settle(orderId, paymentId, paid=null) {
   const p=get('SELECT * FROM payments WHERE order_id=?', orderId);
@@ -84,6 +94,7 @@ function settle(orderId, paymentId, paid=null) {
     return null;
   }
 
+  if (changed&&p.coupon) useCoupon(p.coupon, p.user_id);
   if (ADDONS[p.plan]) {
     if (changed) grantAiPlus(p.user_id, ADDONS[p.plan].days);
     return get('SELECT premium_until FROM users WHERE id=?', p.user_id).premium_until;
@@ -104,6 +115,11 @@ const safeEqual=(a, b) => {
 
 export const premium=Router();
 
+const usedOnce=(uid) =>
+  all("SELECT DISTINCT plan FROM payments WHERE user_id=? AND status='paid'", uid)
+    .map((r) => r.plan)
+    .filter((p) => PLANS[p]?.once);
+
 premium.get('/status', requireUser, (req, res) =>
   res.json({
     configured: configured(),
@@ -111,17 +127,22 @@ premium.get('/status', requireUser, (req, res) =>
     mode: keyId().startsWith('rzp_live_') ? 'live' : 'test',
     plans: Object.entries(PLANS).map(([id, p]) => ({ id, ...p })),
     addons: Object.entries(ADDONS).map(([id, p]) => ({ id, ...p })),
-    me: { premium: isPremium(req.user), premium_until: req.user.premium_until||null },
+    me: {
+      premium: isPremium(req.user),
+      premium_until: req.user.premium_until||null,
+      used: usedOnce(req.user.id),
+    },
   }),
 );
 
-async function createOrder(req, res, { plan, amount, label }) {
+async function createOrder(req, res, { plan, amount, label, coupon=null }) {
   if (!configured()) return res.status(503).json({ error: 'Payments are not switched on yet.' });
   const recent=get(
-    "SELECT order_id, amount, currency FROM payments WHERE user_id=? AND plan=? AND status='created' AND amount=? AND created_at > datetime('now','-15 minutes') ORDER BY id DESC LIMIT 1",
+    "SELECT order_id, amount, currency FROM payments WHERE user_id=? AND plan=? AND status='created' AND amount=? AND COALESCE(coupon,'')=? AND created_at > datetime('now','-15 minutes') ORDER BY id DESC LIMIT 1",
     req.user.id,
     plan,
     amount,
+    coupon||'',
   );
   if (recent)
     return res.json({
@@ -154,12 +175,13 @@ async function createOrder(req, res, { plan, amount, label }) {
       return res.status(502).json({ error: 'Could not start the payment. Try again.' });
     }
     run(
-      'INSERT INTO payments (user_id, order_id, plan, amount, currency) VALUES (?,?,?,?,?)',
+      'INSERT INTO payments (user_id, order_id, plan, amount, currency, coupon) VALUES (?,?,?,?,?,?)',
       req.user.id,
       o.id,
       plan,
       o.amount,
       o.currency,
+      coupon,
     );
     res.json({
       order_id: o.id,
@@ -178,10 +200,40 @@ premium.post('/order', requireUser, (req, res) => {
   const plan=PLANS[req.body?.plan]||ADDONS[req.body?.plan] ? req.body.plan : null;
   if (!plan) return res.status(400).json({ error: 'Choose a plan.' });
   const p=PLANS[plan]||ADDONS[plan];
+  if (p.once&&usedOnce(req.user.id).includes(plan))
+    return res.status(409).json({ error: `The ${p.label} can be bought once per account.` });
+  let amount=p.amount,
+    coupon=null;
+  if (PLANS[plan]&&req.body?.coupon) {
+    const c=checkCoupon(req.user.id, req.body.coupon);
+    if (c.error) return res.status(400).json(c);
+    if (c.coupon.kind!=='percent')
+      return res.status(400).json({ error: 'That code gives free days. Redeem it instead.' });
+    coupon=c.coupon.code;
+    amount=Math.max(100, Math.round((p.amount*(100-c.coupon.value))/100));
+  }
   return createOrder(req, res, {
     plan,
-    amount: p.amount,
+    amount,
+    coupon,
     label: PLANS[plan] ? `Premium · ${p.label}` : p.label,
+  });
+});
+premium.post('/coupon', requireUser, (req, res) => {
+  const c=checkCoupon(req.user.id, req.body?.code);
+  if (c.error) return res.status(400).json(c);
+  const { code, kind, value }=c.coupon;
+  if (kind==='percent') return res.json({ code, kind, value });
+  if (!req.user.email_verified)
+    return res.status(403).json({ error: 'Confirm your email first, then redeem the code.' });
+  if (!useCoupon(code, req.user.id))
+    return res.status(409).json({ error: 'You have already used that code.' });
+  res.json({
+    code,
+    kind,
+    value,
+    premium_until: grant(req.user.id, value),
+    unlocked: unlockedItems(get('SELECT * FROM users WHERE id=?', req.user.id)),
   });
 });
 premium.post('/order-item', requireUser, (req, res) => {
@@ -300,7 +352,17 @@ premiumAdmin.get('/', (req, res) =>
       `SELECT p.*, u.name, u.email FROM payments p JOIN users u ON u.id=p.user_id ORDER BY p.id DESC LIMIT 100`,
     ),
     sharing: sharingSuspects(),
+    coupons: listCoupons(),
   }),
+);
+premiumAdmin.post('/coupons', (req, res) => {
+  const r=saveCoupon(req.body);
+  res.status(r.error ? 400 : 200).json(r);
+});
+premiumAdmin.patch('/coupons/:code', (req, res) =>
+  setCouponActive(req.params.code, req.body?.active)
+    ? res.json({ ok: true })
+    : res.status(404).json({ error: 'No such code.' }),
 );
 
 premiumAdmin.post('/trace', (req, res) => {

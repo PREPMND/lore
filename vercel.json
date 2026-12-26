@@ -5,6 +5,11 @@
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://lore-sif4.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://lore-sif4.onrender.com/uploads/:path*" },
+    { "source": "/practice", "destination": "https://lore-sif4.onrender.com/practice" },
+    { "source": "/practice/:slug", "destination": "https://lore-sif4.onrender.com/practice/:slug" },
+    { "source": "/calendar/:token", "destination": "https://lore-sif4.onrender.com/calendar/:token" },
+    { "source": "/sitemap.xml", "destination": "https://lore-sif4.onrender.com/sitemap.xml" },
+    { "source": "/robots.txt", "destination": "https://lore-sif4.onrender.com/robots.txt" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
