@@ -17,3 +17,6 @@ docs/*
 content/*.full.json
 content/bank.full.json
 content/snapshot.new.json
+
+# a separate private project, never part of this repo
+ahead

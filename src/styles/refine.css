@@ -17,8 +17,8 @@
 
 /* ---------- type ---------- */
 body { text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga", "calt"; letter-spacing: .003em; }
-h1, h2, h3, .h-display { text-wrap: balance; }
-p, li { text-wrap: pretty; }
+h1, h2, h3, .h-display { text-wrap-style: balance; }
+p, li { text-wrap-style: pretty; }
 .h-display { font-optical-sizing: auto; }
 h1.h-display { line-height: 1.08; }
 .tabular-nums, .plan-price, .ct-delta, .summit-pts, .qb-open { font-variant-numeric: tabular-nums lining-nums; }
@@ -127,3 +127,23 @@ a.ct-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb, v
 .banner::before { inset: auto auto 0 0 !important; width: 40px; height: 3px; border: 0 !important; border-radius: 3px; -webkit-mask: none !important; mask: none !important; }
 .banner .pixel-icon { color: var(--accent); }
 .chip.ct-stale { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+
+/* ---- workspace at mid widths: nothing hidden off the edge, controls shrink with their pane ---- */
+.workspace-bar { flex-wrap: nowrap; }
+.workspace-bar > * { flex: none; }
+.workspace-bar > .ws-title { flex: 1 1 auto; min-width: 0; }
+.workspace-bar .ws-title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 767px) { .workspace-bar { flex-wrap: wrap; } .workspace-bar .ws-title h1 { white-space: normal; } }
+@media (min-width: 768px) and (max-width: 1279px) { .workspace-bar { gap: 8px; padding: 8px 10px; } .workspace-bar .btn-ghost, .workspace-bar .btn-primary { padding-inline: 10px; } }
+.workspace-pane .scratchpad, .workspace-pane:has(.workspace-result) { container-type: inline-size; }
+.ed-toolbar { flex-wrap: wrap; row-gap: 6px; overflow: visible; }
+.workspace-result { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.workspace-result > * { flex: none; }
+@container (max-width: 620px) {
+  .ed-toolbar { gap: 6px; padding: 6px 8px; }
+  .ed-state { font-size: 12px; }
+  .ed-toolbar .btn-ghost { padding-inline: 9px !important; }
+  .ed-size > button { min-width: 28px; padding: 0 5px; }
+  .workspace-result > span:first-child { display: none; }
+  .result-btn { padding: 5px 9px; font-size: 12px; }
+}
