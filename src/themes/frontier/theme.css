@@ -35,7 +35,7 @@ html[data-theme="frontier"] body {
 }
 html[data-theme="frontier"] .eyebrow { color: var(--accent); }
 html[data-theme="frontier"] .journal, html[data-theme="frontier"] .card { border-radius: 18px; background: linear-gradient(180deg, #2c2d5a, #272852); border: 1px solid #ffffff14; box-shadow: 0 0 0 1px #0000002a, 0 22px 44px -28px #0009, inset 0 1px 0 #ffffff12; backdrop-filter: none; }
-html[data-theme="frontier"] .banner { color: #2a1f10; }
+html[data-theme="frontier"] .banner { }
 html[data-theme="frontier"] .banner::before { background: linear-gradient(90deg, #ffd27a, #ffb27a); }
 html[data-theme="frontier"] .btn-primary { background: linear-gradient(180deg, #ffdd94, #f2b04f); color: #2a1f10; border-radius: 999px; box-shadow: 0 0 0 1px #c98a2a, 0 8px 24px -10px #ffd27a; }
 html[data-theme="frontier"] .btn-ghost { border-radius: 999px; border-color: #ffffff22; }
@@ -65,7 +65,7 @@ html[data-theme="frontier"] .example { border-left-color: #b9a8ff; }
   --text: #e8f0f6; --muted: #93a6ba; --accent: #74d4bf; --accent-2: #4aa894; --gold: #a6dcf5; --danger: #f08b8b;
   --paper: #edf2f6; --paper-2: #dde6ee; --ink: #12202e; --ink-muted: #51606f;
   --st-unexplored: #6b6f7a; --st-progress: #5fd1b8; --st-practiced: #a8e07a; --st-strong: #c9e6ff; --st-revision: #ff6b5a;
-  --font-sans: "Manrope", system-ui, sans-serif; --font-display: "Instrument Serif", Georgia, serif; --font-label: "Instrument Serif", serif;
+  --font-sans: "Manrope", system-ui, sans-serif; --font-display: "Fraunces", Georgia, serif; --font-label: "Fraunces", serif;
   --radius: 18px; --grain: .04; --panel-edge: rgba(166,220,245,.22);
   --map-land: #11233c; --map-water: #08121f; --map-contour: rgba(156,201,234,.08);
 }

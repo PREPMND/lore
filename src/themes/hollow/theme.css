@@ -35,7 +35,7 @@ html[data-theme="hollow"] .journal:not(.overflow-hidden):not(.p-0)::after {
   content: ""; position: absolute; top: 0; right: 0; width: 64px; height: 64px; pointer-events: none; opacity: .45;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23e9dcff' stroke-width='1'%3E%3Cpath d='M64 0L20 44M64 0L34 58M64 0L6 30M64 0L50 62M64 0L2 14'/%3E%3Cpath d='M56 8C52 12 52 14 50 16C46 14 44 12 42 10M50 18C44 24 42 26 36 26C34 22 30 20 26 16M42 30C36 36 32 38 26 38C22 32 18 30 12 26M44 42C40 46 36 50 30 50C26 46 20 42 10 38'/%3E%3C/svg%3E") no-repeat;
 }
-html[data-theme="hollow"] .banner { color: #2a1440; font-family: "Mystery Quest", cursive; font-weight: 400; font-size: 1rem; }
+html[data-theme="hollow"] .banner { font-family: "Mystery Quest", cursive; font-weight: 400; font-size: 1rem; }
 html[data-theme="hollow"] .banner::before { background: linear-gradient(90deg, #ff8a1f, #ffc94a); }
 html[data-theme="hollow"] .btn-primary { background: linear-gradient(180deg, #ffa13d, #ff7a00); color: #2a1440; font-weight: 800; border-radius: 999px; box-shadow: 0 0 0 2px #2a1440, 0 6px 0 #a34a00, 0 12px 24px -10px #ff8a1f; }
 html[data-theme="hollow"] .btn-primary:active { transform: translateY(3px); box-shadow: 0 0 0 2px #2a1440, 0 3px 0 #a34a00; }

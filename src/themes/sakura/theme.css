@@ -6,7 +6,7 @@ html[data-theme="sakura"] {
   --text: #f7eef4; --muted: #c6b6d4; --accent: #ff93b5; --accent-2: #f2729c; --gold: #ffc37a; --danger: #ff6f61;
   --paper: #f5ede8; --paper-2: #ece0d9; --ink: #3a3240; --ink-muted: #7a6c78;
   --st-unexplored: #8f84a8; --st-progress: #ff93b5; --st-practiced: #a9e09a; --st-strong: #ffc37a; --st-revision: #ff6f61;
-  --font-sans: "Zen Maru Gothic", system-ui, sans-serif; --font-display: "Kaisei Decol", Georgia, serif; --font-label: "Kaisei Decol", serif;
+  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif; --font-display: "Kaisei Decol", Georgia, serif; --font-label: "Kaisei Decol", serif;
   --radius: 14px; --grain: .03; --panel-edge: rgba(255,147,181,.40);
   --map-land: #6f8f62; --map-water: #4f7a92; --map-contour: rgba(58,50,64,.12);
   --cm-bg: #221e29; --cm-text: #e3d9df; --cm-gutter: #6d6276; --cm-line: #eba4b80c; --cm-sel: #eba4b833; --cm-kw: #eba4b8; --cm-str: #b5d39c; --cm-num: #e8b86a; --cm-com: #857a8c; --cm-fn: #9cc6e8; --cm-type: #e0c48c;
@@ -23,11 +23,11 @@ html[data-theme="sakura"] body::before { content: ""; position: fixed; inset: 0;
 @keyframes petal-drift { from { background-position: 0 0; } to { background-position: -320px 640px; } }
 html[data-theme="sakura"] .h-display { font-weight: 700; letter-spacing: .01em; }
 html[data-theme="sakura"] .eyebrow { color: var(--accent); letter-spacing: .22em; }
-html[data-theme="sakura"] .journal, html[data-theme="sakura"] .card { border-radius: 16px; background: linear-gradient(180deg, #302850, #251f40); border: 1px solid #ff93b544; box-shadow: 0 0 0 1px #00000030, 0 0 28px -16px #ff93b5, 0 20px 40px -24px #000a, inset 0 1px 0 #ffffff12; }
+html[data-theme="sakura"] .journal, html[data-theme="sakura"] .card { border-radius: 16px; background: linear-gradient(180deg, #302850, #251f40); border: 1px solid #ff93b52e; box-shadow: 0 0 0 1px #00000030, 0 22px 44px -26px #000c, inset 0 1px 0 #ffffff14; }
 html[data-theme="sakura"] .journal:not(.overflow-hidden):not(.p-0)::after { content: ""; position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; pointer-events: none; opacity: .5;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg fill='%23eba4b8'%3E%3Cellipse cy='-6' rx='3.6' ry='5.6'/%3E%3Cellipse cy='-6' rx='3.6' ry='5.6' transform='rotate(72)'/%3E%3Cellipse cy='-6' rx='3.6' ry='5.6' transform='rotate(144)'/%3E%3Cellipse cy='-6' rx='3.6' ry='5.6' transform='rotate(216)'/%3E%3Cellipse cy='-6' rx='3.6' ry='5.6' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='2' fill='%23e8b86a'/%3E%3C/svg%3E") center / contain no-repeat; }
 html[data-theme="sakura"] .journal { position: relative; }
-html[data-theme="sakura"] .banner { color: #3a3240; }
+html[data-theme="sakura"] .banner { }
 html[data-theme="sakura"] .banner::before { background: linear-gradient(90deg, #ff93b5, #ffc37a); }
 html[data-theme="sakura"] .ornament::after { border-color: var(--accent); border-radius: 50%; }
 html[data-theme="sakura"] .btn-primary { background: linear-gradient(180deg, #ffa9c4, #f2729c); color: #3a2632; font-weight: 700; border-radius: 999px; box-shadow: 0 0 0 1px #b86f86, 0 8px 20px -10px #eba4b8; }
@@ -61,6 +61,5 @@ html[data-theme="sakura"] .workspace-tabs > button[aria-selected="true"] { borde
 html[data-theme="sakura"] .result-btn { border-radius: 999px; }
 html[data-theme="sakura"] .result-btn.is-on { background: #eba4b8; border-color: #eba4b8; color: #3a2632; }
 
-html[data-theme="sakura"] .plaque { background: linear-gradient(180deg, #3a3066, #2a2348); border-color: #ff93b544; box-shadow: 0 0 22px -14px #ff93b5; }
-html[data-theme="sakura"] .h-display { text-shadow: 0 0 24px rgba(255,147,181,.25); }
+html[data-theme="sakura"] .plaque { background: linear-gradient(180deg, #3a3066, #2a2348); border-color: #ff93b530; box-shadow: inset 0 1px 0 #ffffff12, 0 16px 30px -22px #000a; }
 html[data-theme="sakura"] .paper .h-display, html[data-theme="sakura"] .workspace .h-display { text-shadow: none; }

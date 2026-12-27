@@ -6,7 +6,7 @@ html[data-theme="way"] {
   --text: #efe7d6; --muted: #a39887; --accent: #c8352a; --accent-2: #9e2a21; --gold: #c9a35a; --danger: #d9493b;
   --paper: #f2ebdc; --paper-2: #e6dcc7; --ink: #1b1915; --ink-muted: #5f574b;
   --st-unexplored: #8a8174; --st-progress: #d8cdb8; --st-practiced: #9fb48a; --st-strong: #c9a35a; --st-revision: #d9493b;
-  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif; --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, serif; --font-label: "Cormorant Garamond", serif;
+  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif; --font-display: "Shippori Mincho", Georgia, serif; --font-label: "Shippori Mincho", serif;
   --radius: 3px; --grain: .09; --panel-edge: rgba(201,163,90,.35);
   --map-land: #e2d9c4; --map-water: #c9dbdc; --map-contour: rgba(27,25,21,.14);
 }
@@ -16,8 +16,8 @@ html[data-theme="way"] {
     radial-gradient(1000px 600px at 80% -10%, rgba(200,53,42,.12), transparent 60%),
     radial-gradient(900px 700px at 0% 100%, rgba(201,163,90,.06), transparent 60%), #0f0e0d;
 }
-[data-theme="way"] .h-display { font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
-[data-theme="way"] h1.h-display { letter-spacing: .08em; font-weight: 500; }
+[data-theme="way"] .h-display { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+[data-theme="way"] h1.h-display { letter-spacing: .06em; font-weight: 800; }
 [data-theme="way"] .eyebrow { color: var(--gold); letter-spacing: .32em; }
 [data-theme="way"] .label { letter-spacing: .22em; }
 [data-theme="way"] .banner { color: #f6efe0; text-transform: uppercase; letter-spacing: .16em; font-size: .82rem; padding: .45rem 1.6rem .5rem 1.1rem; }
@@ -46,7 +46,7 @@ html[data-theme="way"] {
 [data-theme="way"] .world-compass, [data-theme="way"] .world-pad { background: rgba(15,14,13,.82); border-color: #c9a35a66; color: #efe7d6; }
 [data-theme="way"] .world-compass { color: #c9a35a; }
 [data-theme="way"] .world-hint { background: rgba(15,14,13,.75); color: #d8cdb8; }
-[data-theme="way"] .map-label-name { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: #fffaf0;
+[data-theme="way"] .map-label-name { font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: #fffaf0;
   text-shadow: 0 0 2px #1b1915, 0 0 10px rgba(27,25,21,.75), 0 1px 1px #1b1915; }
 [data-theme="way"] .map-label-meta { color: #f2ebdc; letter-spacing: .08em; text-shadow: 0 0 6px #1b1915, 0 1px 1px #1b1915; }
 [data-theme="way"] .map-label.is-selected .map-label-name { color: #ffd9c9; text-shadow: 0 0 2px #6e1c16, 0 0 14px #c8352a; }
@@ -56,7 +56,7 @@ html[data-theme="way"] {
 [data-theme="way"] .rail-item[aria-current="page"]::before { content: ""; position: absolute; inset: 8px 2px; z-index: -1; background: #c8352a; opacity: .9;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M3 12C30 4 70 6 97 9L95 22 98 31C60 38 30 35 2 30L5 20Z'/%3E%3C/svg%3E") center / 100% 100%;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M3 12C30 4 70 6 97 9L95 22 98 31C60 38 30 35 2 30L5 20Z'/%3E%3C/svg%3E") center / 100% 100%; }
-[data-theme="way"] .rail-tip { font-family: "Cormorant Garamond", serif; text-transform: uppercase; letter-spacing: .18em; background: #0b0a09; }
+[data-theme="way"] .rail-tip { font-family: "Shippori Mincho", serif; text-transform: uppercase; letter-spacing: .18em; background: #0b0a09; }
 [data-theme="way"] .plaque { background: linear-gradient(180deg, #221e1a, #161412); border: 0; border-radius: 2px; box-shadow: inset 0 1px 0 #c9a35a66, inset 0 -1px 0 #c9a35a33; }
 [data-theme="way"] .plaque-glyph { border-radius: 2px; background: #c8352a; color: #f6efe0 !important; border: 0; box-shadow: 0 0 0 1px #6e1c16; }
 [data-theme="way"] .h-display, [data-theme="way"] .map-label-meta { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1; }
@@ -69,13 +69,13 @@ html[data-theme="way"] {
 [data-theme="way"] .medallion { border-radius: 2px; background: transparent; border-color: transparent; }
 [data-theme="way"] .rail-item[aria-current="page"] .medallion, [data-theme="way"] .medallion.is-active { background: #c8352a; color: #f6efe0; border-color: #6e1c16; box-shadow: inset 0 0 0 2px #c8352a, inset 0 0 0 3px #f6efe055; }
 [data-theme="way"] .rail-item[aria-current="page"]::before { display: none; }
-[data-theme="way"] .stamp { border-radius: 1px; font-family: "Cormorant Garamond", serif; font-size: 11px; }
+[data-theme="way"] .stamp { border-radius: 1px; font-family: "Shippori Mincho", serif; font-size: 11px; }
 [data-theme="way"] .stamp-solved_independent, [data-theme="way"] .stamp-mastered { color: #f6efe0; background: #c8352a; border-color: #c8352a; }
 [data-theme="way"] .quest-row[aria-selected="true"]::before { background: #c8352a; width: 4px; }
 [data-theme="way"] .quest-tabs > button[aria-selected="true"], [data-theme="way"] .quest-tabs > button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 #c8352a; }
 [data-theme="way"] .quest-preview::after { background: linear-gradient(transparent, #171513); }
-[data-theme="way"] .map-label-open { background: #c8352a; color: #f6efe0; font-family: "Cormorant Garamond", serif; text-transform: uppercase; letter-spacing: .16em; }
-[data-theme="way"] .workspace-tabs > button { font-family: "Cormorant Garamond", serif; text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
+[data-theme="way"] .map-label-open { background: #c8352a; color: #f6efe0; font-family: "Shippori Mincho", serif; text-transform: uppercase; letter-spacing: .16em; }
+[data-theme="way"] .workspace-tabs > button { font-family: "Shippori Mincho", serif; text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
 [data-theme="way"] .workspace-tabs > button[aria-selected="true"] { border-bottom-color: #c8352a; }
 [data-theme="way"] .result-btn.is-on { background: #c8352a; border-color: #c8352a; color: #f6efe0; }
 html[data-theme="way"] { --cm-bg: #0d0c0b; --cm-text: #efe7d6; --cm-gutter: #5f574b; --cm-line: #ffffff07; --cm-sel: #c8352a44; --cm-kw: #e0705f; --cm-str: #b7c78f; --cm-num: #d9b26a; --cm-com: #7a7062; --cm-fn: #f2ebdc; --cm-type: #c9a35a; }

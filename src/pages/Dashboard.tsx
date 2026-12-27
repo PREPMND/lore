@@ -56,7 +56,8 @@ interface Summary {
 const Tile = ({ to, icon, title, sub, hot }: { to: string; icon: IconName; title: string; sub: string; hot?: boolean }) => (
   <Link to={to} className={`home-tile ${hot ? 'is-hot' : ''}`}>
     <Medallion name={icon} size={46} active={hot} />
-    <span className="min-w-0"><span className="h-display block truncate text-lg leading-tight">{title}</span><span className="block truncate text-xs text-muted">{sub}</span></span>
+    <span className="min-w-0"><span className="h-display block truncate text-lg leading-tight">{title}</span><span className="tile-sub block truncate text-sm text-muted">{sub}</span></span>
+    <span className="tile-go" aria-hidden><PixelIcon name="chevronR" size={11} /></span>
   </Link>
 );
 

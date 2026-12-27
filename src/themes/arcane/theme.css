@@ -37,7 +37,7 @@ html[data-theme="arcane"] body {
     linear-gradient(180deg, #0d0a16, #141024 55%, #110d1e);
   background-attachment: fixed;
 }
-html[data-theme="arcane"] h1, html[data-theme="arcane"] .h-display { font-weight: 700; letter-spacing: .02em; text-shadow: 0 0 22px rgba(177,140,255,.25); }
+html[data-theme="arcane"] h1, html[data-theme="arcane"] .h-display { font-weight: 700; letter-spacing: .02em; }
 html[data-theme="arcane"] .eyebrow { color: var(--gold); letter-spacing: .2em; }
 html[data-theme="arcane"] .text-muted { color: var(--muted); }
 html[data-theme="arcane"] .rail-item { font-weight: 600; }
@@ -71,7 +71,7 @@ html[data-theme="arcane"] .rail-item[aria-current="page"] .medallion, html[data-
 }
 html[data-theme="arcane"] .rail { background: linear-gradient(180deg, #120e20f5, #0d0a18f5); box-shadow: inset -1px 0 0 rgba(177,140,255,.25); }
 
-html[data-theme="arcane"] .banner { color: #1f1235; font-weight: 700; letter-spacing: .06em; }
+html[data-theme="arcane"] .banner { font-weight: 700; letter-spacing: .06em; }
 html[data-theme="arcane"] .banner::before { background: linear-gradient(90deg, #ffd27a, #c9a6ff); }
 html[data-theme="arcane"] .ornament::after { background: #b18cff; box-shadow: 0 0 10px #b18cff; }
 html[data-theme="arcane"] .stamp { border-radius: 999px; transform: none; border-color: #b18cff; color: #d8c3ff; }

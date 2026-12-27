@@ -6,7 +6,7 @@ html[data-theme="archive"] {
   --text: #fbf3e1; --muted: #dcc7a6; --accent: #d8b45c; --accent-2: #a8862f; --gold: #d8b45c; --danger: #d0545e;
   --paper: #f1e4c8; --paper-2: #e6d4b0; --ink: #2a1810; --ink-muted: #6b5440;
   --st-unexplored: #8a7462; --st-progress: #d8b45c; --st-practiced: #9fb07a; --st-strong: #e6c77a; --st-revision: #c4475a;
-  --font-sans: "Inter", system-ui, sans-serif; --font-display: "EB Garamond", "Cormorant Garamond", Georgia, serif; --font-label: "EB Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif; --font-display: "EB Garamond", Georgia, serif; --font-label: "EB Garamond", Georgia, serif;
   --radius: 6px; --grain: .035; --panel-edge: rgba(216,180,92,.32);
   --map-land: #d9c39a; --map-water: #4a2a26; --map-contour: rgba(58,36,24,.25);
   --cm-bg: #1d130e; --cm-text: #efe2c8; --cm-gutter: #7d6142; --cm-line: #d8b45c0a; --cm-sel: #d8b45c2e; --cm-kw: #e08a96; --cm-str: #b7c78e; --cm-num: #e6c77a; --cm-com: #8a7462; --cm-fn: #f0cf86; --cm-type: #c9a6d6;

@@ -2,32 +2,28 @@
 
 **Scenario-based DSA practice, shaped like a journey.** Every problem is a landmark, every topic a region. Practise with original OA-style scenarios that hide the LeetCode problem underneath, write your solution in a calm editor, reveal it when you're ready, submit on the source, and watch the map fill in.
 
-<!-- Add screenshots to docs/images/ with these names (PNG or WebP, ~1600px wide) -->
-![Expedition dashboard](docs/images/dashboard.png)
+![Expedition home in the Sakura theme](docs/images/home-sakura.jpg)
 
 | | |
 |---|---|
-| ![World map](docs/images/world-map.png) | ![Quest log](docs/images/quest-log.png) |
-| ![Question workspace](docs/images/workspace.png) | ![Focus mode](docs/images/focus-mode.png) |
-| ![Solved log](docs/images/solved-log.png) | ![Question Studio](docs/images/studio-compose.png) |
-| ![Arena summit](docs/images/arena-summit.png) | ![Exhibition](docs/images/exhibition.png) |
-| ![Guilds](docs/images/guilds.png) | ![Certificate](docs/images/certificate.png) |
-| ![Feed](docs/images/feed.png) | ![Premium](docs/images/premium.png) |
-
-**Themes:** ![Way](docs/images/theme-way.png) ![Sakura](docs/images/theme-sakura.png) ![Frontier](docs/images/theme-frontier.png) ![Hollow Moon](docs/images/theme-hollow.png)
+| ![Quest log: one search, a list and a readable preview](docs/images/quest-log.jpg) | ![Question workspace: scenario on the left, editor on the right](docs/images/workspace.jpg) |
+| ![3D world map of topics](docs/images/world-map.jpg) | ![Contest companion: Codeforces, CodeChef, AtCoder and LeetCode](docs/images/contests.jpg) |
+| ![Home in Beyond the Frontier](docs/images/home-frontier.jpg) | ![Workspace in The Way of the Algorithm](docs/images/workspace-way.jpg) |
+| ![Premium pass in Arcanum](docs/images/premium-arcanum.jpg) | ![Six themes, four free and two Premium](docs/images/themes.jpg) |
 
 ## Highlights
 
 - **Scenario-first practice:** 2–5 original OA-style scenarios per problem hide the canonical title, source and pattern until you reveal them.
-- **LeetCode-style workspace:** tabs on the left and an editor on the right, plus focus mode and true full screen. The editor starts from LeetCode's official starter code (the function is renamed while the problem is hidden), folds comment headers, and has calm colour presets. There's no autocomplete and no execution, on purpose.
+- **LeetCode-style workspace:** a description pane and an editor side by side, with draggable dividers, Wide, Focus and full screen. The editor starts from LeetCode's official starter code (the function is renamed while the problem is hidden), folds comment headers, and has font size and wrap controls. There's no autocomplete and no execution, on purpose.
 - **A 3D world map:** regions, prerequisite roads, clouds over unexplored regions, your real route, and decluttered labels.
-- **Quest Log:** one search box, simple tabs, a list plus readable preview.
-- **Solved log:** link LeetCode/Codeforces, press **Sync now**, keep your history forever, and turn it into a revision checklist.
-- **Spaced revision:** solving schedules a review; clean reviews double the gap.
-- **Premium (₹200/month):** an exclusive pack of detailed OA scenarios and an unlimited project feed, paid through Razorpay. Free test mode is supported: put Razorpay test keys in `.env` (see `.env.example`).
-- **The Arena:** college guilds (request, then admin approval), an inter-college project exhibition with Sparks, weekly/monthly summit leaderboards, laurels and printable certificates.
-- **Four themes:** Sakura (vivid spring Japan), Way (ink and lacquer), Frontier, Hollow Moon (happy Halloween). Each one changes the icons, frames, 3D world, editor palette and wording.
-- **Question Studio for admins:** compose questions and scenarios together, fetch LeetCode templates, work through a Requested list of what learners solved, manage topics on the map, and bulk-import JSON.
+- **Quest log and Next for you:** one search box and a list with a readable preview, plus a short list of picks with the reason for each.
+- **Contests:** upcoming Codeforces, CodeChef, AtCoder and LeetCode contests, your history and upsolve list, rating and topic progress, a warm-up before each contest, and a private calendar link with reminders.
+- **Rooms:** free voice study rooms with one shared editor, and booked 1-on-1 mock interviews with a private interviewer kit, a phased timer, a role swap and feedback. Audio goes directly between people, so the server stays tiny.
+- **Solved log and revision:** link LeetCode/Codeforces, press **Sync now**, keep your history, and turn it into a revision checklist. Solving schedules a review, and clean reviews double the gap.
+- **The Arena:** college guilds, an inter-college project exhibition with Sparks, weekly and monthly summit leaderboards, laurels and printable certificates.
+- **Six themes:** Sakura, The Way of the Algorithm, Beyond the Frontier and The Archive are free. Hollow Moon and Arcanum are Premium. Each one changes the icons, frames, 3D world, editor colours and wording.
+- **Premium (₹200/month, ₹1,999/year):** exclusive OA scenarios, AI scenarios, pattern drills, premium themes and the store, paid through Razorpay.
+- **Question Studio for admins:** compose questions and scenarios together, fetch LeetCode templates, work through what learners solved, manage topics, and bulk-import JSON.
 
 ## Run it
 
@@ -49,7 +45,7 @@ Copy `.env.example` to `.env`; the npm scripts load it automatically. Data lives
 
 The server opens `users.db` and attaches `content.db`, so queries can join both. A database created before the split (`data/expedition.db`) is migrated automatically on first start and kept as `expedition.db.pre-split.bak`. In production the server refuses to start without `JWT_SECRET`.
 
-The first account registered becomes **admin**. Every Studio tool and service is listed in **[docs/FEATURES.md](docs/FEATURES.md)**.
+The first account registered becomes **admin**, so to try it locally just sign up on http://localhost:5173. To add another admin, use `npm run admin` below. Every Studio tool and service is listed in **[docs/FEATURES.md](docs/FEATURES.md)**.
 
 ```bash
 npm run admin -- you@example.com [password]   # promote or create an admin
@@ -103,7 +99,7 @@ React 19 + TypeScript + Tailwind v4 (Vite) · React Three Fiber (3D map) · Code
 ## Tests
 
 
-`npm test` runs 39 tests in about 3 seconds. The API tests start the real server in production mode on throwaway databases and cover auth, sessions, access control, Premium gating, payment signatures and idempotency, the feed limit, uploads, SQL injection, body limits and rate limiting. There are also unit tests for starter-code generation.
+`npm test` runs 62 tests in about 6 seconds. The API tests start the real server in production mode on throwaway databases and cover auth, sessions, access control, Premium gating, payment signatures and idempotency, the feed limit, uploads, SQL injection, body limits and rate limiting. There are also unit tests for starter-code generation.
 
 ## Rules the app uses
 
