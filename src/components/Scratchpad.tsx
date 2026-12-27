@@ -3,16 +3,22 @@ import { api, useSession } from '../lib';
 import { LANGS, parseSignature, renameFunction, stub, type Lang } from '../stubs';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor';
 import { Select } from './Select';
+import { Console } from '../run/Console';
+import type { Example } from '../types';
 
 /**
  * Practice editor: starts from the admin's template for this language, else a stub generated from the
- * question's real signature, else empty. Never runs or checks code; autosaves per question.
+ * question's real signature, else empty. Autosaves per question. With `consoleKey`, a console under the
+ * editor runs C++ against your own cases or the examples.
  */
-export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, signature, templates, hideName }: {
+export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, signature, templates, hideName, examples, consoleKey }: {
   questionId: number; initial?: string | null; initialLang?: string | null; sourceUrl?: string; fill?: boolean;
   signature?: string | null; templates?: Record<string, string>;
   /** while the canonical problem is hidden, rename the template's function to the scenario's */
   hideName?: boolean;
+  examples?: Example[];
+  /** localStorage key for the console's input box; no key, no console */
+  consoleKey?: string;
 }) {
   const { toast } = useSession();
   const ed = useRef<CodeEditorHandle>(null);
@@ -57,9 +63,9 @@ export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, 
   return (
     <section className={`scratchpad card flex flex-col overflow-hidden ${fill ? 'h-full' : ''}`} data-ed={edTheme} aria-label="Practice editor">
       <header className="ed-toolbar">
-        <span className="ed-state" aria-live="polite" title="Your code is saved to your account. Nothing is run or checked.">{state === 'saving' ? 'Saving…' : state === 'dirty' ? 'Unsaved' : 'Saved'}</span>
+        <span className="ed-state" aria-live="polite" data-state={state} title="Your code is saved to your account."><i aria-hidden /><b>{state === 'saving' ? 'Saving…' : state === 'dirty' ? 'Unsaved' : 'Saved'}</b></span>
         <Select className="input !w-auto !py-1 text-xs" value={edTheme} onChange={(e) => pickEdTheme(e.target.value)} aria-label="Editor colours" title="Editor colours">
-          <option value="world">Editor: match world</option><option value="calm">Editor: calm dark</option><option value="light">Editor: soft light</option><option value="mono">Editor: plain mono</option>
+          <option value="world">World colours</option><option value="calm">Calm dark</option><option value="light">Soft light</option><option value="mono">Plain mono</option>
         </Select>
         <Select className="input !w-auto !py-1 text-xs" value={lang} onChange={(e) => changeLang(e.target.value as Lang)} aria-label="Language">{LANGS.map((l) => <option key={l}>{l}</option>)}</Select>
         <span className="ed-size" role="group" aria-label="Text size"><button type="button" onClick={() => setFont(font - 1)} disabled={font <= 11} aria-label="Smaller text">A−</button><span aria-live="polite">{font}</span><button type="button" onClick={() => setFont(font + 1)} disabled={font >= 22} aria-label="Bigger text">A+</button></span>
@@ -69,8 +75,9 @@ export function Scratchpad({ questionId, initial, initialLang, sourceUrl, fill, 
         {sourceUrl && <a className="btn-ghost !min-h-8 !px-3 !text-xs" href={sourceUrl} target="_blank" rel="noreferrer">Submit on source ↗</a>}
       </header>
       <CodeEditor ref={ed} value={seed} lang={lang} onChange={setCode} label={`${lang} solution`} fontSize={font} wrap={wrap}
-        placeholder={hasStarter ? undefined : 'Write your solution here. Nothing is checked or run.'}
+        placeholder={hasStarter ? undefined : 'Write your solution here.'}
         className={`relative ${fill ? 'min-h-0 flex-1' : 'h-[min(62vh,560px)]'}`} />
+      {consoleKey && <Console storeKey={consoleKey} lang={lang} code={code} examples={examples} />}
     </section>
   );
 }

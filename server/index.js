@@ -34,6 +34,7 @@ import { drills } from './drills.js';
 import { growth } from './growth.js';
 import { contests, calendarFeed } from './contests.js';
 import { rooms } from './rooms.js';
+import runner from './run.js';
 import { publicApi, publicPages } from './public.js';
 import { watermark, allowView, noteNetwork } from './guard.js';
 import './indexes.js';
@@ -139,6 +140,7 @@ app.use('/calendar', limiter(60, 120));
 app.use('/api/rooms', limiter(1, 90, byUser));
 app.use('/api/rooms/slots', limiter(60, 20, byUser));
 app.use('/api/rooms/ice', limiter(60, 30, byUser));
+app.use('/api/run', limiter(1, 12, byUser));
 app.use('/api/champions/chat', limiter(1, 30, byUser));
 
 app.post('/api/premium/webhook', ...premiumWebhook);
@@ -188,6 +190,7 @@ app.use('/api', growth);
 app.use('/api/contests', contests);
 app.use(calendarFeed);
 app.use('/api/rooms', rooms);
+app.use('/api/run', runner);
 
 const all=(sql, ...p) => prep(sql).all(...p);
 const get=(sql, ...p) => prep(sql).get(...p);

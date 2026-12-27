@@ -9,7 +9,6 @@ import { PixelIcon, type IconName } from '../components/Icons';
 import { Scratchpad } from '../components/Scratchpad';
 import { WorkspaceDecor, RevealFx } from '../components/ThemeArt';
 import { Split } from '../components/Split';
-import { ScratchNotes } from '../components/ScratchNotes';
 
 const SOURCE_NAME: Record<string, string> = { leetcode: 'LeetCode', codeforces: 'Codeforces', original: 'Original' };
 const NOTE_FIELDS: [keyof Notes, string, string][] = [
@@ -229,15 +228,13 @@ export default function QuestionPage() {
             {tab === 'code' && !wideScreen && createPortal(
               <div className="editor-sheet" role="dialog" aria-label="Code editor">
                 <div className="editor-sheet-bar"><span className="min-w-0 flex-1 truncate font-semibold">{showScenario ? v.title : q.title}</span><button className="btn-primary !min-h-9 !py-1 text-sm" onClick={() => setTab('desc')}>Done</button></div>
-                <div className="min-h-0 flex-1"><Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} /></div>
+                <div className="min-h-0 flex-1"><Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} examples={showScenario ? v.examples : q.examples} consoleKey={`dsa-scratch-${q.id}`} /></div>
               </div>, document.body)}
           </div>
         </section>
       } coding={wideScreen &&
         <section className="workspace-pane h-full">
-          <Split dir="y" storageKey="dsa-split-editor-v2" initial={0.86} min={0.35} max={0.95} label="Resize the editor and the notes" className="min-h-0 flex-1"
-            first={<Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} />}
-            second={<ScratchNotes key={q.id} id={q.id} />} />
+          <div className="min-h-0 flex-1"><Scratchpad key={q.id} fill questionId={q.id} initial={p?.code} initialLang={p?.code_lang} sourceUrl={revealed ? q.source_url : undefined} signature={signature} templates={templates} hideName={showScenario} examples={showScenario ? v.examples : q.examples} consoleKey={`dsa-scratch-${q.id}`} /></div>
           <div className="workspace-result">
             <span className="text-xs text-muted">How did it go?</span>
             {([['solved_independent', 'Solved alone'], ['solved_hints', 'With hints'], ['viewed_solution', 'Peeked'], ['attempted', 'Not yet']] as [Exclude<Status, null>, string][]).map(([s, l]) => (
@@ -260,5 +257,5 @@ export default function QuestionPage() {
 function WorkspaceSplit({ wide, focus, drawer, reading, coding }: { wide: boolean; focus: boolean; drawer: boolean; reading: ReactNode; coding: ReactNode }) {
   if (!wide) return <div className="workspace-split relative">{reading}</div>;
   if (focus) return <div className={`workspace-split relative ${drawer ? 'is-drawer' : 'no-drawer'}`}>{reading}{coding}</div>;
-  return <Split dir="x" storageKey="dsa-split-workspace" initial={0.5} min={0.28} max={0.72} label="Resize the statement and the editor" className="workspace-split relative" first={reading} second={coding} />;
+  return <Split dir="x" storageKey="dsa-split-workspace-v2" initial={0.44} min={0.28} max={0.72} label="Resize the statement and the editor" className="workspace-split relative" first={reading} second={coding} />;
 }

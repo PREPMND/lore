@@ -725,6 +725,12 @@ test('a mock slot can be booked by exactly one person when many try at once', as
   assert.equal((await host.call('GET', `/api/rooms/ice/servers`)).body.relay, false);
 });
 
+test('the C++ runner needs an account and rejects empty or oversized code before calling out', async () => {
+  assert.equal((await client().call('POST', '/api/run', { code: 'int main(){}' })).status, 401);
+  assert.equal((await learner.call('POST', '/api/run', { code: '   ' })).status, 400);
+  assert.equal((await learner.call('POST', '/api/run', { code: 'x'.repeat(70000) })).status, 413);
+});
+
 // keep last: it uses up the sign-in allowance for this IP
 test('repeated failed logins are rate limited', async () => {
   const c = client(); let limited = false;
