@@ -9,6 +9,9 @@ import { STATE_META } from '../lib';
 import type { WorldTheme } from './worldThemes';
 import { THEMES } from '../themes';
 
+/** phones and tablets get a lighter world: lower resolution, smaller shadows, fewer particles, no bloom pass */
+const LIGHT = typeof matchMedia === 'function' && matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+
 // ---------------------------------------------------------------- terrain maths
 const W = 220, D = 140, HMAX = 24, SEG_X = 240, SEG_Z = 152;
 
@@ -288,7 +291,7 @@ function SkyBits({ cfg, reduced }: { cfg: WorldTheme; reduced: boolean }) {
   const o = cfg.sky.orb;
   return (
     <>
-      {cfg.sky.stars && <Stars radius={420} depth={80} count={2500} factor={5} fade speed={reduced ? 0 : 0.4} />}
+      {cfg.sky.stars && <Stars radius={420} depth={80} count={LIGHT ? 800 : 2500} factor={5} fade speed={reduced ? 0 : 0.4} />}
       {o && <group position={o.pos}>
         <mesh><sphereGeometry args={[o.size, 32, 32]} /><meshBasicMaterial color={o.color} toneMapped={false} fog={false} /></mesh>
         <sprite scale={[o.size * 7, o.size * 7, 1]}><spriteMaterial map={halo} color={o.halo} transparent opacity={0.45} depthWrite={false} fog={false} blending={THREE.AdditiveBlending} /></sprite>
@@ -404,14 +407,27 @@ export default function World3D({ theme, topics, links, route = [], selected, on
     return m;
   }, [height]);
 
+  // render only while the map is on screen and the tab is visible; off screen it would burn a phone's GPU for nothing
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabShown, setTabShown] = useState(() => typeof document === 'undefined' || !document.hidden);
+  useEffect(() => {
+    const el = canvas.current;
+    const vis = () => setTabShown(!document.hidden);
+    document.addEventListener('visibilitychange', vis);
+    const io = el && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: '120px' }) : null;
+    if (io && el) io.observe(el);
+    return () => { document.removeEventListener('visibilitychange', vis); io?.disconnect(); };
+  }, []);
+
   return (
-    <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 36, near: 2, far: 1400, position: [0, 150, 150] }} gl={{ antialias: !cfg.post.pixel, powerPreference: 'high-performance' }}
+    <Canvas ref={canvas} frameloop={onScreen && tabShown ? 'always' : 'never'} shadows dpr={LIGHT ? [1, 1.25] : [1, 1.75]} camera={{ fov: 36, near: 2, far: 1400, position: [0, 150, 150] }} gl={{ antialias: !cfg.post.pixel, powerPreference: 'high-performance' }}
       onPointerMissed={() => onSelect?.(null)} aria-label="3D journey map" role="img">
       <color attach="background" args={[cfg.bg]} />
       <fog attach="fog" args={cfg.fog} />
       <hemisphereLight args={[cfg.light.sky, cfg.light.ground, cfg.light.hemi]} />
       <directionalLight ref={keyLight} position={cfg.light.keyPos} intensity={cfg.light.keyIntensity} color={cfg.light.key} castShadow
-        shadow-mapSize={[2048, 2048]} shadow-camera-left={-130} shadow-camera-right={130} shadow-camera-top={100} shadow-camera-bottom={-100} shadow-camera-far={500} shadow-bias={-0.0006} />
+        shadow-mapSize={LIGHT ? [1024, 1024] : [2048, 2048]} shadow-camera-left={-130} shadow-camera-right={130} shadow-camera-top={100} shadow-camera-bottom={-100} shadow-camera-far={500} shadow-bias={-0.0006} />
       <SkyBits cfg={cfg} reduced={reduced} />
       <Terrain cfg={cfg} topics={shown} height={height} />
       <Water cfg={cfg} />
@@ -427,19 +443,21 @@ export default function World3D({ theme, topics, links, route = [], selected, on
             onHover={(h) => setHover(h ? t.slug : null)} onSelect={() => onSelect?.(t.slug)} platform={platform?.[t.slug]} proxy={proxy} quiet={!!selected && t.slug !== selected} onOpen={onOpen ? () => onOpen(t.slug) : undefined} />;
         })}
       </>}
-      {cfg.particles.count > 0 && <Sparkles count={cfg.particles.count} scale={[W, 40, D]} position={[0, 18, 0]} size={cfg.particles.size} speed={reduced ? 0 : cfg.particles.speed} opacity={cfg.particles.opacity} color={cfg.particles.color} />}
+      {cfg.particles.count > 0 && <Sparkles count={LIGHT ? Math.ceil(cfg.particles.count / 2) : cfg.particles.count} scale={[W, 40, D]} position={[0, 18, 0]} size={cfg.particles.size} speed={reduced ? 0 : cfg.particles.speed} opacity={cfg.particles.opacity} color={cfg.particles.color} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.09} minDistance={MIN_D} maxDistance={MAX_D} minPolarAngle={0.3} maxPolarAngle={1.12}
         zoomToCursor zoomSpeed={0.7} rotateSpeed={0.45} panSpeed={0.9} screenSpacePanning={false}
         mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }}
         autoRotate={!!ambient && !reduced} autoRotateSpeed={0.35} enablePan={!ambient} enableZoom={!ambient && wheel} enableRotate={!ambient} />
       {!ambient && <LabelDeclutter />}
       <CameraRig focus={focus} intro={!reduced} ambient={ambient} cmd={cmd} compass={compass} />
-      <EffectComposer multisampling={0}>
-        {cfg.post.bloom > 0 ? <Bloom mipmapBlur intensity={cfg.post.bloom} luminanceThreshold={cfg.post.threshold} luminanceSmoothing={0.2} /> : <></>}
-        {cfg.post.pixel > 0 ? <Pixelation granularity={cfg.post.pixel} /> : <></>}
-        <Vignette darkness={cfg.post.vignette} offset={0.25} />
-        <Noise opacity={cfg.post.noise} blendFunction={BlendFunction.OVERLAY} />
-      </EffectComposer>
+      {LIGHT ? (cfg.post.pixel > 0 && <EffectComposer multisampling={0}><Pixelation granularity={cfg.post.pixel} /></EffectComposer>) : (
+        <EffectComposer multisampling={0}>
+          {cfg.post.bloom > 0 ? <Bloom mipmapBlur intensity={cfg.post.bloom} luminanceThreshold={cfg.post.threshold} luminanceSmoothing={0.2} /> : <></>}
+          {cfg.post.pixel > 0 ? <Pixelation granularity={cfg.post.pixel} /> : <></>}
+          <Vignette darkness={cfg.post.vignette} offset={0.25} />
+          <Noise opacity={cfg.post.noise} blendFunction={BlendFunction.OVERLAY} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }

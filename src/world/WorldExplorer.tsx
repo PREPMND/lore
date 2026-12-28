@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApi, useSession, STATE_META } from '../lib';
 import type { QuestionRow, Topic, TopicLink, TopicState } from '../types';
@@ -15,12 +15,14 @@ class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode },
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
-const hasWebGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let gl: boolean | undefined;
+/** checked once, the first time a map is shown, and the test context is released straight away */
+const webgl = () => gl ??= (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })();
 
 /** Ambient world for backgrounds (login, onboarding). No landmarks, slow orbit. */
 export function AmbientWorld() {
   const { theme, user } = useSession();
-  if (!hasWebGL) return <Scenery />;
+  if (!webgl()) return <Scenery />;
   return <GLBoundary fallback={<Scenery />}><Suspense fallback={<Scenery />}><World3D theme={theme} topics={[]} links={[]} ambient reduced={!!user?.reduced_motion} /></Suspense></GLBoundary>;
 }
 
@@ -90,6 +92,16 @@ export function WorldExplorer({ topics, links, route, selected, onSelect, childr
   const [cmd, setCmd] = useState<CameraCmd>();
   const [active, setActive] = useState(false); // wheel-zoom only after the map is clicked, so page scrolling never gets hijacked
   const compass = useRef<HTMLSpanElement>(null);
+  // the 3D engine (about 280 KB) loads only once the map comes near the screen; until then it costs nothing
+  const frame = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '300px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const go = (type: CameraCmd['type'], extra: Partial<CameraCmd> = {}) => setCmd({ type, n: Date.now() + Math.random(), ...extra });
   const onKey = (e: KeyboardEvent) => {
     const k: Record<string, () => void> = {
@@ -106,9 +118,9 @@ export function WorldExplorer({ topics, links, route, selected, onSelect, childr
 
   return (
     <div className={full ? '' : 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]'}>
-      <div className={`world-frame relative overflow-hidden ${full ? 'h-[calc(100svh-170px)] min-h-[420px]' : 'h-[58vh] min-h-[380px]'} ${h}`}>
+      <div ref={frame} className={`world-frame relative overflow-hidden ${full ? 'h-[calc(100svh-170px)] min-h-[420px]' : 'h-[58vh] min-h-[380px]'} ${h}`}>
         <div className="absolute inset-0 outline-none" tabIndex={0} onKeyDown={onKey} onPointerDown={() => setActive(true)} onPointerLeave={() => setActive(false)} onBlur={() => setActive(false)} aria-label="Journey map. Arrow keys pan, plus and minus zoom, Q and E rotate, 0 resets the view.">
-          {hasWebGL ? (
+          {webgl() && !near ? <div className="absolute inset-0 grid place-items-center text-sm text-muted">Drawing the continent…</div> : webgl() ? (
             <GLBoundary fallback={svg}>
               <Suspense fallback={<div className="absolute inset-0 grid place-items-center text-sm text-muted">Drawing the continent…</div>}>
                 <World3D theme={theme} topics={topics} links={links} route={route} selected={selected} onSelect={onSelect} reduced={reduced} platform={platform} cmd={cmd} compass={compass} wheel={active} onOpen={(s) => nav(`/topics/${s}`)} />

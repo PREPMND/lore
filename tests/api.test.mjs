@@ -731,9 +731,29 @@ test('the C++ runner needs an account and rejects empty or oversized code before
   assert.equal((await learner.call('POST', '/api/run', { code: 'x'.repeat(70000) })).status, 413);
 });
 
+test('deleting an account needs the password and removes the user and their progress', async () => {
+  const c = client();
+  await c.call('POST', '/api/auth/register', { email: 'leaving@test.local', password: 'correct-horse' });
+  await c.call('POST', '/api/questions/1/progress', { code: 'x', code_lang: 'C++' });
+  assert.equal((await c.call('POST', '/api/auth/delete', { password: 'wrong-password' })).status, 401);
+  assert.equal((await c.call('POST', '/api/auth/delete', { password: 'correct-horse' })).status, 200);
+  assert.equal((await c.call('GET', '/api/auth/me')).status, 401);
+  const again = client();
+  assert.equal((await again.call('POST', '/api/auth/login', { email: 'leaving@test.local', password: 'correct-horse' })).status, 401);
+});
+
 // keep last: it uses up the sign-in allowance for this IP
 test('repeated failed logins are rate limited', async () => {
   const c = client(); let limited = false;
   for (let i = 0; i < 120 && !limited; i++) limited = (await c.call('POST', '/api/auth/login', { email: 'learner@test.local', password: 'guess' + i })).status === 429;
   assert.ok(limited, 'expected a 429 within 90 attempts');
+});
+
+test('vercel.json allows exactly the inline script that index.html ships', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { createHash } = await import('node:crypto');
+  const html = readFileSync('index.html', 'utf8');
+  const csp = JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
+  for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))
+    assert.ok(csp.includes(`'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`), 'update the script hash in vercel.json after editing the inline script in index.html');
 });

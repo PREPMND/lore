@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, useApi, useSession, STATUS_META, relDays, fmtDate } from '../lib';
 import type { Notes, Progress, Question, Status, Variant } from '../types';
 import { Reading } from '../components/Reading';
-import { Confirm, Diff, ErrorBox, Loading, StatusPill } from '../components/ui';
+import { Confirm, Diff, ErrorBox, Loading, StatusPill, EmptyNote } from '../components/ui';
 import { PixelIcon, type IconName } from '../components/Icons';
 import { Scratchpad } from '../components/Scratchpad';
 import { WorkspaceDecor, RevealFx } from '../components/ThemeArt';
@@ -173,7 +173,7 @@ export default function QuestionPage() {
             {tab === 'approach' && (
               <div className="space-y-5">
                 {!revealed ? <p className="card p-5 text-sm text-muted">Approach notes unlock after you reveal the canonical problem. Hints for the scenario are at the bottom of its description.</p>
-                  : !(q.approach || q.time_c) ? <p className="card p-5 text-sm text-muted">No approach notes have been written for this question yet.</p>
+                  : !(q.approach || q.time_c) ? <EmptyNote className="card p-5" icon="quill" title="No approach notes yet">Try the hints first; notes for this one haven't been written.</EmptyNote>
                   : !showApproach ? (
                     <div className="card p-6 text-center">
                       <p className="h-display text-lg">Spoiler ahead</p>

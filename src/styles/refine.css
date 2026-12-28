@@ -81,7 +81,7 @@ input[type="datetime-local"].input, input[type="date"].input { color-scheme: dar
 
 /* ---------- quest box ---------- */
 .qb { padding: 20px 20px 16px; }
-.qb-list { height: auto; min-height: calc(var(--rows) * 92px + (var(--rows) - 1) * 8px); grid-template-rows: none; grid-auto-rows: minmax(92px, auto); }
+.qb-list { height: auto; min-height: calc(var(--rows) * 92px + (var(--rows) - 1) * 8px); grid-template-rows: none; grid-auto-rows: minmax(92px, auto); align-content: start; }
 .qb-row { border: 1px solid var(--hair); background: color-mix(in srgb, var(--bg) 35%, var(--surface)); box-shadow: var(--lift); transition: border-color .18s, background-color .18s, transform .18s var(--ease), box-shadow .18s; position: relative; overflow: hidden; }
 .qb-row::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); opacity: 0; transform: scaleY(.4); transition: opacity .18s, transform .18s var(--ease); }
 .qb-row:hover, .qb-row:focus-visible { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 40%, var(--hair)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); box-shadow: var(--lift), var(--e1); }
@@ -214,3 +214,43 @@ a.ct-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb, v
 @keyframes console-spin { to { transform: rotate(1turn); } }
 @keyframes console-pulse { 50% { opacity: .35; } }
 @container (max-width: 560px) { .console-toggle { padding: 4px; } .console-run, .console-check { padding: 0 10px !important; } }
+
+/* ---- quest log: one full-width list, a row is the button ---- */
+.quest-row { cursor: pointer; gap: 14px; }
+.quest-tags { display: inline-flex; gap: 6px; }
+.quest-done { color: #0b2a14 !important; background: #7bd88f !important; border-color: transparent !important; }
+.quest-go { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--muted); border: 1px solid var(--line); flex: none; transition: transform .18s var(--ease, ease), color .18s, border-color .18s; }
+.quest-row:hover .quest-go, .quest-row[aria-selected="true"] .quest-go { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); transform: translateX(2px); }
+
+/* ---- empty states: a ringed medallion instead of a stray grey sentence ---- */
+.empty { display: flex; align-items: center; gap: 14px; }
+.empty.is-big { flex-direction: column; text-align: center; padding: 28px 16px; }
+.empty-mark { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; color: var(--gold);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 22%, var(--surface)), color-mix(in srgb, var(--bg) 70%, var(--surface)) 70%);
+  box-shadow: inset 0 1px 0 #ffffff1c, inset 0 -6px 12px #0004, 0 6px 16px -8px #000a, 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); }
+.empty-mark::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent); animation: empty-turn 40s linear infinite; }
+.empty.is-big .empty-mark { width: 64px; height: 64px; }
+.empty-title { font-weight: 700; color: var(--text); }
+.empty-body { margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.empty-action { margin-top: 10px; }
+@keyframes empty-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .empty-mark::after { animation: none; } }
+html[data-lite] .empty-mark::after { animation: none; }
+
+/* ---- meters: a sunken track, a lit fill with a soft cap ---- */
+.meter { position: relative; height: 10px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--bg) 70%, transparent); box-shadow: inset 0 1px 2px #0008, inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent), 0 1px 0 #ffffff0d; }
+.meter-ghost, .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transition: width .6s var(--ease, ease); }
+.meter-ghost { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--meter-c) 35%, transparent) 0 4px, color-mix(in srgb, var(--meter-c) 15%, transparent) 4px 8px); }
+.meter-fill { background: linear-gradient(180deg, color-mix(in srgb, var(--meter-c) 70%, #fff) 0%, var(--meter-c) 55%, color-mix(in srgb, var(--meter-c) 75%, #000) 100%); box-shadow: 0 0 10px -2px var(--meter-c); }
+.meter-fill:not([style*="width: 0"])::after { content: ""; position: absolute; right: 0; top: 1px; bottom: 1px; width: 6px; border-radius: 999px; background: #ffffff8c; filter: blur(1px); }
+
+/* ---- stat cards: a lit number and a colour line along the top ---- */
+.stat-card { position: relative; overflow: hidden; }
+.stat-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--stat-c), transparent 85%); }
+.stat-card::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--stat-c) 22%, transparent), transparent 70%); pointer-events: none; }
+.stat-num { margin-top: 6px; font-family: var(--font-display); font-size: 2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+
+/* ---- small bar charts: rounded, lit bars; empty days are dots on a baseline ---- */
+.spark-chart { position: relative; padding-bottom: 2px; }
+.spark-bar { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 65%, #fff), var(--accent) 40%, color-mix(in srgb, var(--accent) 70%, #000)); box-shadow: inset 0 1px 0 #ffffff55, 0 6px 14px -8px var(--accent); }
+.spark-bar.is-zero { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 45%, transparent); box-shadow: none; }

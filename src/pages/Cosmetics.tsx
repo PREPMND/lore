@@ -15,7 +15,7 @@ interface Catalogue { equipped: Record<Kind, string | null>; crest: Crest; achie
 
 export const COLLECTIONS: Record<string, string> = {
   'dragon-dynasty': 'Dragon Dynasty', 'japan-after-dark': 'Japan After Dark', 'epics-heritage': 'India: Epics & Heritage',
-  'cosmic-fantasy': 'Cosmic & Fantasy', 'dev-competitive': 'Developer & Competitive', 'campus-legends': 'Campus Legends', titles: 'Titles', classic: 'Classics', community: 'Community',
+  'expedition-crew': 'The Expedition Crew', 'cosmic-fantasy': 'Cosmic & Fantasy', 'dev-competitive': 'Developer & Competitive', 'campus-legends': 'Campus Legends', titles: 'Titles', classic: 'Classics', community: 'Community',
 };
 const collectionName = (c: string) => COLLECTIONS[c] || c.replace(/-/g, ' ');
 const RARITY: Record<string, string> = { common: 'text-muted', rare: 'text-accent', epic: 'text-[#b18cff]', legendary: 'text-gold' };

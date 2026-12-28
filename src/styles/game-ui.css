@@ -302,6 +302,32 @@ html:fullscreen .workspace { height: calc(100vh - 16px); }
 .deco-spin-slow { animation: deco-spin 24s linear infinite; transform-box: view-box; transform-origin: 0 0; }
 .deco-sway { animation: deco-twinkle 2.2s ease-in-out infinite; }
 
+/* ---- decoration motion added with the decoration kit (src/cosmetics/kit.tsx) ---- */
+@keyframes deco-rise { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+@keyframes deco-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes deco-flap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+.deco-rise { animation: deco-rise 3s ease-out infinite; }
+.deco-spin-rev { animation: deco-spin 36s linear infinite reverse; transform-box: view-box; transform-origin: 0 0; }
+.deco-tail { animation: deco-rock 3.4s ease-in-out infinite; transform-box: view-box; transform-origin: 0 0; }
+.deco-flap { animation: deco-flap 2.8s ease-in-out infinite; transform-box: view-box; transform-origin: 0 -20px; }
+.deco-whisker { animation: deco-rock 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+
+/* ---- the Expedition Crew avatars (src/cosmetics/crew.tsx): small living details on premium portraits ---- */
+@keyframes crew-flicker { 0%, 100% { opacity: 1; } 35% { opacity: .72; } 55% { opacity: .95; } 75% { opacity: .82; } }
+@keyframes crew-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-9px); opacity: 0; } }
+.crew-flicker { animation: crew-flicker 1.8s ease-in-out infinite; }
+.crew-twinkle { animation: deco-twinkle 2.4s ease-in-out infinite; }
+.crew-float { animation: deco-float 3.2s ease-in-out infinite; }
+.crew-rise { animation: crew-rise 2.4s ease-in infinite; }
+.crew-pulse { animation: deco-pulse 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.crew-spin { animation: deco-spin 48s linear infinite; transform-box: view-box; transform-origin: 0 0; }
+.crew-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 6px 8px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 85%, transparent); text-align: center; transition: border-color .15s, transform .15s; }
+.crew-pick:hover { border-color: var(--panel-edge); transform: translateY(-1px); }
+.crew-pick.is-on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.crew-pick.is-locked .avatar-art { filter: saturate(.6); opacity: .78; }
+.avatar-art.is-still .avatar-crew * { animation-play-state: paused; }
+.avatar-art.is-still:hover .avatar-crew *, .cosmetic-card:hover .avatar-crew * { animation-play-state: running; }
+
 /* champions-only marks: a crown pip on the room entry, a crown on the champion's sidebar avatar */
 .rail-champ { position: absolute; left: 34px; top: 4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 999px; color: #2a1810; background: var(--gold); box-shadow: 0 0 0 2px var(--bg); }
 .rail-avatar.is-champion { box-shadow: 0 0 0 2px var(--gold), 0 0 12px -2px var(--gold); }

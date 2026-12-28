@@ -1,5 +1,5 @@
 import { AvatarPicker } from './Practice';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../lib';
 import { install, isInstalled, isIOS, useCanInstall } from '../install';
@@ -10,9 +10,11 @@ import { PixelIcon } from '../components/Icons';
 import { Scenery } from '../components/Scenery';
 import { PageHead } from '../components/ui';
 import { LinkedAccounts } from '../components/LinkedAccounts';
+import { loadAllThemeFonts } from '../fonts';
 
 export default function Settings() {
   const { user, setUser, toast, lite, setLite } = useSession();
+  useEffect(loadAllThemeFonts, []);
   const [reveal, setReveal] = useState(user!.reveal_minutes);
   const [name, setName] = useState(user!.name);
   const save = async (body: Partial<User>) => {
@@ -25,6 +27,7 @@ export default function Settings() {
       <ThemePicker />
 
       <AppCard />
+      <DeleteAccount />
 
       <AvatarPicker />
 
@@ -124,6 +127,35 @@ function AppCard() {
           : <span className="chip !py-1.5 text-sm">Use your browser menu: "Install app" or "Add to Home screen"</span>)}
         {document.fullscreenEnabled && <button className="btn-ghost" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}><PixelIcon name="lens" size={14} />Full screen</button>}
       </div>
+    </section>
+  );
+}
+
+/** Delete the account and everything tied to it. Payment records stay, because tax law requires them. */
+function DeleteAccount() {
+  const { setUser, toast } = useSession();
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const go = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr('');
+    try { await api('/auth/delete', { body: { password: pw } }); setUser(null); toast('Your account was deleted.'); location.assign('/'); }
+    catch (x: any) { setErr(x.message); } finally { setBusy(false); }
+  };
+  return (
+    <section className="journal max-w-3xl p-6">
+      <h2 className="h-display mb-1 text-xl">Delete account</h2>
+      <p className="mb-4 text-sm text-muted">Removes your profile, progress, solved log, code, collections, rooms, projects and everything else tied to you. Payment receipts are kept, as the law requires. This can't be undone.</p>
+      {!open ? <button className="btn-ghost !border-danger !text-danger" onClick={() => setOpen(true)}>Delete my account…</button> : (
+        <form onSubmit={go} className="flex flex-wrap items-end gap-2">
+          <label className="block min-w-60 flex-1"><span className="label">Type your password to confirm</span>
+            <input className="input" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+          <button className="btn-primary !bg-danger !border-danger" disabled={busy || !pw}>{busy ? 'Deleting…' : 'Delete forever'}</button>
+          <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setPw(''); setErr(''); }}>Cancel</button>
+          {err && <p className="w-full text-sm text-danger">{err}</p>}
+        </form>
+      )}
     </section>
   );
 }

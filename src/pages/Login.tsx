@@ -1,12 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, useEffect } from 'react';
 import { Navigate, Link, useSearchParams } from 'react-router-dom';
 import { api, useSession } from '../lib';
 import { THEMES } from '../themes';
 import type { ThemeId, User } from '../types';
 import { AmbientWorld } from '../world/WorldExplorer';
+import { loadAllThemeFonts } from '../fonts';
 
 export default function Login() {
   const { user, setUser, setTheme, theme } = useSession();
+  useEffect(loadAllThemeFonts, []);
   const [params] = useSearchParams();
   const [mode, setMode] = useState<'login' | 'register'>(params.get('new') ? 'register' : 'login');
   const [form, setForm] = useState({ email: '', password: '', name: '' });

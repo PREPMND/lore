@@ -40,9 +40,9 @@ export default function ProgressPage() {
           {topics.map((t) => (
             <Link key={t.id} to={`/topics/${t.slug}`} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-4 px-4 py-2.5 hover:bg-surface-2 sm:grid-cols-[12rem_1fr_8rem_6rem]">
               <span className="truncate text-sm">{t.name}</span>
-              <div className="relative h-2 overflow-hidden rounded-full bg-line/50">
-                <div className="absolute inset-y-0 left-0 opacity-30" style={{ width: `${t.total ? (t.touched / t.total) * 100 : 0}%`, background: `var(--st-${t.state})` }} />
-                <div className="absolute inset-y-0 left-0" style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%`, background: `var(--st-${t.state})` }} />
+              <div className="meter" style={{ '--meter-c': `var(--st-${t.state})` } as React.CSSProperties}>
+                <div className="meter-ghost" style={{ width: `${t.total ? (t.touched / t.total) * 100 : 0}%` }} />
+                <div className="meter-fill" style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%` }} />
               </div>
               <span className="text-right text-xs text-muted">{t.solved}/{t.total}{t.due ? ` · ${t.due} due` : ''}</span>
               <span className="hidden sm:block"><StateMark state={t.state} /></span>
@@ -53,9 +53,9 @@ export default function ProgressPage() {
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {groups.map(([s, ts]) => (
-          <div key={s} className="card p-4">
+          <div key={s} className="card stat-card p-4" style={{ '--stat-c': `var(--st-${s})` } as React.CSSProperties}>
             <StateMark state={s} />
-            <p className="h-display mt-1 text-2xl">{ts.length}</p>
+            <p className="stat-num">{ts.length}</p>
             <p className="mt-1 text-xs text-muted">{STATE_META[s].desc}</p>
           </div>
         ))}

@@ -3,10 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, useApi, useSession } from '../lib';
 import type { Example, Topic, User } from '../types';
 import { PixelIcon } from '../components/Icons';
-import { Diff, ErrorBox, Loading, PageHead } from '../components/ui';
+import { Diff, ErrorBox, Loading, PageHead, EmptyNote } from '../components/ui';
 import { Reading } from '../components/Reading';
 import { CodeEditor } from '../components/CodeEditor';
-import { AVATARS, Avatar } from '../themes/avatars';
+import { Avatar } from '../themes/avatars';
+import { AVATARS } from '../themes/avatarArt';
 import { Select } from '../components/Select';
 
 // ---------------------------------------------------------------- mock OA sets
@@ -37,7 +38,7 @@ export function MocksPage() {
             </div>
           </article>
         ))}
-        {!data!.sets.length && <p className="journal p-5 text-sm text-muted">No mock OAs published yet.</p>}
+        {!data!.sets.length && <EmptyNote className="journal p-5" icon="stopwatch" title="No mock OAs yet">The first timed set will appear here once it's published.</EmptyNote>}
       </div>
     </div>
   );
@@ -186,21 +187,32 @@ export function AvatarPicker() {
     <section className="space-y-6">
       <div>
         <h2 className="h-display mb-1 text-xl">Avatar</h2>
-        <p className="mb-4 text-sm text-muted">Pick a companion or upload your own picture. Glowing avatars come with Premium or can be bought once in the <Link to="/premium#store" className="text-accent">store</Link>.</p>
+        <p className="mb-4 text-sm text-muted">Pick a member of the expedition crew or upload your own picture. The gold-framed crew come with Premium or can be bought once in the <Link to="/premium#store" className="text-accent">store</Link>.</p>
         <div className="flex flex-wrap gap-3">
           <button onClick={() => save({ avatar: null })} aria-pressed={!user?.avatar} className={`grid h-16 w-16 place-items-center rounded-full border border-line text-xl font-bold ${ring(!user?.avatar)}`}>{user?.name?.[0]?.toUpperCase()}</button>
           <button onClick={() => file.current?.click()} aria-pressed={!!own} title="Upload a picture (PNG, JPEG or WebP, under 1 MB)" className={`relative grid h-16 w-16 place-items-center rounded-full border border-dashed border-line text-xs text-muted hover:text-text ${ring(!!own)}`}>
             {own ? <Avatar id={user?.avatar} size={64} /> : <span><PixelIcon name="satchel" size={16} className="mx-auto mb-0.5" />Upload</span>}
           </button>
           <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
-          {AVATARS.map((a) => (
-            <button key={a.id} onClick={() => save({ avatar: a.id }, a.premium ? `avatar:${a.id}` : undefined)} aria-pressed={user?.avatar === a.id} title={`${a.name}${a.premium && !has(`avatar:${a.id}`) ? ' · in the store' : ''}`}
-              className={`relative h-16 w-16 rounded-full ${ring(user?.avatar === a.id)} ${a.premium && !has(`avatar:${a.id}`) ? 'opacity-60' : ''}`}>
-              <Avatar id={a.id} size={64} />
-              {a.premium && !has(`avatar:${a.id}`) && <PixelIcon name="gem" size={12} className="absolute -right-0.5 -top-0.5 text-gold" />}
-            </button>
-          ))}
         </div>
+        {([['The crew', AVATARS.filter((a) => a.crew && !a.premium)], ['Premium crew', AVATARS.filter((a) => a.crew && a.premium)], ['Community', AVATARS.filter((a) => !a.crew)]] as const).filter(([, list]) => list.length).map(([label, list]) => (
+          <div key={label} className="mt-5">
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{label}</h3>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2">
+              {list.map((a) => {
+                const locked = a.premium && !has(`avatar:${a.id}`), on = user?.avatar === a.id;
+                return (
+                  <button key={a.id} onClick={() => save({ avatar: a.id }, a.premium ? `avatar:${a.id}` : undefined)} aria-pressed={on} title={`${a.name}${a.role ? `: ${a.role}` : ''}${locked ? ' · in the store' : ''}`}
+                    className={`crew-pick ${on ? 'is-on' : ''} ${locked ? 'is-locked' : ''}`}>
+                    <span className="relative"><Avatar id={a.id} size={64} />{locked && <PixelIcon name="gem" size={12} className="absolute -right-1 -top-1 text-gold" />}</span>
+                    <span className="block w-full text-xs font-semibold leading-tight">{a.name.replace(/^The /, '')}</span>
+                    {a.tie && <span className="block w-full truncate text-[11px] font-medium text-muted">{a.tie}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
       <Link to="/cosmetics" className="card flex items-center gap-4 p-4 hover:border-accent">
         <Avatar id={user?.avatar || 'fox'} deco={user?.avatar_deco} name={user?.name} size={56} crest={user?.crest} />

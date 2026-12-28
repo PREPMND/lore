@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi, relDays, fmtDate, STATUS_META } from '../lib';
-import { Diff, Empty, ErrorBox, Loading, PageHead } from '../components/ui';
+import { Diff, Empty, EmptyNote, ErrorBox, Loading, PageHead } from '../components/ui';
 import { ReviewButtons, SyncButton, solveUrl } from './Solves';
 import { Perch } from '../components/ThemeArt';
 
@@ -41,11 +41,11 @@ export default function Revision() {
 
       <section className="perch-host"><Perch kind={2} /><div className="card p-5">
         <p className="eyebrow mb-4">Next 14 days</p>
-        <div className="flex h-28 items-end gap-1.5" role="img" aria-label={`Upcoming reviews over 14 days: ${upcoming.length} total`}>
+        <div className="spark-chart flex h-28 items-end gap-1.5" role="img" aria-label={`Upcoming reviews over 14 days: ${upcoming.length} total`}>
           {days.map((x) => (
             <div key={x.d} className="flex flex-1 flex-col items-center gap-1" title={`${fmtDate(x.d)}: ${x.n}`}>
               <span className="text-[10px] text-muted">{x.n || ''}</span>
-              <div className="w-full rounded-t bg-accent/70" style={{ height: `${(x.n / max) * 80}px`, minHeight: x.n ? 4 : 1, opacity: x.n ? 1 : 0.25 }} />
+              <div className={`spark-bar ${x.n ? '' : 'is-zero'}`} style={{ height: x.n ? `${Math.max(8, (x.n / max) * 80)}px` : undefined }} />
               <span className="text-[10px] text-muted">{new Date(x.d + 'T00:00:00').getDate()}</span>
             </div>
           ))}
@@ -96,7 +96,7 @@ function RevisionHistory() {
             ? <Link to={`/questions/${r.question_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">{title}{r.difficulty && <Diff d={r.difficulty} />}{right}</Link>
             : <a href={solveUrl({ source: r.source!, slug: r.slug! })} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">{title}<span className="text-xs text-muted">solved log ↗</span>{right}</a>}</li>;
         })}</ul>
-      ) : data && <p className="card p-5 text-sm text-muted">{period === 'today' ? 'No reviews logged yet today. Solving a due question or using the review buttons records one here.' : 'No reviews match these filters.'}</p>}
+      ) : data && <EmptyNote className="card p-5" icon="hourglass" title={period === 'today' ? 'Nothing reviewed yet today' : 'No reviews match'}>{period === 'today' ? 'Solving a due question or using the review buttons records one here.' : 'Try a wider period or another result.'}</EmptyNote>}
     </section>
   );
 }

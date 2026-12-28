@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, useApi, useSession } from '../lib';
 import { PixelIcon } from '../components/Icons';
-import { ErrorBox, Loading, PageHead } from '../components/ui';
+import { ErrorBox, Loading, PageHead, EmptyNote } from '../components/ui';
 import { Select } from '../components/Select';
 import { QuestBox, type QuestPick } from '../components/QuestBox';
 
@@ -206,7 +206,7 @@ function MyContests() {
               );
             })}
           </ol>
-        ) : <p className="mt-2 text-sm text-muted">No rated contests yet. Sync after your next one.</p>}
+        ) : <EmptyNote className="mt-2" icon="trophy" title="No rated contests yet">Sync after your next one.</EmptyNote>}
       </section>
       <QuestBox title="Upsolve" icon="target" items={data.upsolve} empty="Nothing left to upsolve from Codeforces contests you entered." pickLabel="Solve" />
     </div>
@@ -266,7 +266,7 @@ function RatingChart({ points }: { points: Progress['ratings'] }) {
   const sites = useMemo(() => [...new Set(points.map((p) => p.site))], [points]);
   const [site, setSite] = useState<Site | ''>('');
   const pick = site && sites.includes(site) ? site : sites[0];
-  if (!points.length) return <p className="mt-2 text-sm text-muted">No rated contests yet. Sync from My contests.</p>;
+  if (!points.length) return <EmptyNote className="mt-2" icon="trophy" title="No rating yet">Sync from My contests after a rated round.</EmptyNote>;
   const pts = points.filter((p) => p.site === pick);
   const W = 640, H = 200, P = 28;
   const lo = Math.min(...pts.map((p) => p.rating)), hi = Math.max(...pts.map((p) => p.rating));

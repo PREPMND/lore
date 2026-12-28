@@ -4,7 +4,7 @@ import { STATE_META, STATUS_META } from '../lib';
 import type { Status, TopicState } from '../types';
 import { Scenery } from './Scenery';
 import { Peeks } from './ThemeArt';
-import { Medallion, type IconName } from './Icons';
+import { Medallion, PixelIcon, type IconName } from './Icons';
 
 /** Difficulty as pips: one, two or three filled gems. Text label kept for screen readers and hover. */
 export const Diff = ({ d }: { d: string }) => {
@@ -112,3 +112,17 @@ export const Bar = ({ value, max, color = 'var(--accent)' }: { value: number; ma
     <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${max ? (value / max) * 100 : 0}%`, background: color }} />
   </div>
 );
+
+/** A designed empty state: a ringed medallion with the section's icon, a short title, a line, and an optional action. */
+export function EmptyNote({ icon, title, children, action, big, className = '' }: { icon: IconName; title: string; children?: ReactNode; action?: ReactNode; big?: boolean; className?: string }) {
+  return (
+    <div className={`empty ${big ? 'is-big' : ''} ${className}`}>
+      <span className="empty-mark" aria-hidden><PixelIcon name={icon} size={big ? 26 : 20} /></span>
+      <div className="min-w-0">
+        <p className="empty-title">{title}</p>
+        {children && <p className="empty-body">{children}</p>}
+        {action && <div className="empty-action">{action}</div>}
+      </div>
+    </div>
+  );
+}

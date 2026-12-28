@@ -64,12 +64,12 @@ const DEFAULTS=[
 ];
 
 const AVATAR_ITEMS=[
-  ['ghost', 'Friendly ghost'],
-  ['pumpkin', "Jack-o'-lantern"],
-  ['cauldron', 'Cauldron'],
-  ['grimoire', 'Grimoire'],
-  ['wizard-owl', 'Owl familiar'],
-  ['moon', 'Moon'],
+  ['ghost', 'The Wisp Guide'],
+  ['pumpkin', 'The Pumpkin Warden'],
+  ['cauldron', 'The Alchemist'],
+  ['grimoire', 'The Spellwright'],
+  ['wizard-owl', 'The Star Navigator'],
+  ['moon', 'The Moon Oracle'],
 ];
 const DECO_ITEMS=[
   ['dragon', 'Dragon', 1900],

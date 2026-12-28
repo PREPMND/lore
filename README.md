@@ -89,7 +89,8 @@ React 19 + TypeScript + Tailwind v4 (Vite) · React Three Fiber (3D map) · Code
 | **Scenarios hide the source until reveal** | Trains pattern recognition the way real online assessments test it, instead of recall of problem titles. |
 | **No judge or code execution** | Keeps the focus on reasoning, removes the riskiest infrastructure (running untrusted code), and keeps hosting cheap. |
 | **Theme registry (`src/themes/<id>/`)** | Each theme is one self-contained folder (tokens, scenes, cast, 3D world); shared components never branch on a theme's name. Adding a theme is one folder plus one line. |
-| **Route-level code splitting** | Pages, the editor and Three.js load on demand: the first visit downloads 140 KB gzipped instead of 621 KB. |
+| **Route-level code splitting** | Pages, the editor and Three.js load on demand: the first visit downloads 127 KB gzipped. |
+| **Built for phones** | No live blur on phones (it re-renders on every scroll frame), the 3D map loads only when it scrolls near and stops rendering off screen at a lower resolution, animated avatars pause off screen, every animation pauses in a hidden tab, theme fonts load only for the theme in use, and the avatar art loads after first paint (first download 127 KB gzipped). |
 | **Cookie JWT with scrypt hashes** | httpOnly + SameSite + Secure cookies keep tokens away from JavaScript; scrypt and constant-time comparison resist cracking and timing attacks. |
 | **Defense in depth** | A strict Content Security Policy (hashed inline scripts only), rate limits on auth, sync, uploads and payments, body-size limits, inert uploads (sandbox CSP + nosniff), and server-side Premium gating (HTTP 402). |
 | **Razorpay with HMAC verification + an idempotent webhook** | The browser never touches card or UPI data; signatures prove each payment, and settlement can't be applied twice. |

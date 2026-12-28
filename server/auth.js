@@ -221,6 +221,86 @@ authRouter.post('/logout', (req, res) => {
   res.json({ ok: true });
 });
 
+const ERASE=[
+  ['activity', 'user_id'],
+  ['ai_scenarios', 'user_id'],
+  ['awards', 'user_id'],
+  ['calendar_tokens', 'user_id'],
+  ['cf_attempts', 'user_id'],
+  ['challenge_winners', 'user_id'],
+  ['champion_messages', 'user_id'],
+  ['daily_active', 'user_id'],
+  ['drill_answers', 'user_id'],
+  ['drill_sets', 'user_id'],
+  ['email_tokens', 'user_id'],
+  ['feed_time', 'user_id'],
+  ['guild_champions', 'user_id'],
+  ['import_records', 'user_id'],
+  ['mock_attempts', 'user_id'],
+  ['mock_record', 'user_id'],
+  ['mock_standby', 'user_id'],
+  ['network_seen', 'user_id'],
+  ['platform_solves', 'user_id'],
+  ['potion_tokens', 'user_id'],
+  ['progress', 'user_id'],
+  ['question_views', 'user_id'],
+  ['revision_attempts', 'user_id'],
+  ['room_members', 'user_id'],
+  ['room_signals', 'from_id'],
+  ['room_signals', 'to_id'],
+  ['room_feedback', 'from_id'],
+  ['room_feedback', 'to_id'],
+  ['mock_slots', 'host_id'],
+  ['mock_slots', 'guest_id'],
+  ['rooms', 'host_id'],
+  ['sparks', 'user_id'],
+  ['turn_usage', 'user_id'],
+  ['user_contests', 'user_id'],
+  ['user_items', 'user_id'],
+];
+
+const tableExists=(t) =>
+  !!prep("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t);
+
+authRouter.post('/delete', requireUser, (req, res) => {
+  const u=req.user;
+  if (!verify(String(req.body?.password||''), u.password_hash||''))
+    return res.status(401).json({ error: 'That password is not right.' });
+  if (u.role==='admin'&&prep("SELECT COUNT(*) n FROM users WHERE role='admin'").get().n<=1)
+    return res
+      .status(400)
+      .json({ error: "You're the only admin. Add another admin before deleting this account." });
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (tableExists('collections')) {
+      prep(
+        'DELETE FROM collection_questions WHERE collection_id IN (SELECT id FROM collections WHERE user_id=?)',
+      ).run(u.id);
+      prep('DELETE FROM collections WHERE user_id=?').run(u.id);
+    }
+    if (tableExists('projects')) {
+      if (tableExists('sparks'))
+        prep(
+          'DELETE FROM sparks WHERE project_id IN (SELECT id FROM projects WHERE user_id=?)',
+        ).run(u.id);
+      prep('DELETE FROM projects WHERE user_id=?').run(u.id);
+    }
+    for (const [t, c] of ERASE) if (tableExists(t)) prep(`DELETE FROM ${t} WHERE ${c}=?`).run(u.id);
+    if (tableExists('colleges'))
+      prep('UPDATE colleges SET requested_by=NULL WHERE requested_by=?').run(u.id);
+    if (tableExists('admin_audit'))
+      prep('UPDATE admin_audit SET actor_id=NULL WHERE actor_id=?').run(u.id);
+    prep('UPDATE users SET referred_by=NULL WHERE referred_by=?').run(u.id);
+    prep('DELETE FROM users WHERE id=?').run(u.id);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    return res.status(500).json({ error: 'Could not delete the account. Nothing was removed.' });
+  }
+  res.clearCookie(COOKIE);
+  res.json({ ok: true });
+});
+
 authRouter.post('/verify/send', requireUser, async (req, res) => {
   if (req.user.email_verified) return res.json({ ok: true, verified: true });
   await emailToken(req.user, 'verify');

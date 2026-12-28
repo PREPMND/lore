@@ -10,11 +10,13 @@ export interface LoreConfig { enabled: boolean; when: 'logged-out' | 'first'; ti
 // where facts float (percent of the screen), kept clear of the title in the middle
 const SPOTS = [[8, 14], [62, 10], [6, 74], [64, 80], [30, 6], [74, 62], [4, 42], [36, 88], [46, 66], [70, 28], [18, 58], [56, 92]];
 import { PLAYED, SEEN } from '../loreGate';
+import { loadFonts } from '../fonts';
 
 /** Rough sort key from labels like "c. 300 BC", "499", "Today". */
 const yearOf = (y: string) => { const n = parseInt(y.replace(/[^\d]/g, '')) || 0; return /BC/i.test(y) ? -n : /today/i.test(y) ? 1e5 : n; };
 
 export function LoreIntro({ cfg, onDone }: { cfg: LoreConfig; onDone: () => void }) {
+  useEffect(() => loadFonts('lore'), []);
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [leaving, setLeaving] = useState(false);
   const facts = useMemo(() => {

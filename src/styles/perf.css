@@ -1,0 +1,16 @@
+/* ==========================================================================
+   Performance on phones and tablets. Imported last so it wins.
+   A blur behind a panel has to be recomputed on every scroll frame, which is the
+   main cause of jank on mid-range phones; panels get a near-opaque fill instead,
+   which looks the same on these dark scenes. Nothing here changes the layout.
+   ========================================================================== */
+@media (max-width: 1023px), (pointer: coarse) {
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .journal { background-color: color-mix(in srgb, var(--surface) 97%, var(--bg)); }
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, [role="button"], [role="tab"], [role="option"], label, summary { touch-action: manipulation; }
+  .quest-list, .console-body, .workspace-tabs, .ed-toolbar, .scroll-theme { overscroll-behavior: contain; }
+}
+
+/* while a tab is hidden nothing needs to move */
+html.is-hidden *, html.is-hidden *::before, html.is-hidden *::after { animation-play-state: paused !important; }

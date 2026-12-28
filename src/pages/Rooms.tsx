@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, useApi, useSession } from '../lib';
 import { PixelIcon } from '../components/Icons';
-import { ErrorBox, Loading, PageHead } from '../components/ui';
+import { ErrorBox, Loading, PageHead, EmptyNote } from '../components/ui';
 import { Select } from '../components/Select';
 import { Avatar } from '../themes/avatars';
 
@@ -66,7 +66,7 @@ function StudyRooms({ data, reload }: { data: Data; reload: () => void }) {
               </li>
             ))}
           </ul>
-        ) : <p className="mt-3 text-sm text-muted">No rooms open right now. Start one and share the link with friends.</p>}
+        ) : <EmptyNote big className="mt-10" icon="chat" title="The camp is quiet">No rooms are open right now. Start one and share the link with friends.</EmptyNote>}
       </section>
       <section className="card space-y-3 p-4">
         <h2 className="h-display text-lg">Start a room</h2>
@@ -132,7 +132,7 @@ function Mocks({ data, reload }: { data: Data; reload: () => void }) {
                 </li>
               ))}
             </ul>
-          ) : <p className="mt-2 text-sm text-muted">No open slots. Post a time and someone can book it.</p>}
+          ) : <EmptyNote className="mt-2" icon="calendar" title="No open slots">Post a time and someone can book it.</EmptyNote>}
         </section>
         <section className="card p-4 sm:p-5">
           <h2 className="h-display text-xl">Feedback you got</h2>

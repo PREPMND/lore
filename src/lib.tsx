@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode , useRef } from 'react';
 import type { ThemeId, User, TopicState, Status } from './types';
 import { DEFAULT_THEME, isThemeId, THEMES } from './themes';
+import { loadFonts } from './fonts';
 
 export class ApiError extends Error { constructor(message: string, public status: number, public errors?: Record<string, string>) { super(message); } }
 
@@ -62,6 +63,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const shown = preview ?? theme;
   useEffect(() => {
     document.documentElement.dataset.theme = shown;
+    loadFonts(shown);
     try { localStorage.setItem('dsa-theme', theme); } catch { /* storage unavailable */ }
   }, [theme, shown]);
   useEffect(() => { document.documentElement.dataset.plan = user?.plan === 'premium' ? 'premium' : 'free'; }, [user?.plan]);

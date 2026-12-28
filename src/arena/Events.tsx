@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, useApi, useSession } from '../lib';
 import { PixelIcon } from '../components/Icons';
-import { Loading } from '../components/ui';
+import { Loading, EmptyNote } from '../components/ui';
 import { Select } from '../components/Select';
 import { ArenaHead, ArenaNav } from './common';
 
@@ -26,7 +26,7 @@ export default function EventsPage() {
       {!data ? <Loading /> : (
         <div className="mt-4 grid gap-5 md:grid-cols-2">
           {data.events.map((e) => <EventCard key={e.id} e={e} onChange={reload} />)}
-          {!data.events.length && <p className="journal p-6 text-sm text-muted">No events yet. Be the first to post one.</p>}
+          {!data.events.length && <EmptyNote className="journal p-6" icon="banner" title="No events yet">Be the first to post one.</EmptyNote>}
         </div>
       )}
     </div>

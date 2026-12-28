@@ -10,43 +10,7 @@ import { Select } from '../components/Select';
 const TABS: [string, string, 'map' | 'flame' | 'star' | 'hourglass'][] = [['', 'All quests', 'map'], ['unsolved', 'To do', 'flame'], ['solved', 'Solved', 'star'], ['due', 'Revisit', 'hourglass']];
 const PAGE = 40;
 
-/** First ~520 chars of the text the learner will read first (scenario if hidden, else statement). */
-function Preview({ id }: { id: number }) {
-  const { data, loading, status } = useApi<{ question: Question; variants: Variant[]; progress: Progress | null }>(`/questions/${id}?peek=1`, [id]);
-  if (status === 402) return (
-    <div className="fade-in grid h-full place-items-center p-8 text-center">
-      <div><span className="premium-gem mx-auto"><PixelIcon name="gem" size={34} /></span><p className="eyebrow mt-4">Premium exclusive</p>
-        <p className="h-display mt-1 text-xl">Part of the exclusive OA pack</p><p className="mt-2 text-sm text-muted">Detailed scenarios for frequently-seen patterns.</p>
-        <Link to="/premium" className="btn-primary mt-5">See Premium</Link></div>
-    </div>
-  );
-  if (loading && !data) return <div className="p-8"><Loading label="Unrolling the scroll…" /></div>;
-  if (!data) return null;
-  const { question: q, variants, progress } = data;
-  const hidden = variants.length > 0 && !progress?.revealed_at;
-  const v = variants[0];
-  const text = ((hidden || !q.statement) && v ? `${v.scenario}\n\n${v.statement}` : q.statement || 'The original statement is on its source site.').trim();
-  return (
-    <div className="fade-in flex h-full flex-col" key={id}>
-      <div className="border-b border-line/50 p-6">
-        <p className="eyebrow">{hidden ? 'Scenario · pattern hidden' : q.topic || 'Unassigned region'}</p>
-        <h2 className="h-display mt-2 text-2xl leading-snug">{hidden ? v.title : q.title}</h2>
-        <div className="mt-3 flex flex-wrap items-center gap-3"><Diff d={q.difficulty} /><StatusPill s={progress?.status ?? null} imported={progress?.imported_accepted} />
-          {variants.length > 0 && <span className="text-xs text-muted">{variants.length} scenario{variants.length > 1 ? 's' : ''}</span>}</div>
-      </div>
-      <div className="quest-preview relative min-h-0 flex-1 overflow-hidden p-6">
-        <p className="reading whitespace-pre-line text-[0.95rem] text-text/85">{text.slice(0, 520)}{text.length > 520 ? '…' : ''}</p>
-      </div>
-      <div className="flex flex-wrap gap-2 border-t border-line/50 p-5">
-        <Link to={`/questions/${id}`} className="btn-primary flex-1"><PixelIcon name="arrow" size={14} /> Begin quest</Link>
-        <a href={`/questions/${id}`} target="_blank" rel="noreferrer" className="btn-ghost" title="Open in a new tab">New tab ↗</a>
-        {!hidden && q.source_url && <a href={q.source_url} target="_blank" rel="noreferrer" className="btn-ghost">Source ↗</a>}
-      </div>
-    </div>
-  );
-}
-
-/** Quest Log: search on top, the list on the left, a readable preview on the right. */
+/** Quest Log: search on top, then one full-width list. One click opens a quest. */
 export default function Bank() {
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -137,7 +101,7 @@ export default function Bank() {
       {error ? <ErrorBox msg={error} retry={reload} /> : !data ? <Loading /> : !items.length ? (
         <div className="journal p-10 text-center"><PixelIcon name="map" size={40} className="mx-auto text-muted" /><p className="h-display mt-4 text-xl">No quests match</p><p className="mt-1 text-sm text-muted">Try fewer filters or a broader word.</p></div>
       ) : (
-        <div ref={paneRef} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+        <div ref={paneRef}>
           <div className="perch-host"><Perch kind={0} />
           <div className="journal flex flex-col overflow-hidden" style={paneH ? { height: paneH } : undefined}>
             <ul ref={listRef} className={`quest-list scroll-theme min-h-0 flex-1 overflow-y-auto ${paneH ? '' : 'max-h-[68vh]'} ${loading ? 'opacity-60' : ''}`} role="listbox" aria-label="Quests" tabIndex={0} onKeyDown={onKey}
@@ -146,28 +110,28 @@ export default function Bank() {
                 const hidden = !!x.variant_title && !x.revealed_at;
                 return (
                   <li key={x.id} id={`quest-${x.id}`} data-id={x.id} role="option" aria-selected={sel === x.id}
-                    onClick={() => (window.innerWidth < 1024 ? nav(`/questions/${x.id}`) : setSel(x.id))} onDoubleClick={() => nav(`/questions/${x.id}`)}
+                    onClick={(e) => { if ((e.target as HTMLElement).closest('a')) return; if (e.ctrlKey || e.metaKey) window.open(`/questions/${x.id}`, '_blank'); else nav(`/questions/${x.id}`); }} onMouseEnter={() => setSel(x.id)}
                     className="quest-row">
                     <span className={`quest-mark state-${x.status || 'none'} ${x.premium ? 'is-premium' : ''}`} aria-hidden><PixelIcon name={x.premium ? 'gem' : x.status?.startsWith('solved') || x.status === 'mastered' ? 'star' : x.revision_due ? 'hourglass' : hidden ? 'lens' : 'tome'} size={14} /></span>
                     <span className="min-w-0 flex-1">
-                      {/* a real link: Ctrl/⌘/middle-click opens the quest in a new tab, a plain click previews it */}
-                      <Link to={`/questions/${x.id}`} className="block truncate font-medium hover:text-accent"
-                        onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey) && window.innerWidth >= 1024) { e.preventDefault(); setSel(x.id); } }}>
+                      {/* a real link: one click opens it, Ctrl/⌘/middle-click opens a new tab */}
+                      <Link to={`/questions/${x.id}`} className="block truncate font-medium hover:text-accent">
                         {hidden ? x.variant_title : x.title}
                       </Link>
                       <span className="block truncate text-xs text-muted">{x.premium ? <span className="text-gold">Premium · </span> : null}{hidden ? 'Pattern hidden' : x.topic || 'Unassigned'}{x.imported_accepted ? ' · synced' : ''}</span>
                     </span>
+                    <span className="quest-tags" aria-hidden>{x.status?.startsWith('solved') || x.status === 'mastered' ? <span className="chip quest-done">Solved</span> : x.revision_due ? <span className="chip">Due</span> : null}</span>
                     <Diff d={x.difficulty} />
+                    <span className="quest-go" aria-hidden><PixelIcon name="chevronR" size={12} /></span>
                   </li>
                 );
               })}
             </ul>
             {data.total > items.length && <button className="w-full shrink-0 border-t border-line/50 py-3 text-sm text-muted hover:text-text" onClick={() => setLimit(limit + PAGE)}>Show more ({data.total - items.length} left)</button>}
           </div></div>
-          <div className="journal hidden h-[68vh] overflow-hidden lg:block" style={paneH ? { height: paneH } : undefined}>{sel && <Preview id={sel} />}</div>
         </div>
       )}
-      <p className="mt-4 hidden text-xs text-muted lg:block">↑ ↓ move through quests · Enter or double-click to begin · Ctrl-click a title to open it in a new tab</p>
+      <p className="mt-4 hidden text-xs text-muted lg:block">Click a quest to begin · ↑ ↓ and Enter work too · Ctrl-click opens a new tab</p>
     </div>
   );
 }

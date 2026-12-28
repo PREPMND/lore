@@ -65,23 +65,57 @@ const C=(id, type, name, collection, rarity, unlock, price=0, description='') =>
   price,
   description,
 });
+export const CREW=[
+  ['fox', 'Snow fox', 'The Scout', 'Reads the snow for the safe pass. From the Frontier.'],
+  [
+    'owl',
+    'Archivist owl',
+    'The Archivist',
+    'Knows where every answer is shelved. From the Archive.',
+  ],
+  ['cat', 'Black cat', 'The Courier', 'Runs word between camps, cat included.'],
+  ['crane', 'Crane', 'The Ronin', 'Walks the road ahead and clears it. From the Way.'],
+  ['snowman', 'Snowman', 'The Cartographer', 'Draws the map as the crew walks it.'],
+  [
+    'lucky-cat',
+    'Lucky cat',
+    'The Lantern-keeper',
+    'Keeps a light on for the late climbers. From Sakura.',
+  ],
+  [
+    'ghost',
+    'Friendly ghost',
+    'The Wisp Guide',
+    'Leads lost travellers home by ghost-light. From Hollow Moon.',
+  ],
+  ['pumpkin', "Jack-o'-lantern", 'The Pumpkin Warden', 'Guards the camp on Hollow Moon nights.'],
+  [
+    'cauldron',
+    'Cauldron',
+    'The Alchemist',
+    'Brews the crew a fix for every ailment. From Arcanum.',
+  ],
+  [
+    'grimoire',
+    'Grimoire',
+    'The Spellwright',
+    'Writes the charms that open sealed doors. From Arcanum.',
+  ],
+  [
+    'wizard-owl',
+    'Owl familiar',
+    'The Star Navigator',
+    'Steers the crew by the old constellations. From Arcanum.',
+  ],
+  ['moon', 'Moon', 'The Moon Oracle', 'Reads tomorrow in the eclipse. From Hollow Moon.'],
+];
 const SEED=[
-  ...[
-    ['fox', 'Snow fox'],
-    ['owl', 'Archivist owl'],
-    ['cat', 'Black cat'],
-    ['crane', 'Crane'],
-    ['snowman', 'Snowman'],
-    ['lucky-cat', 'Lucky cat'],
-  ].map(([id, n]) => C(id, 'avatar', n, 'classic', 'common', 'free')),
-  ...[
-    ['ghost', 'Friendly ghost'],
-    ['pumpkin', "Jack-o'-lantern"],
-    ['cauldron', 'Cauldron'],
-    ['grimoire', 'Grimoire'],
-    ['wizard-owl', 'Owl familiar'],
-    ['moon', 'Moon'],
-  ].map(([id, n]) => C(id, 'avatar', n, 'classic', 'rare', 'premium', 900)),
+  ...CREW.slice(0, 6).map(([id, , n, d]) =>
+    C(id, 'avatar', n, 'expedition-crew', 'common', 'free', 0, d),
+  ),
+  ...CREW.slice(6).map(([id, , n, d]) =>
+    C(id, 'avatar', n, 'expedition-crew', 'epic', 'premium', 900, d),
+  ),
   C('laurel', 'decoration', 'Laurel wreath', 'classic', 'common', 'free'),
   ...[
     ['dragon', 'Dragon', 1900],
@@ -337,6 +371,16 @@ SEED.forEach((c, i) =>
     i,
   ),
 );
+for (const [id, old, name, description] of CREW) {
+  run(
+    "UPDATE cosmetics SET name=?, description=?, collection='expedition-crew', rarity=CASE WHEN unlock='premium' THEN 'epic' ELSE rarity END WHERE id=? AND type='avatar' AND name=?",
+    name,
+    description,
+    id,
+    old,
+  );
+  run('UPDATE store_items SET name=? WHERE id=? AND name=?', name, `avatar:${id}`, old);
+}
 for (const c of SEED.filter((x) => x.unlock==='premium')) syncStore(c.id);
 
 function storeId(c) {
