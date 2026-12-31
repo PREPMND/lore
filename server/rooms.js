@@ -201,7 +201,8 @@ rooms.get('/', (req, res) => {
   const uid=req.user.id;
   const mine=all(
     `SELECT s.*, hu.name host_name, gu.name guest_name FROM mock_slots s JOIN users hu ON hu.id=s.host_id LEFT JOIN users gu ON gu.id=s.guest_id
-    WHERE (s.host_id=? OR s.guest_id=?) AND s.status IN ('open','booked') AND s.start_at>? ORDER BY s.start_at`,
+    LEFT JOIN rooms rm ON rm.id=s.room_id
+    WHERE (s.host_id=? OR s.guest_id=?) AND s.status IN ('open','booked') AND s.start_at>? AND (rm.id IS NULL OR (rm.status<>'ended' AND rm.ended_at IS NULL)) ORDER BY s.start_at`,
     uid,
     uid,
     t-2*HALF-1800,
@@ -582,6 +583,13 @@ rooms.delete('/slots/:id', (req, res) => {
     uid,
   );
   if (!s) return res.status(404).json({ error: 'Slot not found.' });
+  const room=s.room_id
+    ? get('SELECT started_at, ended_at FROM rooms WHERE id=?', s.room_id)
+    : null;
+  if (room?.started_at)
+    return res
+      .status(409)
+      .json({ error: 'This mock has already started. Leave the room or end it from inside.' });
   const late=s.status==='booked'&&s.start_at-now()<2*3600;
   if (late) record(uid, 'late_cancels');
   if (s.status==='booked') {

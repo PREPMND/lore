@@ -68,6 +68,7 @@ export default function Dashboard() {
   const sum = useApi<Summary>('/arena/me/summary').data;
   const [sel, setSel] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
+  const [trailOpen, setTrailOpen] = useState(() => { try { return localStorage.getItem('dsa-home-trail') === '1'; } catch { return false; } });
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox msg={error} retry={reload} />;
   const { counts: c, topics, links, continueQs, route } = data as { counts: Record<string, number>; topics: Topic[]; links: TopicLink[]; continueQs: any[]; route: string[] };
@@ -80,7 +81,7 @@ export default function Dashboard() {
     <div className="fade-in space-y-8">
       {/* profile */}
       <section className="home-profile">
-        <div className="relative z-10 flex min-w-0 flex-1 flex-wrap items-center gap-5">
+        <div className="home-id relative z-10 flex min-w-0 flex-1 items-center gap-5 max-sm:flex-wrap">
           <span className="home-avatar"><ProfileAvatar id={user?.avatar} deco={user?.avatar_deco} name={user?.name} size={84} />{premium && <span className="home-avatar-gem" title="Premium"><PixelIcon name="gem" size={14} /></span>}</span>
           <div className="min-w-0">
             <p className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
@@ -157,10 +158,10 @@ export default function Dashboard() {
         </WorldExplorer>
       </div>
 
-      <section className="journal p-6">
-        <h2 className="banner !text-lg"><PixelIcon name="map" size={15} className="mr-2 inline -mt-1" />{words.trail}</h2>
-        <Trail topics={topics} selected={sel} onSelect={(s) => { setSel(s); mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
-      </section>
+      <details className="journal home-trail" open={trailOpen} onToggle={(e) => { const o = (e.currentTarget as HTMLDetailsElement).open; setTrailOpen(o); try { localStorage.setItem('dsa-home-trail', o ? '1' : '0'); } catch { /* private mode */ } }}>
+        <summary><span className="banner !text-lg"><PixelIcon name="map" size={15} className="mr-2 inline -mt-1" />{words.trail}</span><span className="home-trail-hint">{trailOpen ? 'Hide' : `Show all ${topics.filter((t) => t.on_map && !t.archived).length} stops in order`}<PixelIcon name="chevronR" size={11} /></span></summary>
+        <div className="px-6 pb-6"><Trail topics={topics} selected={sel} onSelect={(s) => { setSel(s); mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} /></div>
+      </details>
     </div>
   );
 }
@@ -182,5 +183,5 @@ function ContestStrip() {
 
 function NextForYou() {
   const { data, loading } = useApi<{ items: QuestPick[]; level: string }>('/next');
-  return <QuestBox title="Next for you" icon="compass" items={data?.items} loading={loading} empty="You have solved everything we would suggest. Try a drill or a mock." action={<Link to="/readiness" className="text-sm font-semibold text-muted hover:text-text max-sm:hidden">Readiness</Link>} />;
+  return <QuestBox title="Next for you" icon="compass" rows={3} items={data?.items} loading={loading} empty="You have solved everything we would suggest. Try a drill or a mock." action={<Link to="/readiness" className="text-sm font-semibold text-muted hover:text-text max-sm:hidden">Readiness</Link>} />;
 }

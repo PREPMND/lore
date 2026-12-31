@@ -1,0 +1,482 @@
+[
+  {
+    "slug": "search-insert-position", "title": "Search Insert Position", "difficulty": "Easy", "topic": "binary-search",
+    "tags": ["binary search"],
+    "statement": "Given a sorted array of distinct integers and a target, return its index if found, otherwise the index where it would be inserted. O(log n).",
+    "examples": [{ "input": "nums = [1,3,5,6], target = 5", "output": "2" }, { "input": "nums = [1,3,5,6], target = 2", "output": "1" }, { "input": "nums = [1,3,5,6], target = 7", "output": "4" }],
+    "constraints": "1 ≤ n ≤ 10⁴; nums sorted, distinct",
+    "io": "Input: sorted array and target. Output: index.",
+    "hints": ["You're looking for the first index with nums[i] ≥ target."],
+    "approach": "Lower-bound binary search: lo=0, hi=n; move hi=mid when nums[mid] ≥ target, else lo=mid+1.",
+    "time": "O(log n)", "space": "O(1)",
+    "variants": [{
+      "title": "Leaderboard Slot",
+      "scenario": "A typing-speed game keeps an ascending list of distinct record times. When a player finishes, the game must show where their time would slot in, or its position if it ties an existing record exactly. The list is huge and the lookup runs on every keystroke preview. Player names are shown separately.",
+      "statement": "Implement `slotFor(times, t)` returning the index of `t` in the sorted array `times`, or the index where it would be inserted to keep the array sorted.",
+      "io": "Function: `int slotFor(int[] times, int t)`",
+      "examples": [{ "input": "times = [1, 3, 5, 6], t = 2", "output": "1" }, { "input": "times = [1, 3, 5, 6], t = 7", "output": "4" }],
+      "constraints": "1 ≤ n ≤ 10⁷\nO(log n) per lookup.",
+      "hints": ["First position whose value is not smaller than t."]
+    }]
+  },
+  {
+    "slug": "sqrtx", "title": "Sqrt(x)", "difficulty": "Easy", "topic": "binary-search",
+    "tags": ["binary search", "math"],
+    "statement": "Return the square root of a non-negative integer x rounded down, without using a built-in power or sqrt function.",
+    "examples": [{ "input": "x = 4", "output": "2" }, { "input": "x = 8", "output": "2" }],
+    "constraints": "0 ≤ x ≤ 2³¹ − 1",
+    "io": "Input: integer. Output: floor of its square root.",
+    "hints": ["Binary search the largest m with m·m ≤ x; beware overflow."],
+    "approach": "Search m in [0, x]; compare m against x/m (or use 64-bit) to avoid overflow.",
+    "time": "O(log x)", "space": "O(1)",
+    "variants": [{
+      "title": "Square Plot Side",
+      "scenario": "A community garden hands out square plots. Given the number of one-metre tiles a family has, the app must tell them the side of the biggest square plot they can fully tile, in whole metres. The firmware has no maths library. Plot locations and soil types are irrelevant.",
+      "statement": "Implement `largestSide(tiles)` that returns the largest integer s with s·s ≤ `tiles`, without calling sqrt or pow.",
+      "io": "Function: `int largestSide(int tiles)`",
+      "examples": [{ "input": "tiles = 4", "output": "2" }, { "input": "tiles = 8", "output": "2" }],
+      "constraints": "0 ≤ tiles ≤ 2³¹ − 1\nTrying every s one by one is too slow.",
+      "hints": ["Is 's·s ≤ tiles' monotonic in s?"]
+    }]
+  },
+  {
+    "slug": "minimum-number-of-days-to-make-m-bouquets", "title": "Minimum Number of Days to Make m Bouquets", "difficulty": "Medium", "topic": "binary-search",
+    "tags": ["binary search on answer"],
+    "statement": "Flower i blooms on day bloomDay[i]. A bouquet uses k adjacent bloomed flowers. Return the minimum day you can make m bouquets, or -1.",
+    "examples": [{ "input": "bloomDay = [1,10,3,10,2], m = 3, k = 1", "output": "3" }, { "input": "bloomDay = [1,10,3,10,2], m = 3, k = 2", "output": "-1" }, { "input": "bloomDay = [7,7,7,7,12,7,7], m = 2, k = 3", "output": "12" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 1 ≤ bloomDay[i] ≤ 10⁹; 1 ≤ m ≤ 10⁶; 1 ≤ k ≤ n",
+    "io": "Input: bloom days, m, k. Output: minimum day or -1.",
+    "hints": ["If day D works, any later day works.", "Checking a day is one greedy pass."],
+    "approach": "If m·k > n return -1. Binary search the day; for a candidate count runs of bloomed flowers to form bouquets.",
+    "time": "O(n log(max day))", "space": "O(1)",
+    "variants": [{
+      "title": "Solar Panel Strings",
+      "scenario": "A solar farm installs panels in a single row; panel i comes online on day ready[i]. An inverter needs k adjacent online panels, and the farm must connect m inverters before a grid inspection. Management asks for the earliest day that is possible. Panel serials and wattage are logged but don't matter.",
+      "statement": "Implement `earliestDay(ready, m, k)` returning the smallest day on which `m` disjoint groups of `k` adjacent online panels exist, or -1.",
+      "io": "Function: `int earliestDay(int[] ready, int m, int k)`",
+      "examples": [{ "input": "ready = [1, 10, 3, 10, 2], m = 3, k = 1", "output": "3" }, { "input": "ready = [7, 7, 7, 7, 12, 7, 7], m = 2, k = 3", "output": "12" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n1 ≤ ready[i] ≤ 10⁹\nm·k can exceed n (then answer -1).",
+      "hints": ["Guess a day and check it."]
+    }]
+  },
+  {
+    "slug": "single-element-in-a-sorted-array", "title": "Single Element in a Sorted Array", "difficulty": "Medium", "topic": "binary-search",
+    "tags": ["binary search", "parity"],
+    "statement": "In a sorted array every element appears exactly twice except one. Find it in O(log n) time and O(1) space.",
+    "examples": [{ "input": "nums = [1,1,2,3,3,4,4,8,8]", "output": "2" }, { "input": "nums = [3,3,7,7,10,11,11]", "output": "10" }],
+    "constraints": "1 ≤ n ≤ 10⁵ (n is odd)",
+    "io": "Input: sorted array. Output: the single value.",
+    "hints": ["Before the single element, pairs start at even indices."],
+    "approach": "Binary search on even mid: if nums[mid] == nums[mid+1] the single is to the right, else it's at mid or left.",
+    "time": "O(log n)", "space": "O(1)",
+    "variants": [{
+      "title": "Unpaired Sock in the Drawer Log",
+      "scenario": "A laundry robot files socks by colour code in sorted order, and every sock has its twin right next to it except one lost partner. The robot's log is millions of entries long, and it must find the lone code fast without scanning. Fabric types are stored but irrelevant.",
+      "statement": "Implement `lonelySock(codes)` returning the one value that appears once in the sorted array `codes`, in O(log n).",
+      "io": "Function: `int lonelySock(int[] codes)`",
+      "examples": [{ "input": "codes = [1, 1, 2, 3, 3, 4, 4, 8, 8]", "output": "2" }, { "input": "codes = [3, 3, 7, 7, 10, 11, 11]", "output": "10" }],
+      "constraints": "1 ≤ n ≤ 10⁷ (odd)\nXOR over everything is O(n) and too slow here.",
+      "hints": ["Where do pairs start before and after the lone sock?"]
+    }]
+  },
+  {
+    "slug": "find-k-closest-elements", "title": "Find K Closest Elements", "difficulty": "Medium", "topic": "binary-search",
+    "tags": ["binary search", "two pointers"],
+    "statement": "Given a sorted array, return the k integers closest to x, sorted ascending. On a tie the smaller value wins.",
+    "examples": [{ "input": "arr = [1,2,3,4,5], k = 4, x = 3", "output": "[1,2,3,4]" }, { "input": "arr = [1,2,3,4,5], k = 4, x = -1", "output": "[1,2,3,4]" }],
+    "constraints": "1 ≤ k ≤ n ≤ 10⁴",
+    "io": "Input: sorted array, k, x. Output: k closest values.",
+    "hints": ["Binary search the left edge of the window of size k."],
+    "approach": "Search left in [0, n-k]: if x - arr[mid] > arr[mid+k] - x, move right; otherwise left. Return arr[left..left+k).",
+    "time": "O(log(n−k) + k)", "space": "O(1)",
+    "variants": [{
+      "title": "Nearest Price Points",
+      "scenario": "A price-comparison site keeps a sorted list of listed prices for a product. When a shopper enters a target price, the site shows the k listings closest to it; if two are equally close, the cheaper one is preferred. The result is shown in ascending order. Seller ratings are a separate filter.",
+      "statement": "Implement `nearestPrices(prices, k, target)` returning the `k` prices closest to `target` in ascending order, breaking ties toward the smaller price.",
+      "io": "Function: `int[] nearestPrices(int[] prices, int k, int target)`",
+      "examples": [{ "input": "prices = [1, 2, 3, 4, 5], k = 4, target = 3", "output": "[1, 2, 3, 4]" }, { "input": "prices = [1, 2, 3, 4, 5], k = 4, target = -1", "output": "[1, 2, 3, 4]" }],
+      "constraints": "1 ≤ k ≤ n ≤ 10⁶\nprices is sorted.",
+      "hints": ["The answer is one contiguous window. Where does it start?"]
+    }]
+  },
+  {
+    "slug": "middle-of-the-linked-list", "title": "Middle of the Linked List", "difficulty": "Easy", "topic": "linked-lists",
+    "tags": ["fast and slow pointers"],
+    "statement": "Return the middle node of a singly linked list. If there are two middle nodes, return the second.",
+    "examples": [{ "input": "head = [1,2,3,4,5]", "output": "[3,4,5]" }, { "input": "head = [1,2,3,4,5,6]", "output": "[4,5,6]" }],
+    "constraints": "1 ≤ n ≤ 100",
+    "io": "Input: list. Output: list starting at the middle.",
+    "hints": ["Move one pointer twice as fast as the other."],
+    "approach": "slow and fast start at head; while fast and fast.next, slow = slow.next, fast = fast.next.next.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Halfway Stop on the Route",
+      "scenario": "A delivery route is stored as a chain of stop records, each pointing to the next. The driver app wants to mark the halfway stop for a break, without first counting the stops; for an even number of stops the later of the two middle stops is used. Stop addresses are shown on the map separately.",
+      "statement": "Implement `halfway(head)` that returns the middle node of the list (the second middle if the length is even) in one pass.",
+      "io": "Function: `ListNode halfway(ListNode head)`",
+      "examples": [{ "input": "head = [1, 2, 3, 4, 5]", "output": "[3, 4, 5]" }, { "input": "head = [1, 2, 3, 4, 5, 6]", "output": "[4, 5, 6]" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nOne pass, O(1) extra memory.",
+      "hints": ["Two walkers at different speeds."]
+    }]
+  },
+  {
+    "slug": "palindrome-linked-list", "title": "Palindrome Linked List", "difficulty": "Easy", "topic": "linked-lists",
+    "tags": ["fast and slow pointers", "reversal"],
+    "statement": "Return true if a singly linked list reads the same forwards and backwards. Aim for O(n) time and O(1) space.",
+    "examples": [{ "input": "head = [1,2,2,1]", "output": "true" }, { "input": "head = [1,2]", "output": "false" }],
+    "constraints": "1 ≤ n ≤ 10⁵",
+    "io": "Input: list. Output: boolean.",
+    "hints": ["Find the middle, reverse the second half, compare."],
+    "approach": "Fast/slow to the middle, reverse the second half in place, walk both halves comparing, optionally restore.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Mirror Melody Check",
+      "scenario": "A music toy stores a tune as a chain of note nodes. A 'mirror tune' sounds the same played forwards or backwards, and the toy lights up when one is entered. The chip has almost no memory, so the notes can't be copied into an array. Note durations are ignored.",
+      "statement": "Implement `isMirror(head)` returning `true` if the list of note values is a palindrome, using O(1) extra memory.",
+      "io": "Function: `boolean isMirror(ListNode head)`",
+      "examples": [{ "input": "head = [1, 2, 2, 1]", "output": "true" }, { "input": "head = [1, 2]", "output": "false" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nO(1) extra memory.",
+      "hints": ["You may temporarily rearrange the second half."]
+    }]
+  },
+  {
+    "slug": "intersection-of-two-linked-lists", "title": "Intersection of Two Linked Lists", "difficulty": "Easy", "topic": "linked-lists",
+    "tags": ["two pointers"],
+    "statement": "Two singly linked lists may merge at some node and share every node after it. Return that first shared node, or null.",
+    "examples": [{ "input": "listA = [4,1,8,4,5], listB = [5,6,1,8,4,5], shared from the node with value 8", "output": "the node with value 8" }, { "input": "listA = [2,6,4], listB = [1,5], no shared nodes", "output": "null" }],
+    "constraints": "1 ≤ m, n ≤ 3·10⁴; no cycles",
+    "io": "Input: two list heads. Output: first shared node or null.",
+    "hints": ["Walk A then B, and B then A: both pointers travel the same distance."],
+    "approach": "Pointers pa, pb; when one hits the end, jump to the other list's head. They meet at the intersection or both reach null.",
+    "time": "O(m + n)", "space": "O(1)",
+    "variants": [{
+      "title": "Where Two Rivers Join",
+      "scenario": "A hydrology map stores two tributaries as chains of gauge stations, each pointing downstream. If they join, every station from the junction onward is shared. Analysts want the first shared station, using constant memory because the chains are enormous. Gauge readings are not part of this task.",
+      "statement": "Implement `junction(a, b)` that returns the first node shared by both lists (same node object, not just equal value), or null if they never join.",
+      "io": "Function: `ListNode junction(ListNode a, ListNode b)`",
+      "examples": [{ "input": "a = [4, 1, 8, 4, 5], b = [5, 6, 1, 8, 4, 5], joined at the node with value 8", "output": "the node with value 8" }, { "input": "a = [2, 6, 4], b = [1, 5], never joined", "output": "null" }],
+      "constraints": "1 ≤ m, n ≤ 10⁶\nO(1) extra memory.",
+      "hints": ["Make both walkers cover a + b nodes."]
+    }]
+  },
+  {
+    "slug": "sort-list", "title": "Sort List", "difficulty": "Medium", "topic": "linked-lists",
+    "tags": ["merge sort", "linked list"],
+    "statement": "Sort a linked list in ascending order in O(n log n) time.",
+    "examples": [{ "input": "head = [4,2,1,3]", "output": "[1,2,3,4]" }, { "input": "head = [-1,5,3,4,0]", "output": "[-1,0,3,4,5]" }],
+    "constraints": "0 ≤ n ≤ 5·10⁴",
+    "io": "Input: list. Output: sorted list.",
+    "hints": ["Merge sort suits lists: splitting and merging need no random access."],
+    "approach": "Split at the middle with fast/slow, sort both halves recursively, merge. Bottom-up merge sort gives O(1) extra space.",
+    "time": "O(n log n)", "space": "O(log n) recursive",
+    "variants": [{
+      "title": "Order the Print Queue",
+      "scenario": "An office printer keeps its job queue as a linked chain of job nodes, each with a priority number. A new policy prints jobs in ascending priority, so the chain must be re-sorted in place without copying it into an array. Job owners and page counts travel with the nodes and need no changes.",
+      "statement": "Implement `sortQueue(head)` that returns the list sorted by value in ascending order, in O(n log n) time.",
+      "io": "Function: `ListNode sortQueue(ListNode head)`",
+      "examples": [{ "input": "head = [4, 2, 1, 3]", "output": "[1, 2, 3, 4]" }, { "input": "head = [-1, 5, 3, 4, 0]", "output": "[-1, 0, 3, 4, 5]" }],
+      "constraints": "0 ≤ n ≤ 10⁶\nInsertion sort is O(n²) and too slow.",
+      "hints": ["Which O(n log n) sort never needs random access?"]
+    }]
+  },
+  {
+    "slug": "rotate-list", "title": "Rotate List", "difficulty": "Medium", "topic": "linked-lists",
+    "tags": ["linked list"],
+    "statement": "Rotate a linked list to the right by k places.",
+    "examples": [{ "input": "head = [1,2,3,4,5], k = 2", "output": "[4,5,1,2,3]" }, { "input": "head = [0,1,2], k = 4", "output": "[2,0,1]" }],
+    "constraints": "0 ≤ n ≤ 500; 0 ≤ k ≤ 2·10⁹",
+    "io": "Input: list and k. Output: rotated list.",
+    "hints": ["k mod length. Close the list into a ring, then cut it."],
+    "approach": "Find length and tail; k %= n; link tail to head; walk n−k steps to the new tail, cut after it.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Carousel Ad Rotation",
+      "scenario": "A website carousel stores banners as a linked chain. Every time the page loads, the chain is rotated right by k slots, where k comes from a counter that can grow into the billions. The banner image URLs stay on the nodes. Only the order changes.",
+      "statement": "Implement `rotateBanners(head, k)` that returns the head of the list rotated right by `k` places.",
+      "io": "Function: `ListNode rotateBanners(ListNode head, int k)`",
+      "examples": [{ "input": "head = [1, 2, 3, 4, 5], k = 2", "output": "[4, 5, 1, 2, 3]" }, { "input": "head = [0, 1, 2], k = 4", "output": "[2, 0, 1]" }],
+      "constraints": "0 ≤ n ≤ 10⁵\n0 ≤ k ≤ 2·10⁹\nRotating one step at a time is too slow.",
+      "hints": ["Only k mod n matters."]
+    }]
+  },
+  {
+    "slug": "odd-even-linked-list", "title": "Odd Even Linked List", "difficulty": "Medium", "topic": "linked-lists",
+    "tags": ["linked list"],
+    "statement": "Group all nodes at odd positions first, then nodes at even positions, keeping relative order. O(1) extra space.",
+    "examples": [{ "input": "head = [1,2,3,4,5]", "output": "[1,3,5,2,4]" }, { "input": "head = [2,1,3,5,6,4,7]", "output": "[2,3,6,7,1,5,4]" }],
+    "constraints": "0 ≤ n ≤ 10⁴",
+    "io": "Input: list. Output: regrouped list.",
+    "hints": ["Build two chains as you walk, then join them."],
+    "approach": "odd = head, even = head.next, evenHead = even; leapfrog odd.next = even.next and even.next = odd.next; finally odd.next = evenHead.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Boarding by Alternate Rows",
+      "scenario": "An airline's boarding list is a linked chain of passengers in seat order. To speed boarding, passengers in the 1st, 3rd, 5th… positions board first, then the 2nd, 4th, 6th…, each group keeping its original order. The gate tablet must regroup the chain in place. Passport data on each node is untouched.",
+      "statement": "Implement `regroup(head)` that reorders the list so all nodes at odd positions (1-based) come before nodes at even positions, preserving order inside each group.",
+      "io": "Function: `ListNode regroup(ListNode head)`",
+      "examples": [{ "input": "head = [1, 2, 3, 4, 5]", "output": "[1, 3, 5, 2, 4]" }, { "input": "head = [2, 1, 3, 5, 6, 4, 7]", "output": "[2, 3, 6, 7, 1, 5, 4]" }],
+      "constraints": "0 ≤ n ≤ 10⁶\nO(1) extra memory.",
+      "hints": ["Positions, not values, decide the group."]
+    }]
+  },
+  {
+    "slug": "symmetric-tree", "title": "Symmetric Tree", "difficulty": "Easy", "topic": "trees",
+    "tags": ["tree", "recursion"],
+    "statement": "Return true if a binary tree is a mirror of itself around its centre.",
+    "examples": [{ "input": "root = [1,2,2,3,4,4,3]", "output": "true" }, { "input": "root = [1,2,2,null,3,null,3]", "output": "false" }],
+    "constraints": "1 ≤ nodes ≤ 1000",
+    "io": "Input: tree (level order). Output: boolean.",
+    "hints": ["Compare left.left with right.right and left.right with right.left."],
+    "approach": "mirror(a, b): both null → true; one null or values differ → false; else mirror(a.left, b.right) && mirror(a.right, b.left).",
+    "time": "O(n)", "space": "O(h)",
+    "variants": [{
+      "title": "Balanced Logo Check",
+      "scenario": "A branding tool stores logo layouts as binary trees of shape IDs. Brand guidelines require the layout to be mirror-symmetric: flipping it left to right must give the same tree with the same IDs. Colours and stroke widths are stored on nodes but not compared.",
+      "statement": "Implement `isMirrorLayout(root)` returning `true` if the tree equals its own mirror image.",
+      "io": "Function: `boolean isMirrorLayout(TreeNode root)`",
+      "examples": [{ "input": "root = [1, 2, 2, 3, 4, 4, 3]", "output": "true" }, { "input": "root = [1, 2, 2, null, 3, null, 3]", "output": "false" }],
+      "constraints": "1 ≤ nodes ≤ 10⁵",
+      "hints": ["Walk two subtrees at once, in opposite directions."]
+    }]
+  },
+  {
+    "slug": "path-sum", "title": "Path Sum", "difficulty": "Easy", "topic": "trees",
+    "tags": ["tree", "dfs"],
+    "statement": "Return true if the tree has a root-to-leaf path whose values add up to targetSum.",
+    "examples": [{ "input": "root = [5,4,8,11,null,13,4,7,2,null,null,null,1], targetSum = 22", "output": "true" }, { "input": "root = [1,2,3], targetSum = 5", "output": "false" }],
+    "constraints": "0 ≤ nodes ≤ 5000",
+    "io": "Input: tree and target. Output: boolean.",
+    "hints": ["Subtract as you go down; check at leaves."],
+    "approach": "DFS with the remaining sum; at a leaf return remaining == value.",
+    "time": "O(n)", "space": "O(h)",
+    "variants": [{
+      "title": "Exact Fuel Route",
+      "scenario": "A drone's route planner is a decision tree: each node is a waypoint with a fuel cost, and each leaf is a landing pad. A mission is valid if some route from the launch point to a landing pad uses exactly the fuel in the tank. Waypoint names and GPS are kept separately.",
+      "statement": "Implement `exactRoute(root, fuel)` returning `true` if some root-to-leaf path has costs summing to exactly `fuel`.",
+      "io": "Function: `boolean exactRoute(TreeNode root, int fuel)`",
+      "examples": [{ "input": "root = [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1], fuel = 22", "output": "true" }, { "input": "root = [1, 2, 3], fuel = 5", "output": "false" }],
+      "constraints": "0 ≤ nodes ≤ 10⁵\nCosts may be negative.",
+      "hints": ["A path must end at a leaf, not just any node."]
+    }]
+  },
+  {
+    "slug": "binary-tree-zigzag-level-order-traversal", "title": "Binary Tree Zigzag Level Order Traversal", "difficulty": "Medium", "topic": "trees",
+    "tags": ["bfs", "tree"],
+    "statement": "Return the level order traversal of a binary tree, alternating left-to-right and right-to-left by level.",
+    "examples": [{ "input": "root = [3,9,20,null,null,15,7]", "output": "[[3],[20,9],[15,7]]" }, { "input": "root = [1]", "output": "[[1]]" }],
+    "constraints": "0 ≤ nodes ≤ 2000",
+    "io": "Input: tree. Output: list of levels.",
+    "hints": ["Do normal BFS and reverse every other level."],
+    "approach": "BFS level by level; for odd levels reverse the collected values (or fill a deque from the back).",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Snake Seating Announcement",
+      "scenario": "A wedding planner models the guest hierarchy as a tree: family heads at the top, then their children, and so on. The emcee calls guests generation by generation in a snake pattern, left to right for the first generation, right to left for the next, and so on. Dietary notes are ignored.",
+      "statement": "Implement `snakeOrder(root)` returning the node values level by level, alternating direction starting left to right.",
+      "io": "Function: `List<List<Integer>> snakeOrder(TreeNode root)`",
+      "examples": [{ "input": "root = [3, 9, 20, null, null, 15, 7]", "output": "[[3], [20, 9], [15, 7]]" }, { "input": "root = [1]", "output": "[[1]]" }],
+      "constraints": "0 ≤ nodes ≤ 10⁵",
+      "hints": ["Ordinary breadth-first, with a twist per level."]
+    }]
+  },
+  {
+    "slug": "lowest-common-ancestor-of-a-binary-tree", "title": "Lowest Common Ancestor of a Binary Tree", "difficulty": "Medium", "topic": "trees",
+    "tags": ["tree", "dfs"],
+    "statement": "Given a binary tree and two of its nodes p and q, return their lowest common ancestor (a node may be its own ancestor).",
+    "examples": [{ "input": "root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1", "output": "3" }, { "input": "root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 4", "output": "5" }],
+    "constraints": "2 ≤ nodes ≤ 10⁵; values unique; p and q exist",
+    "io": "Input: tree, p, q. Output: the ancestor node.",
+    "hints": ["If p and q are found in different subtrees, the current node is the answer."],
+    "approach": "DFS: return the node if it is p or q; recurse left and right; if both return non-null, this node is the LCA; else pass up whichever is non-null.",
+    "time": "O(n)", "space": "O(h)",
+    "variants": [{
+      "title": "Nearest Shared Manager",
+      "scenario": "An org chart is a binary tree of employee IDs (each manager has at most two direct reports in this division). When two employees file a joint request, it goes to their nearest shared manager, which may be one of the two themselves. Titles and salaries are not used.",
+      "statement": "Implement `sharedManager(root, a, b)` returning the value of the deepest node that has both `a` and `b` in its subtree (a node counts as in its own subtree).",
+      "io": "Function: `int sharedManager(TreeNode root, int a, int b)`",
+      "examples": [{ "input": "root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], a = 5, b = 1", "output": "3" }, { "input": "root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], a = 5, b = 4", "output": "5" }],
+      "constraints": "2 ≤ nodes ≤ 10⁵\nIDs are unique; a and b exist.",
+      "hints": ["What should a subtree report upward?"]
+    }]
+  },
+  {
+    "slug": "path-sum-ii", "title": "Path Sum II", "difficulty": "Medium", "topic": "trees",
+    "tags": ["tree", "backtracking"],
+    "statement": "Return all root-to-leaf paths whose values sum to targetSum.",
+    "examples": [{ "input": "root = [5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum = 22", "output": "[[5,4,11,2],[5,8,4,5]]" }, { "input": "root = [1,2,3], targetSum = 5", "output": "[]" }],
+    "constraints": "0 ≤ nodes ≤ 5000",
+    "io": "Input: tree and target. Output: list of paths.",
+    "hints": ["Keep the current path; copy it when a leaf matches."],
+    "approach": "DFS with a path list: push node, recurse, pop. At a leaf with remaining == value, save a copy.",
+    "time": "O(n·h)", "space": "O(h)",
+    "variants": [{
+      "title": "Every Exact-Budget Itinerary",
+      "scenario": "A travel app models trip options as a tree: from the departure city, each choice leads to another leg with a price, ending at a final destination (a leaf). A customer with a fixed budget wants every full itinerary costing exactly that amount, listed from left to right in the tree. Airline names are shown later.",
+      "statement": "Implement `itineraries(root, budget)` returning every root-to-leaf path (as lists of values, left to right) whose values sum to `budget`.",
+      "io": "Function: `List<List<Integer>> itineraries(TreeNode root, int budget)`",
+      "examples": [{ "input": "root = [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1], budget = 22", "output": "[[5, 4, 11, 2], [5, 8, 4, 5]]" }, { "input": "root = [1, 2, 3], budget = 5", "output": "[]" }],
+      "constraints": "0 ≤ nodes ≤ 10⁴",
+      "hints": ["Add on the way down, remove on the way back up."]
+    }]
+  },
+  {
+    "slug": "flatten-binary-tree-to-linked-list", "title": "Flatten Binary Tree to Linked List", "difficulty": "Medium", "topic": "trees",
+    "tags": ["tree", "in place"],
+    "statement": "Flatten a binary tree in place into a 'linked list' using right pointers, in preorder; every left pointer becomes null.",
+    "examples": [{ "input": "root = [1,2,5,3,4,null,6]", "output": "[1,null,2,null,3,null,4,null,5,null,6]" }, { "input": "root = []", "output": "[]" }],
+    "constraints": "0 ≤ nodes ≤ 2000",
+    "io": "Input: tree. Output: the same tree, flattened.",
+    "hints": ["Move the left subtree between the node and its right subtree."],
+    "approach": "For each node with a left child, find the rightmost node of the left subtree, attach node.right there, move left to right, set left null, continue right.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Outline to Slide Order",
+      "scenario": "A presentation app stores a talk outline as a binary tree (first sub-point on the left, next sibling chain on the right). Presenter mode needs the same nodes rearranged into a single chain in preorder, linked only through the right pointer, so the clicker can step through it. The app must reuse the existing nodes. Slide notes stay attached.",
+      "statement": "Implement `toSlideChain(root)` that rewires the tree in place so it becomes its preorder sequence linked by `right`, with every `left` set to null.",
+      "io": "Function: `void toSlideChain(TreeNode root)`",
+      "examples": [{ "input": "root = [1, 2, 5, 3, 4, null, 6]", "output": "[1, null, 2, null, 3, null, 4, null, 5, null, 6]" }, { "input": "root = [0]", "output": "[0]" }],
+      "constraints": "0 ≤ nodes ≤ 10⁵\nO(1) extra memory is the target.",
+      "hints": ["Where should the right subtree go once the left one moves?"]
+    }]
+  },
+  {
+    "slug": "all-nodes-distance-k-in-binary-tree", "title": "All Nodes Distance K in Binary Tree", "difficulty": "Medium", "topic": "trees",
+    "tags": ["tree", "bfs", "graph"],
+    "statement": "Return the values of all nodes exactly k edges away from a target node, in any order.",
+    "examples": [{ "input": "root = [3,5,1,6,2,0,8,null,null,7,4], target = 5, k = 2", "output": "[7,4,1]" }, { "input": "root = [1], target = 1, k = 3", "output": "[]" }],
+    "constraints": "1 ≤ nodes ≤ 500; values unique",
+    "io": "Input: tree, target, k. Output: values (any order).",
+    "hints": ["Add parent links, then BFS from the target as if it were a graph."],
+    "approach": "DFS to record parents. BFS from target over left, right and parent, tracking visited, for k steps.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Friends K Handshakes Away",
+      "scenario": "A family-tree app (each person has at most two children listed) wants to show relatives exactly k steps from a chosen person, moving along parent or child links. The list should be sorted ascending by person ID. Birthdays and photos are not used.",
+      "statement": "Implement `relativesAt(root, person, k)` returning, sorted ascending, the values of all nodes exactly `k` edges from the node with value `person`.",
+      "io": "Function: `int[] relativesAt(TreeNode root, int person, int k)`",
+      "examples": [{ "input": "root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], person = 5, k = 2", "output": "[1, 4, 7]" }, { "input": "root = [1], person = 1, k = 3", "output": "[]" }],
+      "constraints": "1 ≤ nodes ≤ 10⁵\nIDs are unique.",
+      "hints": ["A tree with parent links is just a graph."]
+    }]
+  },
+  {
+    "slug": "convert-sorted-array-to-binary-search-tree", "title": "Convert Sorted Array to Binary Search Tree", "difficulty": "Easy", "topic": "bst",
+    "tags": ["bst", "divide and conquer"],
+    "statement": "Convert a sorted array into a height-balanced binary search tree. Any valid balanced tree is accepted.",
+    "examples": [{ "input": "nums = [-10,-3,0,5,9]", "output": "[0,-3,9,-10,null,5]" }, { "input": "nums = [1,3]", "output": "[3,1]" }],
+    "constraints": "1 ≤ n ≤ 10⁴; sorted, distinct",
+    "io": "Input: sorted array. Output: tree (level order).",
+    "hints": ["The middle element is the root."],
+    "approach": "build(lo, hi): mid = (lo+hi)/2 becomes the root; build left from lo..mid−1 and right from mid+1..hi.",
+    "time": "O(n)", "space": "O(log n)",
+    "variants": [{
+      "title": "Balanced Index for a Catalogue",
+      "scenario": "A library exports its catalogue numbers in sorted order, and the new search kiosk needs them in a balanced search tree so every lookup is fast. To make kiosk output reproducible, the root of every range is the element at index (lo + hi) / 2, rounding down. Book titles stay in the database.",
+      "statement": "Implement `buildIndex(ids)` that builds the BST by always choosing index ⌊(lo + hi) / 2⌋ of the current range as its root, and returns the root.",
+      "io": "Function: `TreeNode buildIndex(int[] ids)`",
+      "examples": [{ "input": "ids = [-10, -3, 0, 5, 9]", "output": "[0, -10, 5, null, -3, null, 9]" }, { "input": "ids = [1, 3]", "output": "[1, null, 3]" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nids is sorted and distinct.",
+      "hints": ["Each half is the same problem again."]
+    }]
+  },
+  {
+    "slug": "insert-into-a-binary-search-tree", "title": "Insert into a Binary Search Tree", "difficulty": "Medium", "topic": "bst",
+    "tags": ["bst"],
+    "statement": "Insert a value (not already present) into a BST and return the root. Any valid BST is accepted; the simplest adds a new leaf.",
+    "examples": [{ "input": "root = [4,2,7,1,3], val = 5", "output": "[4,2,7,1,3,5]" }, { "input": "root = [40,20,60,10,30,50,70], val = 25", "output": "[40,20,60,10,30,50,70,null,null,25]" }],
+    "constraints": "0 ≤ nodes ≤ 10⁴",
+    "io": "Input: tree and value. Output: root.",
+    "hints": ["Walk down as a search would; insert where you fall off."],
+    "approach": "Iterate from root, going left or right by comparison, until the child slot is null; place the new node there.",
+    "time": "O(h)", "space": "O(1)",
+    "variants": [{
+      "title": "Add a Booking Slot",
+      "scenario": "A clinic stores booked appointment times (minutes past midnight) in a binary search tree. When a new time is booked, it must be added as a new leaf in its search position so the tree stays valid and existing nodes don't move. Patient names are attached to nodes but unaffected.",
+      "statement": "Implement `addSlot(root, t)` that inserts `t` (not already present) as a new leaf and returns the root.",
+      "io": "Function: `TreeNode addSlot(TreeNode root, int t)`",
+      "examples": [{ "input": "root = [4, 2, 7, 1, 3], t = 5", "output": "[4, 2, 7, 1, 3, 5]" }, { "input": "root = [], t = 5", "output": "[5]" }],
+      "constraints": "0 ≤ nodes ≤ 10⁵",
+      "hints": ["Search for t; where the search ends is where it belongs."]
+    }]
+  },
+  {
+    "slug": "delete-node-in-a-bst", "title": "Delete Node in a BST", "difficulty": "Medium", "topic": "bst",
+    "tags": ["bst", "recursion"],
+    "statement": "Delete the node with a given key from a BST and return the root. If the key is absent, return the tree unchanged.",
+    "examples": [{ "input": "root = [5,3,6,2,4,null,7], key = 3", "output": "[5,4,6,2,null,null,7]" }, { "input": "root = [5,3,6,2,4,null,7], key = 0", "output": "[5,3,6,2,4,null,7]" }],
+    "constraints": "0 ≤ nodes ≤ 10⁴; values unique",
+    "io": "Input: tree and key. Output: root.",
+    "hints": ["A node with two children can be replaced by its in-order successor."],
+    "approach": "Find the node. 0 or 1 child: splice it out. 2 children: copy the smallest value of the right subtree, then delete that value from the right subtree.",
+    "time": "O(h)", "space": "O(h)",
+    "variants": [{
+      "title": "Cancel a Reservation",
+      "scenario": "A restaurant's booking system keeps table reservation IDs in a binary search tree. When a guest cancels, their ID must be removed while keeping a valid search tree. House rule for reproducible output: a node with two children takes the smallest ID from its right subtree. Guest phone numbers are not involved.",
+      "statement": "Implement `cancel(root, id)` that deletes `id` if present (using the in-order successor for two-child nodes) and returns the root.",
+      "io": "Function: `TreeNode cancel(TreeNode root, int id)`",
+      "examples": [{ "input": "root = [5, 3, 6, 2, 4, null, 7], id = 3", "output": "[5, 4, 6, 2, null, null, 7]" }, { "input": "root = [5, 3, 6, 2, 4, null, 7], id = 0", "output": "[5, 3, 6, 2, 4, null, 7]" }],
+      "constraints": "0 ≤ nodes ≤ 10⁵\nIDs are unique.",
+      "hints": ["Handle the leaf, one-child and two-children cases separately."]
+    }]
+  },
+  {
+    "slug": "two-sum-iv-input-is-a-bst", "title": "Two Sum IV - Input is a BST", "difficulty": "Easy", "topic": "bst",
+    "tags": ["bst", "hash set", "two pointers"],
+    "statement": "Return true if two different nodes of a BST have values summing to k.",
+    "examples": [{ "input": "root = [5,3,6,2,4,null,7], k = 9", "output": "true" }, { "input": "root = [5,3,6,2,4,null,7], k = 28", "output": "false" }],
+    "constraints": "1 ≤ nodes ≤ 10⁴",
+    "io": "Input: tree and k. Output: boolean.",
+    "hints": ["An in-order walk gives a sorted list; or keep a set of seen values."],
+    "approach": "DFS with a hash set: for each value v, if k − v is in the set return true; else add v.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Two Gift Cards for the Bill",
+      "scenario": "A café stores the balances of unused gift cards in a binary search tree. A customer may combine exactly two different cards to pay a bill, and the till wants to know whether some pair matches the bill exactly. Card numbers are masked and unused here.",
+      "statement": "Implement `canPay(root, bill)` returning `true` if two distinct nodes have values summing to `bill`.",
+      "io": "Function: `boolean canPay(TreeNode root, int bill)`",
+      "examples": [{ "input": "root = [5, 3, 6, 2, 4, null, 7], bill = 9", "output": "true" }, { "input": "root = [5, 3, 6, 2, 4, null, 7], bill = 28", "output": "false" }],
+      "constraints": "1 ≤ nodes ≤ 10⁵",
+      "hints": ["The same card can't be used twice."]
+    }]
+  },
+  {
+    "slug": "replace-words", "title": "Replace Words", "difficulty": "Medium", "topic": "tries",
+    "tags": ["trie", "strings"],
+    "statement": "Given a dictionary of roots and a sentence, replace every word that starts with a root by its shortest such root.",
+    "examples": [{ "input": "dictionary = [\"cat\",\"bat\",\"rat\"], sentence = \"the cattle was rattled by the battery\"", "output": "\"the cat was rat by the bat\"" }, { "input": "dictionary = [\"a\",\"b\",\"c\"], sentence = \"aadsfasf absbs bbab cadsfafs\"", "output": "\"a a b c\"" }],
+    "constraints": "1 ≤ dictionary.length ≤ 1000; sentence length ≤ 10⁶",
+    "io": "Input: roots and sentence. Output: new sentence.",
+    "hints": ["Insert roots into a trie; walk each word until a root ends."],
+    "approach": "Build a trie of roots with end markers. For each word, walk the trie and stop at the first end marker; otherwise keep the word.",
+    "time": "O(total characters)", "space": "O(total root characters)",
+    "variants": [{
+      "title": "Shorten Tags to Stems",
+      "scenario": "A blog engine merges tags by stem: if a tag word starts with one of the editor's approved stems, it's replaced by the shortest such stem. The engine processes long posts word by word. Post authors and dates aren't touched.",
+      "statement": "Implement `stemmed(stems, text)` that replaces each space-separated word in `text` with the shortest stem in `stems` that prefixes it, leaving other words unchanged.",
+      "io": "Function: `String stemmed(String[] stems, String text)`",
+      "examples": [{ "input": "stems = [\"cat\", \"bat\", \"rat\"], text = \"the cattle was rattled by the battery\"", "output": "\"the cat was rat by the bat\"" }, { "input": "stems = [\"a\", \"b\", \"c\"], text = \"aadsfasf absbs bbab cadsfafs\"", "output": "\"a a b c\"" }],
+      "constraints": "1 ≤ stems.length ≤ 10⁴\ntext length ≤ 10⁶\nChecking every stem against every word is too slow.",
+      "hints": ["Which structure answers 'which stored word prefixes this?' quickly?"]
+    }]
+  },
+  {
+    "slug": "longest-word-in-dictionary", "title": "Longest Word in Dictionary", "difficulty": "Medium", "topic": "tries",
+    "tags": ["trie", "sorting"],
+    "statement": "Return the longest word that can be built one character at a time by other words in the list. On a tie, return the lexicographically smallest.",
+    "examples": [{ "input": "words = [\"w\",\"wo\",\"wor\",\"worl\",\"world\"]", "output": "\"world\"" }, { "input": "words = [\"a\",\"banana\",\"app\",\"appl\",\"ap\",\"apply\",\"apple\"]", "output": "\"apple\"" }],
+    "constraints": "1 ≤ words.length ≤ 1000; 1 ≤ words[i].length ≤ 30",
+    "io": "Input: words. Output: the longest buildable word.",
+    "hints": ["Every prefix must itself be a word."],
+    "approach": "Insert all words into a trie; DFS only through nodes that end a word, tracking the longest (smallest on ties).",
+    "time": "O(total characters)", "space": "O(total characters)",
+    "variants": [{
+      "title": "Longest Upgrade Chain",
+      "scenario": "A crafting game names items so that each upgrade adds one letter to the end of the previous item's name. A chain is valid only if every shorter name along the way is a real item. The wiki wants the longest fully valid item name, and alphabetically first on a tie. Item stats are irrelevant.",
+      "statement": "Implement `longestChain(items)` returning the longest name whose every prefix (from length 1) is also in `items`; ties go to the lexicographically smallest.",
+      "io": "Function: `String longestChain(String[] items)`",
+      "examples": [{ "input": "items = [\"w\", \"wo\", \"wor\", \"worl\", \"world\"]", "output": "\"world\"" }, { "input": "items = [\"a\", \"banana\", \"app\", \"appl\", \"ap\", \"apply\", \"apple\"]", "output": "\"apple\"" }],
+      "constraints": "1 ≤ items.length ≤ 10⁵\n1 ≤ items[i].length ≤ 30",
+      "hints": ["Only walk through prefixes that are real items."]
+    }]
+  }
+]

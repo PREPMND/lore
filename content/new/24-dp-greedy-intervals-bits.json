@@ -1,0 +1,482 @@
+[
+  {
+    "slug": "triangle", "title": "Triangle", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp"],
+    "statement": "Given rows of numbers where row i has i+1 entries, find the minimum path sum from top to bottom, moving to index i or i+1 on the next row.",
+    "examples": [{ "input": "triangle = [[2],[3,4],[6,5,7],[4,1,8,3]]", "output": "11" }, { "input": "triangle = [[-10]]", "output": "-10" }],
+    "constraints": "1 ≤ rows ≤ 200",
+    "io": "Input: rows. Output: minimum path sum.",
+    "hints": ["Work from the bottom row upward."],
+    "approach": "dp = last row; for each row above, dp[j] = row[j] + min(dp[j], dp[j+1]). Answer dp[0].",
+    "time": "O(n²)", "space": "O(n)",
+    "variants": [{
+      "title": "Cheapest Descent Through the Mine",
+      "scenario": "A mining game has a pyramid of shafts: level 0 has one chamber, each deeper level has one more. From chamber j you can drop to chamber j or j+1 on the next level, paying that chamber's toll (negative tolls are bonuses). Players want the cheapest route from the top to any bottom chamber. Ore types are decorative.",
+      "statement": "Implement `cheapestDescent(levels)` returning the minimum total toll from the top chamber to the bottom level.",
+      "io": "Function: `int cheapestDescent(List<List<Integer>> levels)`",
+      "examples": [{ "input": "levels = [[2], [3, 4], [6, 5, 7], [4, 1, 8, 3]]", "output": "11" }, { "input": "levels = [[-10]]", "output": "-10" }],
+      "constraints": "1 ≤ levels ≤ 1000\nUse O(levels) extra memory.",
+      "hints": ["The bottom level already knows its answers."]
+    }]
+  },
+  {
+    "slug": "perfect-squares", "title": "Perfect Squares", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp", "bfs", "math"],
+    "statement": "Return the least number of perfect square numbers (1, 4, 9, …) that sum to n.",
+    "examples": [{ "input": "n = 12", "output": "3" }, { "input": "n = 13", "output": "2" }],
+    "constraints": "1 ≤ n ≤ 10⁴",
+    "io": "Input: n. Output: minimum count.",
+    "hints": ["dp[i] = 1 + min over squares s ≤ i of dp[i − s]."],
+    "approach": "Unbounded-knapsack DP over squares up to n (Lagrange's theorem bounds the answer by 4).",
+    "time": "O(n√n)", "space": "O(n)",
+    "variants": [{
+      "title": "Fewest Square Tiles",
+      "scenario": "A tiling shop sells only square tile packs whose tile counts are 1, 4, 9, 16 and so on, any number of each. A customer needs exactly n tiles and wants to buy as few packs as possible. Tile colours are chosen afterwards.",
+      "statement": "Implement `fewestPacks(n)` returning the minimum number of square numbers that add up to `n`.",
+      "io": "Function: `int fewestPacks(int n)`",
+      "examples": [{ "input": "n = 12", "output": "3" }, { "input": "n = 13", "output": "2" }],
+      "constraints": "1 ≤ n ≤ 10⁴",
+      "hints": ["It's coin change where the coins are squares."]
+    }]
+  },
+  {
+    "slug": "unique-paths-ii", "title": "Unique Paths II", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp", "grid"],
+    "statement": "A robot moves only right or down from the top-left to the bottom-right of a grid with obstacles (1). Return the number of unique paths.",
+    "examples": [{ "input": "obstacleGrid = [[0,0,0],[0,1,0],[0,0,0]]", "output": "2" }, { "input": "obstacleGrid = [[0,1],[0,0]]", "output": "1" }],
+    "constraints": "1 ≤ rows, cols ≤ 100; answer ≤ 2·10⁹",
+    "io": "Input: grid. Output: path count.",
+    "hints": ["An obstacle cell has 0 ways."],
+    "approach": "dp[c] += dp[c−1] row by row, setting dp[c] = 0 on obstacles; dp[0] starts at 1 unless blocked.",
+    "time": "O(rows·cols)", "space": "O(cols)",
+    "variants": [{
+      "title": "Forklift Routes Around Pallets",
+      "scenario": "A warehouse floor is a grid. A forklift starts at the top-left bay and must reach the loading dock at the bottom-right, moving only right or down. Bays holding pallets (1) are blocked. The supervisor wants the number of distinct routes to judge congestion. Pallet contents are irrelevant.",
+      "statement": "Implement `routes(floor)` returning the number of right/down paths from the top-left to the bottom-right avoiding cells with 1.",
+      "io": "Function: `int routes(int[][] floor)`",
+      "examples": [{ "input": "floor = [[0, 0, 0], [0, 1, 0], [0, 0, 0]]", "output": "2" }, { "input": "floor = [[0, 1], [0, 0]]", "output": "1" }],
+      "constraints": "1 ≤ rows, cols ≤ 100\nThe answer fits in a 32-bit signed int.",
+      "hints": ["What if the start itself is blocked?"]
+    }]
+  },
+  {
+    "slug": "delete-and-earn", "title": "Delete and Earn", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp", "house robber pattern"],
+    "statement": "Pick nums[i] to earn its value; then every element equal to nums[i]−1 or nums[i]+1 is deleted. Return the maximum points.",
+    "examples": [{ "input": "nums = [3,4,2]", "output": "6" }, { "input": "nums = [2,2,3,3,3,4]", "output": "9" }],
+    "constraints": "1 ≤ n ≤ 2·10⁴; 1 ≤ nums[i] ≤ 10⁴",
+    "io": "Input: array. Output: maximum points.",
+    "hints": ["Total the points per value; adjacent values conflict, like adjacent houses."],
+    "approach": "sum[v] = v·count(v). Run house-robber over v = 0..max: take = skip_prev + sum[v], skip = max(prev).",
+    "time": "O(n + max)", "space": "O(max)",
+    "variants": [{
+      "title": "Festival Ride Tickets",
+      "scenario": "At a festival every ride has a thrill level. If you ride anything of level v you earn v points per ride of that level, but the safety band you get bars you from all rides at levels v−1 and v+1. You can take every ride of each level you choose. Ride names and queue times don't matter.",
+      "statement": "Implement `maxThrill(levels)` returning the most points you can earn, where choosing value v earns v for every occurrence of v and forbids v−1 and v+1.",
+      "io": "Function: `int maxThrill(int[] levels)`",
+      "examples": [{ "input": "levels = [3, 4, 2]", "output": "6" }, { "input": "levels = [2, 2, 3, 3, 3, 4]", "output": "9" }],
+      "constraints": "1 ≤ n ≤ 10⁵\n1 ≤ levels[i] ≤ 10⁵",
+      "hints": ["Group by value first."]
+    }]
+  },
+  {
+    "slug": "minimum-falling-path-sum", "title": "Minimum Falling Path Sum", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp", "grid"],
+    "statement": "In an n×n matrix, a falling path picks one element per row; each next element is directly below or diagonally left/right. Return the minimum sum.",
+    "examples": [{ "input": "matrix = [[2,1,3],[6,5,4],[7,8,9]]", "output": "13" }, { "input": "matrix = [[-19,57],[-40,-5]]", "output": "-59" }],
+    "constraints": "1 ≤ n ≤ 100",
+    "io": "Input: matrix. Output: minimum sum.",
+    "hints": ["Each cell's best depends only on three cells above."],
+    "approach": "Row by row: dp[c] = matrix[r][c] + min(prev[c−1], prev[c], prev[c+1]). Answer min of the last row.",
+    "time": "O(n²)", "space": "O(n)",
+    "variants": [{
+      "title": "Skier's Easiest Line",
+      "scenario": "A ski resort models a slope as a square grid of difficulty scores, one row per altitude band. A skier starts anywhere in the top band and, at each band below, moves straight down or one column left or right. The grooming team wants the lowest total difficulty of any line down. Lift positions are ignored.",
+      "statement": "Implement `easiestLine(slope)` returning the minimum sum of a top-to-bottom path where each step moves to column c−1, c or c+1 of the next row.",
+      "io": "Function: `int easiestLine(int[][] slope)`",
+      "examples": [{ "input": "slope = [[2, 1, 3], [6, 5, 4], [7, 8, 9]]", "output": "13" }, { "input": "slope = [[-19, 57], [-40, -5]]", "output": "-59" }],
+      "constraints": "1 ≤ n ≤ 1000",
+      "hints": ["Keep only the previous row's best values."]
+    }]
+  },
+  {
+    "slug": "ones-and-zeroes", "title": "Ones and Zeroes", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp", "0/1 knapsack"],
+    "statement": "Given binary strings and limits m (zeros) and n (ones), return the size of the largest subset whose total zeros ≤ m and ones ≤ n.",
+    "examples": [{ "input": "strs = [\"10\",\"0001\",\"111001\",\"1\",\"0\"], m = 5, n = 3", "output": "4" }, { "input": "strs = [\"10\",\"0\",\"1\"], m = 1, n = 1", "output": "2" }],
+    "constraints": "1 ≤ strs.length ≤ 600; 1 ≤ m, n ≤ 100",
+    "io": "Input: strings, m, n. Output: largest subset size.",
+    "hints": ["A knapsack with two capacities."],
+    "approach": "dp[i][j] = best count with i zeros and j ones; for each string iterate i, j downward: dp[i][j] = max(dp[i][j], dp[i−z][j−o] + 1).",
+    "time": "O(L·m·n)", "space": "O(m·n)",
+    "variants": [{
+      "title": "Pack the Cargo Drone",
+      "scenario": "A delivery drone has two compartments: one holds at most `cold` chilled units, the other at most `dry` dry units. Each parcel needs some chilled and some dry units, encoded as a string of '0' (chilled) and '1' (dry) characters. Dispatch wants to load as many parcels as possible. Destinations are planned later.",
+      "statement": "Implement `maxParcels(parcels, cold, dry)` returning the largest number of parcels whose total '0's ≤ `cold` and total '1's ≤ `dry`.",
+      "io": "Function: `int maxParcels(String[] parcels, int cold, int dry)`",
+      "examples": [{ "input": "parcels = [\"10\", \"0001\", \"111001\", \"1\", \"0\"], cold = 5, dry = 3", "output": "4" }, { "input": "parcels = [\"10\", \"0\", \"1\"], cold = 1, dry = 1", "output": "2" }],
+      "constraints": "1 ≤ parcels ≤ 600\n1 ≤ cold, dry ≤ 100",
+      "hints": ["Each parcel is taken or not: classic 0/1 choice, two budgets."]
+    }]
+  },
+  {
+    "slug": "distinct-subsequences", "title": "Distinct Subsequences", "difficulty": "Hard", "topic": "dynamic-programming",
+    "tags": ["dp", "strings"],
+    "statement": "Return the number of distinct subsequences of s that equal t.",
+    "examples": [{ "input": "s = \"rabbbit\", t = \"rabbit\"", "output": "3" }, { "input": "s = \"babgbag\", t = \"bag\"", "output": "5" }],
+    "constraints": "1 ≤ s.length, t.length ≤ 1000; answer fits in 32 bits",
+    "io": "Input: s and t. Output: count.",
+    "hints": ["dp[j] = ways to form t[0..j) so far."],
+    "approach": "1-D dp over t, iterating j backwards for each character of s: if s[i] == t[j−1], dp[j] += dp[j−1]. dp[0] = 1.",
+    "time": "O(|s|·|t|)", "space": "O(|t|)",
+    "variants": [{
+      "title": "Ways to Spot the Code Word",
+      "scenario": "A cryptic-crossword app hides a code word in a long letter stream. A solver 'spots' it by picking letters from the stream in order (skipping any). The app shows how many different sets of positions spell the code word, as a difficulty score. Font and colour data are irrelevant.",
+      "statement": "Implement `spotCount(stream, word)` returning the number of index sets in `stream` that spell `word` in order.",
+      "io": "Function: `int spotCount(String stream, String word)`",
+      "examples": [{ "input": "stream = \"rabbbit\", word = \"rabbit\"", "output": "3" }, { "input": "stream = \"babgbag\", word = \"bag\"", "output": "5" }],
+      "constraints": "1 ≤ stream.length, word.length ≤ 1000\nThe answer fits in a 32-bit signed int.",
+      "hints": ["At each stream letter: use it for the next word letter, or skip it."]
+    }]
+  },
+  {
+    "slug": "longest-valid-parentheses", "title": "Longest Valid Parentheses", "difficulty": "Hard", "topic": "dynamic-programming",
+    "tags": ["dp", "stack"],
+    "statement": "Return the length of the longest well-formed parentheses substring.",
+    "examples": [{ "input": "s = \"(()\"", "output": "2" }, { "input": "s = \")()())\"", "output": "4" }, { "input": "s = \"\"", "output": "0" }],
+    "constraints": "0 ≤ s.length ≤ 3·10⁴",
+    "io": "Input: string of '(' and ')'. Output: length.",
+    "hints": ["A stack of indices with a base marker gives each valid span's length."],
+    "approach": "Push −1. For '(' push i; for ')' pop, and if empty push i, else best = max(best, i − top). A two-counter scan in both directions also works in O(1) space.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Longest Clean Log Section",
+      "scenario": "A tracing system logs '(' when a function starts and ')' when one returns. A crash corrupted the log, so some starts and returns are missing. Engineers want the longest contiguous stretch of the log that is perfectly balanced, to replay it safely. Function names were stripped.",
+      "statement": "Implement `longestBalanced(log)` returning the length of the longest contiguous substring of `log` that is a well-formed sequence of '(' and ')'.",
+      "io": "Function: `int longestBalanced(String log)`",
+      "examples": [{ "input": "log = \"(()\"", "output": "2" }, { "input": "log = \")()())\"", "output": "4" }],
+      "constraints": "0 ≤ log.length ≤ 10⁶\nO(n²) checks are too slow.",
+      "hints": ["Remember where the last unmatched ')' was."]
+    }]
+  },
+  {
+    "slug": "best-time-to-buy-and-sell-stock-with-transaction-fee", "title": "Best Time to Buy and Sell Stock with Transaction Fee", "difficulty": "Medium", "topic": "dynamic-programming",
+    "tags": ["dp", "state machine"],
+    "statement": "Make as many buy/sell transactions as you like (holding at most one share), paying fee on each sale. Return the maximum profit.",
+    "examples": [{ "input": "prices = [1,3,2,8,4,9], fee = 2", "output": "8" }, { "input": "prices = [1,3,7,5,10,3], fee = 3", "output": "6" }],
+    "constraints": "1 ≤ n ≤ 5·10⁴",
+    "io": "Input: prices and fee. Output: maximum profit.",
+    "hints": ["Two states: holding or not."],
+    "approach": "cash = max(cash, hold + p − fee); hold = max(hold, cash − p). Answer cash.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Resale Flipping With Commission",
+      "scenario": "A sneaker reseller tracks the daily market price of one model. They can hold at most one pair at a time, buy and sell as often as they like, and the marketplace takes a flat commission on every sale. They want the best possible profit over the period. Shoe sizes and colourways are ignored.",
+      "statement": "Implement `bestFlip(prices, commission)` returning the maximum profit.",
+      "io": "Function: `int bestFlip(int[] prices, int commission)`",
+      "examples": [{ "input": "prices = [1, 3, 2, 8, 4, 9], commission = 2", "output": "8" }, { "input": "prices = [1, 3, 7, 5, 10, 3], commission = 3", "output": "6" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n0 ≤ commission ≤ 5·10⁴",
+      "hints": ["Track the best result if you hold a pair, and if you don't."]
+    }]
+  },
+  {
+    "slug": "russian-doll-envelopes", "title": "Russian Doll Envelopes", "difficulty": "Hard", "topic": "dynamic-programming",
+    "tags": ["lis", "binary search", "sorting"],
+    "statement": "envelopes[i] = [w, h]. One fits in another if both width and height are strictly smaller. Return the maximum number of envelopes you can nest.",
+    "examples": [{ "input": "envelopes = [[5,4],[6,4],[6,7],[2,3]]", "output": "3" }, { "input": "envelopes = [[1,1],[1,1],[1,1]]", "output": "1" }],
+    "constraints": "1 ≤ n ≤ 10⁵",
+    "io": "Input: envelopes. Output: maximum nesting depth.",
+    "hints": ["Sort by width ascending and height descending, then find the LIS of heights."],
+    "approach": "Sort (w asc, h desc) so equal widths can't chain; run patience-sorting LIS with binary search on heights.",
+    "time": "O(n log n)", "space": "O(n)",
+    "variants": [{
+      "title": "Nesting Gift Boxes",
+      "scenario": "A packaging studio has boxes described by base width and height. A box fits inside another only if both dimensions are strictly smaller. For a viral unboxing video they want the longest chain of boxes nested one inside another. Box colours and logos don't matter.",
+      "statement": "Implement `deepestNest(boxes)` returning the largest number of boxes that can be nested, where `boxes[i] = [w, h]`.",
+      "io": "Function: `int deepestNest(int[][] boxes)`",
+      "examples": [{ "input": "boxes = [[5, 4], [6, 4], [6, 7], [2, 3]]", "output": "3" }, { "input": "boxes = [[1, 1], [1, 1], [1, 1]]", "output": "1" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nO(n²) DP will time out.",
+      "hints": ["After the right sort, it's a one-dimensional problem."]
+    }]
+  },
+  {
+    "slug": "assign-cookies", "title": "Assign Cookies", "difficulty": "Easy", "topic": "greedy",
+    "tags": ["greedy", "sorting", "two pointers"],
+    "statement": "Child i is content with a cookie of size ≥ g[i]. Each child gets at most one cookie. Return the maximum number of content children.",
+    "examples": [{ "input": "g = [1,2,3], s = [1,1]", "output": "1" }, { "input": "g = [1,2], s = [1,2,3]", "output": "2" }],
+    "constraints": "1 ≤ g.length ≤ 3·10⁴; 0 ≤ s.length ≤ 3·10⁴",
+    "io": "Input: greed and sizes. Output: count.",
+    "hints": ["Give the smallest cookie that satisfies the least greedy child."],
+    "approach": "Sort both; two pointers: if s[j] ≥ g[i], match and advance i; always advance j.",
+    "time": "O(n log n)", "space": "O(1)",
+    "variants": [{
+      "title": "Match Volunteers to Shifts",
+      "scenario": "A food bank has volunteers who each need a shift of at least a certain length to make the trip worthwhile, and a list of available shift lengths. Each volunteer takes at most one shift and each shift goes to at most one person. The coordinator wants as many volunteers satisfied as possible. Volunteer names and skills are ignored.",
+      "statement": "Implement `satisfied(need, shifts)` returning the maximum number of volunteers matched to a shift with length ≥ their need.",
+      "io": "Function: `int satisfied(int[] need, int[] shifts)`",
+      "examples": [{ "input": "need = [1, 2, 3], shifts = [1, 1]", "output": "1" }, { "input": "need = [1, 2], shifts = [1, 2, 3]", "output": "2" }],
+      "constraints": "1 ≤ need.length, shifts.length ≤ 10⁶",
+      "hints": ["Don't waste a long shift on someone a short one would satisfy."]
+    }]
+  },
+  {
+    "slug": "lemonade-change", "title": "Lemonade Change", "difficulty": "Easy", "topic": "greedy",
+    "tags": ["greedy", "simulation"],
+    "statement": "Each lemonade costs $5. Customers pay with $5, $10 or $20 bills in order; you start with no change. Return true if you can give everyone correct change.",
+    "examples": [{ "input": "bills = [5,5,5,10,20]", "output": "true" }, { "input": "bills = [5,5,10,10,20]", "output": "false" }],
+    "constraints": "1 ≤ n ≤ 10⁵",
+    "io": "Input: bills. Output: boolean.",
+    "hints": ["For $20, prefer giving $10 + $5 over three $5s."],
+    "approach": "Count fives and tens; for 10 spend a five; for 20 spend ten+five if possible, else three fives; fail if impossible.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Ticket Booth Change",
+      "scenario": "A bus ticket costs ₹50 and the conductor's bag starts empty. Passengers pay in order with ₹50, ₹100 or ₹200 notes, and each must get exact change immediately. The conductor wants to know if the morning queue can be served. Passenger destinations are irrelevant.",
+      "statement": "Implement `canServe(notes)` returning `true` if every passenger can receive correct change, in order.",
+      "io": "Function: `boolean canServe(int[] notes)`",
+      "examples": [{ "input": "notes = [50, 50, 50, 100, 200]", "output": "true" }, { "input": "notes = [50, 50, 100, 100, 200]", "output": "false" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nnotes[i] is 50, 100 or 200.",
+      "hints": ["Which notes are more useful to keep?"]
+    }]
+  },
+  {
+    "slug": "candy", "title": "Candy", "difficulty": "Hard", "topic": "greedy",
+    "tags": ["greedy", "two passes"],
+    "statement": "Children stand in a line with ratings. Each gets at least one candy, and a child with a higher rating than a neighbour gets more than that neighbour. Return the minimum total candies.",
+    "examples": [{ "input": "ratings = [1,0,2]", "output": "5" }, { "input": "ratings = [1,2,2]", "output": "4" }],
+    "constraints": "1 ≤ n ≤ 2·10⁴",
+    "io": "Input: ratings. Output: minimum total.",
+    "hints": ["Satisfy left neighbours in one pass, right neighbours in another."],
+    "approach": "left[i] from a left-to-right pass, right[i] from right-to-left; each child gets max(left[i], right[i]).",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Fair Bonus Points",
+      "scenario": "A sales team sits in a row and each person has a performance score. Every person gets at least one bonus point, and anyone scoring higher than an adjacent colleague must receive more points than that colleague. Finance wants the smallest total. Equal scores carry no rule.",
+      "statement": "Implement `minBonus(scores)` returning the minimum total of bonus points satisfying the rules.",
+      "io": "Function: `int minBonus(int[] scores)`",
+      "examples": [{ "input": "scores = [1, 0, 2]", "output": "5" }, { "input": "scores = [1, 2, 2]", "output": "4" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nRepeated fix-up passes until stable are too slow.",
+      "hints": ["Handle the two neighbours separately."]
+    }]
+  },
+  {
+    "slug": "maximum-sum-circular-subarray", "title": "Maximum Sum Circular Subarray", "difficulty": "Medium", "topic": "greedy",
+    "tags": ["kadane", "circular array"],
+    "statement": "Return the maximum sum of a non-empty subarray of a circular array (each element used at most once).",
+    "examples": [{ "input": "nums = [1,-2,3,-2]", "output": "3" }, { "input": "nums = [5,-3,5]", "output": "10" }, { "input": "nums = [-3,-2,-3]", "output": "-2" }],
+    "constraints": "1 ≤ n ≤ 3·10⁴",
+    "io": "Input: array. Output: maximum circular subarray sum.",
+    "hints": ["A wrapping subarray = total − a minimum subarray.", "If all numbers are negative, the wrap trick gives an empty array."],
+    "approach": "Run Kadane for max and min; answer max(maxSum, total − minSum), unless maxSum < 0 then maxSum.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Best Stretch on the Ring Road",
+      "scenario": "A ring road has toll gates in a circle; each gate either pays the driver a rebate (positive) or charges (negative). A courier may drive any continuous stretch, passing each gate at most once, and wants the most profitable stretch. Gate names and opening hours are irrelevant.",
+      "statement": "Implement `bestStretch(gates)` returning the maximum sum of a non-empty contiguous segment of the circular array `gates`.",
+      "io": "Function: `int bestStretch(int[] gates)`",
+      "examples": [{ "input": "gates = [5, -3, 5]", "output": "10" }, { "input": "gates = [-3, -2, -3]", "output": "-2" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nTrying every start point is O(n²).",
+      "hints": ["What is left behind when the best stretch wraps around?"]
+    }]
+  },
+  {
+    "slug": "two-city-scheduling", "title": "Two City Scheduling", "difficulty": "Medium", "topic": "greedy",
+    "tags": ["greedy", "sorting"],
+    "statement": "2n people will be interviewed; costs[i] = [aCost, bCost] to fly person i to city A or B. Exactly n go to each city. Return the minimum total cost.",
+    "examples": [{ "input": "costs = [[10,20],[30,200],[400,50],[30,20]]", "output": "110" }, { "input": "costs = [[259,770],[448,54],[926,667],[184,139],[840,118],[577,469]]", "output": "1859" }],
+    "constraints": "2 ≤ 2n ≤ 100",
+    "io": "Input: cost pairs. Output: minimum total.",
+    "hints": ["Sort by aCost − bCost."],
+    "approach": "Sort by the difference a − b; send the first n to A and the rest to B.",
+    "time": "O(n log n)", "space": "O(1)",
+    "variants": [{
+      "title": "Split the Offsite",
+      "scenario": "A company holding two simultaneous offsites must send exactly half its 2n staff to each venue. Each person has a travel cost to venue A and to venue B. HR wants the cheapest split. Dietary needs and room preferences come later.",
+      "statement": "Implement `cheapestSplit(costs)` where `costs[i] = [toA, toB]`, returning the minimum total cost with exactly n people at each venue.",
+      "io": "Function: `int cheapestSplit(int[][] costs)`",
+      "examples": [{ "input": "costs = [[10, 20], [30, 200], [400, 50], [30, 20]]", "output": "110" }, { "input": "costs = [[259, 770], [448, 54], [926, 667], [184, 139], [840, 118], [577, 469]]", "output": "1859" }],
+      "constraints": "2 ≤ 2n ≤ 10⁵\nTrying all splits is exponential.",
+      "hints": ["How much does each person save by going to A instead of B?"]
+    }]
+  },
+  {
+    "slug": "queue-reconstruction-by-height", "title": "Queue Reconstruction by Height", "difficulty": "Medium", "topic": "greedy",
+    "tags": ["greedy", "sorting"],
+    "statement": "people[i] = [h, k]: person of height h with exactly k people in front who are at least as tall. Reconstruct the queue.",
+    "examples": [{ "input": "people = [[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]", "output": "[[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]" }, { "input": "people = [[6,0],[5,0],[4,0],[3,2],[2,2],[1,4]]", "output": "[[4,0],[5,0],[2,2],[3,2],[1,4],[6,0]]" }],
+    "constraints": "1 ≤ n ≤ 2000; a valid queue exists",
+    "io": "Input: pairs. Output: reconstructed queue.",
+    "hints": ["Place the tallest first; shorter people don't affect their counts."],
+    "approach": "Sort by height desc, k asc; insert each person at index k of the result list.",
+    "time": "O(n²)", "space": "O(n)",
+    "variants": [{
+      "title": "Rebuild the Group Photo Row",
+      "scenario": "A photographer lost the order of a single-row group photo but each person remembers their height and how many people at least as tall as them stood to their left. Rebuild the row from left to right. Names were recorded but aren't needed.",
+      "statement": "Implement `rebuildRow(people)` where `people[i] = [h, k]`, returning the row as a list of pairs from left to right.",
+      "io": "Function: `int[][] rebuildRow(int[][] people)`",
+      "examples": [{ "input": "people = [[7, 0], [4, 4], [7, 1], [5, 0], [6, 1], [5, 2]]", "output": "[[5, 0], [7, 0], [5, 2], [6, 1], [4, 4], [7, 1]]" }],
+      "constraints": "1 ≤ n ≤ 2000\nA valid row always exists.",
+      "hints": ["Who is invisible to whom when counting?"]
+    }]
+  },
+  {
+    "slug": "interval-list-intersections", "title": "Interval List Intersections", "difficulty": "Medium", "topic": "intervals",
+    "tags": ["two pointers", "intervals"],
+    "statement": "Two lists of closed intervals are each pairwise disjoint and sorted. Return their intersection.",
+    "examples": [{ "input": "firstList = [[0,2],[5,10],[13,23],[24,25]], secondList = [[1,5],[8,12],[15,24],[25,26]]", "output": "[[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]" }, { "input": "firstList = [[1,3],[5,9]], secondList = []", "output": "[]" }],
+    "constraints": "0 ≤ lengths ≤ 1000",
+    "io": "Input: two interval lists. Output: intersections.",
+    "hints": ["Overlap is [max(starts), min(ends)] if non-empty.", "Advance whichever interval ends first."],
+    "approach": "Two pointers; record overlap when lo ≤ hi; move the pointer whose interval ends earlier.",
+    "time": "O(m + n)", "space": "O(1) beyond output",
+    "variants": [{
+      "title": "Common Free Time",
+      "scenario": "Two colleagues each export their free time today as sorted, non-overlapping closed ranges in minutes. A scheduling bot needs every range when both are free, in order, to suggest meetings. Calendar titles are private and not exported.",
+      "statement": "Implement `bothFree(a, b)` returning the sorted list of closed intervals contained in both `a` and `b`.",
+      "io": "Function: `int[][] bothFree(int[][] a, int[][] b)`",
+      "examples": [{ "input": "a = [[0, 2], [5, 10], [13, 23], [24, 25]], b = [[1, 5], [8, 12], [15, 24], [25, 26]]", "output": "[[1, 2], [5, 5], [8, 10], [15, 23], [24, 24], [25, 25]]" }, { "input": "a = [[1, 3], [5, 9]], b = []", "output": "[]" }],
+      "constraints": "0 ≤ a.length, b.length ≤ 10⁵",
+      "hints": ["Only the two current intervals ever matter."]
+    }]
+  },
+  {
+    "slug": "my-calendar-i", "title": "My Calendar I", "difficulty": "Medium", "topic": "intervals",
+    "tags": ["design", "ordered map"],
+    "statement": "Implement book(start, end) on half-open intervals [start, end): add the event and return true unless it overlaps an existing one, in which case return false.",
+    "examples": [{ "input": "[\"MyCalendar\",\"book\",\"book\",\"book\"]\n[[],[10,20],[15,25],[20,30]]", "output": "[null,true,false,true]" }],
+    "constraints": "Up to 1000 calls; 0 ≤ start < end ≤ 10⁹",
+    "io": "Input: operations. Output: booking results.",
+    "hints": ["Find the booking just before and just after start in a sorted structure."],
+    "approach": "Ordered map start→end: check the previous booking's end ≤ start and the next booking's start ≥ end.",
+    "time": "O(log n) per call", "space": "O(n)",
+    "variants": [{
+      "title": "Meeting Room Booker",
+      "scenario": "A coworking space has one bookable room. Requests arrive as half-open time ranges [start, end) in minutes. A request is accepted only if it doesn't overlap any accepted booking; touching ends are fine. Bookers' names are stored by another service.",
+      "statement": "Implement class `RoomBooker` with `boolean request(int start, int end)` that records and accepts a non-overlapping booking, or returns `false`.",
+      "io": "Class: `RoomBooker()`, `boolean request(int start, int end)`",
+      "examples": [{ "input": "request(10, 20), request(15, 25), request(20, 30)", "output": "true, false, true" }],
+      "constraints": "Up to 10⁵ calls.\n0 ≤ start < end ≤ 10⁹\nScanning every booking per call is too slow at this scale.",
+      "hints": ["Only the neighbours of the new booking can conflict."]
+    }]
+  },
+  {
+    "slug": "remove-covered-intervals", "title": "Remove Covered Intervals", "difficulty": "Medium", "topic": "intervals",
+    "tags": ["sorting", "intervals"],
+    "statement": "Remove every interval covered by another ([a,b] is covered by [c,d] if c ≤ a and b ≤ d). Return the number remaining.",
+    "examples": [{ "input": "intervals = [[1,4],[3,6],[2,8]]", "output": "2" }, { "input": "intervals = [[1,4],[2,3]]", "output": "1" }],
+    "constraints": "1 ≤ n ≤ 1000; intervals are distinct",
+    "io": "Input: intervals. Output: count remaining.",
+    "hints": ["Sort by start ascending, end descending."],
+    "approach": "After sorting, keep the furthest end so far; an interval whose end ≤ that is covered.",
+    "time": "O(n log n)", "space": "O(1)",
+    "variants": [{
+      "title": "Redundant Coverage Zones",
+      "scenario": "A mobile carrier lists the stretch of highway (start km, end km) each tower covers. A tower is redundant if another tower's stretch fully contains its own. The planning team wants the number of towers that are not redundant. Tower heights and frequencies are irrelevant.",
+      "statement": "Implement `essentialTowers(zones)` returning how many intervals are not contained in another interval of the list.",
+      "io": "Function: `int essentialTowers(int[][] zones)`",
+      "examples": [{ "input": "zones = [[1, 4], [3, 6], [2, 8]]", "output": "2" }, { "input": "zones = [[1, 4], [2, 3]]", "output": "1" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nAll intervals are distinct.\nComparing every pair is too slow.",
+      "hints": ["What sort order puts a covering interval before the ones it covers?"]
+    }]
+  },
+  {
+    "slug": "car-pooling", "title": "Car Pooling", "difficulty": "Medium", "topic": "intervals",
+    "tags": ["difference array", "sweep line"],
+    "statement": "A car drives east with capacity seats. trips[i] = [numPassengers, from, to]. Return true if all trips can be served without exceeding capacity.",
+    "examples": [{ "input": "trips = [[2,1,5],[3,3,7]], capacity = 4", "output": "false" }, { "input": "trips = [[2,1,5],[3,3,7]], capacity = 5", "output": "true" }],
+    "constraints": "1 ≤ trips ≤ 1000; 0 ≤ from < to ≤ 1000",
+    "io": "Input: trips and capacity. Output: boolean.",
+    "hints": ["Add passengers at 'from' and remove them at 'to'."],
+    "approach": "Difference array over locations: +p at from, −p at to; a running sum above capacity means false.",
+    "time": "O(n + L)", "space": "O(L)",
+    "variants": [{
+      "title": "Shuttle Seat Check",
+      "scenario": "An airport shuttle drives one way past numbered stops. Bookings say how many people board at one stop and leave at a later stop. People leaving at a stop free their seats before new ones board there. The dispatcher must confirm the shuttle never exceeds its seats. Luggage is ignored.",
+      "statement": "Implement `fits(bookings, seats)` where `bookings[i] = [people, board, leave]`, returning `true` if the load never exceeds `seats`.",
+      "io": "Function: `boolean fits(int[][] bookings, int seats)`",
+      "examples": [{ "input": "bookings = [[2, 1, 5], [3, 3, 7]], seats = 4", "output": "false" }, { "input": "bookings = [[2, 1, 5], [3, 3, 7]], seats = 5", "output": "true" }],
+      "constraints": "1 ≤ bookings ≤ 10⁵\n0 ≤ board < leave ≤ 10⁶",
+      "hints": ["Record changes at stops, then sweep."]
+    }]
+  },
+  {
+    "slug": "power-of-two", "title": "Power of Two", "difficulty": "Easy", "topic": "bit-manipulation",
+    "tags": ["bit manipulation"],
+    "statement": "Return true if n is a power of two.",
+    "examples": [{ "input": "n = 1", "output": "true" }, { "input": "n = 16", "output": "true" }, { "input": "n = 3", "output": "false" }],
+    "constraints": "−2³¹ ≤ n ≤ 2³¹ − 1",
+    "io": "Input: integer. Output: boolean.",
+    "hints": ["A power of two has exactly one set bit."],
+    "approach": "n > 0 && (n & (n − 1)) == 0.",
+    "time": "O(1)", "space": "O(1)",
+    "variants": [{
+      "title": "Valid Buffer Size",
+      "scenario": "A graphics driver only accepts texture sizes that come from repeatedly doubling 1 (1, 2, 4, 8, …). A config validator must reject anything else, including zero and negatives, as fast as possible. Texture formats are checked elsewhere.",
+      "statement": "Implement `validSize(n)` returning `true` if `n` equals 2ᵏ for some k ≥ 0, without loops.",
+      "io": "Function: `boolean validSize(int n)`",
+      "examples": [{ "input": "n = 16", "output": "true" }, { "input": "n = 3", "output": "false" }],
+      "constraints": "−2³¹ ≤ n ≤ 2³¹ − 1",
+      "hints": ["How many 1 bits does such a number have?"]
+    }]
+  },
+  {
+    "slug": "hamming-distance", "title": "Hamming Distance", "difficulty": "Easy", "topic": "bit-manipulation",
+    "tags": ["bit manipulation", "xor"],
+    "statement": "Return the number of bit positions where x and y differ.",
+    "examples": [{ "input": "x = 1, y = 4", "output": "2" }, { "input": "x = 3, y = 1", "output": "1" }],
+    "constraints": "0 ≤ x, y ≤ 2³¹ − 1",
+    "io": "Input: two integers. Output: count.",
+    "hints": ["XOR marks the differing bits."],
+    "approach": "Count set bits of x ^ y (clear the lowest set bit repeatedly).",
+    "time": "O(1)", "space": "O(1)",
+    "variants": [{
+      "title": "Flipped Switches",
+      "scenario": "A smart home stores the state of 31 switches as one integer, one bit per switch. Comparing yesterday's snapshot with today's, the app reports how many switches changed. Room names are mapped elsewhere.",
+      "statement": "Implement `changedSwitches(before, after)` returning the number of bit positions where the two integers differ.",
+      "io": "Function: `int changedSwitches(int before, int after)`",
+      "examples": [{ "input": "before = 1, after = 4", "output": "2" }, { "input": "before = 3, after = 1", "output": "1" }],
+      "constraints": "0 ≤ before, after ≤ 2³¹ − 1",
+      "hints": ["Which operator keeps exactly the bits that differ?"]
+    }]
+  },
+  {
+    "slug": "single-number-ii", "title": "Single Number II", "difficulty": "Medium", "topic": "bit-manipulation",
+    "tags": ["bit manipulation"],
+    "statement": "Every element appears three times except one, which appears once. Find it in O(n) time and O(1) space.",
+    "examples": [{ "input": "nums = [2,2,3,2]", "output": "3" }, { "input": "nums = [0,1,0,1,0,1,99]", "output": "99" }],
+    "constraints": "1 ≤ n ≤ 3·10⁴",
+    "io": "Input: array. Output: the single value.",
+    "hints": ["Count each bit position modulo 3."],
+    "approach": "For each of 32 bits sum it across numbers mod 3; the remainders form the answer. Or the ones/twos bitmask trick.",
+    "time": "O(32n)", "space": "O(1)",
+    "variants": [{
+      "title": "The Unmatched Triplet Badge",
+      "scenario": "A conference prints badges in sets of three for each attendee (entry, lunch, workshop), but one attendee got only a single badge printed. All badge IDs ended up in one bin. Find the odd one out using constant memory on the scanning gadget. Names on badges aren't readable by the scanner.",
+      "statement": "Implement `oddBadge(ids)` returning the value that appears once when every other value appears exactly three times.",
+      "io": "Function: `int oddBadge(int[] ids)`",
+      "examples": [{ "input": "ids = [2, 2, 3, 2]", "output": "3" }, { "input": "ids = [0, 1, 0, 1, 0, 1, 99]", "output": "99" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nValues may be negative.\nO(1) extra memory.",
+      "hints": ["Plain XOR cancels pairs, not triples."]
+    }]
+  },
+  {
+    "slug": "bitwise-and-of-numbers-range", "title": "Bitwise AND of Numbers Range", "difficulty": "Medium", "topic": "bit-manipulation",
+    "tags": ["bit manipulation"],
+    "statement": "Return the bitwise AND of all numbers in [left, right] inclusive.",
+    "examples": [{ "input": "left = 5, right = 7", "output": "4" }, { "input": "left = 0, right = 0", "output": "0" }, { "input": "left = 1, right = 2147483647", "output": "0" }],
+    "constraints": "0 ≤ left ≤ right ≤ 2³¹ − 1",
+    "io": "Input: left and right. Output: AND of the range.",
+    "hints": ["The answer is the common binary prefix of left and right."],
+    "approach": "Shift both right until equal, counting shifts; shift back left. Or repeatedly clear right's lowest set bit while right > left.",
+    "time": "O(log n)", "space": "O(1)",
+    "variants": [{
+      "title": "Always-On Feature Flags",
+      "scenario": "A product encodes each build's feature flags as an integer, and builds are numbered so that build b's flags equal b in binary. QA wants the flags that stayed on in every build from `first` to `last`, inclusive. The range can span two billion builds, so it can't be walked. Build notes are irrelevant.",
+      "statement": "Implement `alwaysOn(first, last)` returning the bitwise AND of every integer in [`first`, `last`].",
+      "io": "Function: `int alwaysOn(int first, int last)`",
+      "examples": [{ "input": "first = 5, last = 7", "output": "4" }, { "input": "first = 1, last = 2147483647", "output": "0" }],
+      "constraints": "0 ≤ first ≤ last ≤ 2³¹ − 1",
+      "hints": ["Which bits can survive once the range crosses them?"]
+    }]
+  }
+]

@@ -1,0 +1,342 @@
+[
+  {
+    "slug": "reorganize-string", "title": "Reorganize String", "difficulty": "Medium", "topic": "heaps",
+    "tags": ["heap", "greedy", "counting"],
+    "statement": "Rearrange a string so no two adjacent characters are equal. Return any valid arrangement, or \"\" if impossible.",
+    "examples": [{ "input": "s = \"aab\"", "output": "\"aba\"" }, { "input": "s = \"aaab\"", "output": "\"\"" }],
+    "constraints": "1 ≤ s.length ≤ 500; lowercase letters",
+    "io": "Input: string. Output: arrangement or empty string.",
+    "hints": ["Impossible when one letter appears more than ⌈n/2⌉ times.", "Always place the most frequent letter that isn't the previous one."],
+    "approach": "Max-heap by count: pop the top two, append both, decrement and push back. Or fill even indices with the most frequent letter, then the rest.",
+    "time": "O(n log σ)", "space": "O(σ)",
+    "variants": [{
+      "title": "No Back-to-Back Speakers",
+      "scenario": "A conference app builds a lightning-talk running order from a string of team codes, one letter per talk. Organisers never want two talks from the same team in a row. Talk titles are added later. If no order works, the app shows an empty schedule.",
+      "statement": "Implement `runningOrder(teams)` returning a rearrangement with no two equal adjacent letters, or `\"\"` if none exists. Any valid order is accepted.",
+      "io": "Function: `String runningOrder(String teams)`",
+      "examples": [{ "input": "teams = \"aab\"", "output": "\"aba\"" }, { "input": "teams = \"aaab\"", "output": "\"\"" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nLowercase letters only.",
+      "hints": ["When is it clearly impossible?"]
+    }]
+  },
+  {
+    "slug": "top-k-frequent-words", "title": "Top K Frequent Words", "difficulty": "Medium", "topic": "heaps",
+    "tags": ["heap", "hash map", "sorting"],
+    "statement": "Return the k most frequent words, sorted by frequency (high to low); equal frequencies are sorted alphabetically.",
+    "examples": [{ "input": "words = [\"i\",\"love\",\"leetcode\",\"i\",\"love\",\"coding\"], k = 2", "output": "[\"i\",\"love\"]" }, { "input": "words = [\"the\",\"day\",\"is\",\"sunny\",\"the\",\"the\",\"the\",\"sunny\",\"is\",\"is\"], k = 4", "output": "[\"the\",\"is\",\"sunny\",\"day\"]" }],
+    "constraints": "1 ≤ words.length ≤ 500; k ≤ number of distinct words",
+    "io": "Input: words and k. Output: top k words.",
+    "hints": ["A min-heap of size k with a custom comparator."],
+    "approach": "Count with a map; keep a size-k heap ordered by (count asc, word desc); pop into the answer and reverse.",
+    "time": "O(n log k)", "space": "O(n)",
+    "variants": [{
+      "title": "Trending Search Terms",
+      "scenario": "A shopping site's search box logs every query word for an hour. The homepage shows the k most-searched words, most popular first; equally popular words appear alphabetically so the banner doesn't flicker between refreshes. User IDs on queries are dropped.",
+      "statement": "Implement `trending(queries, k)` returning the `k` most frequent words ordered by count descending, then alphabetically.",
+      "io": "Function: `List<String> trending(String[] queries, int k)`",
+      "examples": [{ "input": "queries = [\"i\", \"love\", \"leetcode\", \"i\", \"love\", \"coding\"], k = 2", "output": "[\"i\", \"love\"]" }, { "input": "queries = [\"the\", \"day\", \"is\", \"sunny\", \"the\", \"the\", \"the\", \"sunny\", \"is\", \"is\"], k = 4", "output": "[\"the\", \"is\", \"sunny\", \"day\"]" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nk ≤ number of distinct words",
+      "hints": ["The tie rule is part of the ordering."]
+    }]
+  },
+  {
+    "slug": "ipo", "title": "IPO", "difficulty": "Hard", "topic": "heaps",
+    "tags": ["heap", "greedy", "sorting"],
+    "statement": "You start with capital w and may finish at most k distinct projects. Project i needs capital[i] to start and adds profits[i] to your capital when done. Return the maximum final capital.",
+    "examples": [{ "input": "k = 2, w = 0, profits = [1,2,3], capital = [0,1,1]", "output": "4" }, { "input": "k = 3, w = 0, profits = [1,2,3], capital = [0,1,2]", "output": "6" }],
+    "constraints": "1 ≤ k ≤ 10⁵; 1 ≤ n ≤ 10⁵",
+    "io": "Input: k, w, profits, capital. Output: final capital.",
+    "hints": ["Of the projects you can afford now, take the most profitable."],
+    "approach": "Sort projects by capital. Each round push every newly affordable project's profit into a max-heap, then take the top. Stop early if the heap is empty.",
+    "time": "O(n log n + k log n)", "space": "O(n)",
+    "variants": [{
+      "title": "Freelancer Gig Ladder",
+      "scenario": "A freelancer starts with a portfolio score w. Each gig requires a minimum score to be accepted and raises the score by its reward when finished. They have time for at most k gigs this year and want the highest possible final score. Client names and deadlines are not part of the decision.",
+      "statement": "Implement `bestScore(k, w, reward, minScore)` returning the largest score reachable after completing at most `k` distinct gigs, one after another.",
+      "io": "Function: `int bestScore(int k, int w, int[] reward, int[] minScore)`",
+      "examples": [{ "input": "k = 2, w = 0, reward = [1, 2, 3], minScore = [0, 1, 1]", "output": "4" }, { "input": "k = 3, w = 0, reward = [1, 2, 3], minScore = [0, 1, 2]", "output": "6" }],
+      "constraints": "1 ≤ k, n ≤ 10⁵\n0 ≤ w, reward[i], minScore[i] ≤ 10⁹",
+      "hints": ["Unlock gigs as your score grows; pick greedily among unlocked ones."]
+    }]
+  },
+  {
+    "slug": "single-threaded-cpu", "title": "Single-Threaded CPU", "difficulty": "Medium", "topic": "heaps",
+    "tags": ["heap", "simulation", "sorting"],
+    "statement": "tasks[i] = [enqueueTime, processingTime]. A single CPU, when idle, picks the available task with the shortest processing time (smallest index on ties) and runs it to completion. Return the order of task indices.",
+    "examples": [{ "input": "tasks = [[1,2],[2,4],[3,2],[4,1]]", "output": "[0,2,3,1]" }, { "input": "tasks = [[7,10],[7,12],[7,5],[7,4],[7,2]]", "output": "[4,3,2,0,1]" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 1 ≤ times ≤ 10⁹",
+    "io": "Input: tasks. Output: processing order.",
+    "hints": ["Sort by enqueue time; a min-heap holds available tasks.", "If nothing is available, jump time forward."],
+    "approach": "Sort indices by enqueue time. Loop: push all tasks with enqueue ≤ time into a heap keyed (processing, index); if empty, set time to the next enqueue; else pop, run, advance time.",
+    "time": "O(n log n)", "space": "O(n)",
+    "variants": [{
+      "title": "One-Oven Bakery Queue",
+      "scenario": "A tiny bakery has one oven. Orders arrive at known times, each needing a fixed baking time. When the oven is free, the baker starts the waiting order with the shortest bake, breaking ties by the lower order number, and never interrupts a bake. The owner wants to print the bake order for the day. Customer names are on the tickets but unused.",
+      "statement": "Implement `bakeOrder(orders)` where `orders[i] = [arrival, bake]`, returning the indices in the order they are baked.",
+      "io": "Function: `int[] bakeOrder(int[][] orders)`",
+      "examples": [{ "input": "orders = [[1, 2], [2, 4], [3, 2], [4, 1]]", "output": "[0, 2, 3, 1]" }, { "input": "orders = [[7, 10], [7, 12], [7, 5], [7, 4], [7, 2]]", "output": "[4, 3, 2, 0, 1]" }],
+      "constraints": "1 ≤ n ≤ 10⁵\n1 ≤ arrival, bake ≤ 10⁹\nTimes can exceed 32 bits when summed.",
+      "hints": ["What if the oven is idle and nothing has arrived yet?"]
+    }]
+  },
+  {
+    "slug": "furthest-building-you-can-reach", "title": "Furthest Building You Can Reach", "difficulty": "Medium", "topic": "heaps",
+    "tags": ["heap", "greedy"],
+    "statement": "Moving from building i to i+1 needs nothing if the next is not taller; otherwise use either one ladder or (difference) bricks. Return the furthest index reachable.",
+    "examples": [{ "input": "heights = [4,2,7,6,9,14,12], bricks = 5, ladders = 1", "output": "4" }, { "input": "heights = [4,12,2,7,3,18,20,3,19], bricks = 10, ladders = 2", "output": "7" }, { "input": "heights = [14,3,19,3], bricks = 17, ladders = 0", "output": "3" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 0 ≤ bricks ≤ 10⁹; 0 ≤ ladders ≤ n",
+    "io": "Input: heights, bricks, ladders. Output: furthest index.",
+    "hints": ["Ladders should cover the largest climbs.", "Keep the climbs given ladders in a min-heap."],
+    "approach": "For each climb push it to a min-heap; if the heap exceeds ladders, pop the smallest and pay it with bricks. Stop when bricks go negative.",
+    "time": "O(n log L)", "space": "O(L)",
+    "variants": [{
+      "title": "Trail Ropes and Steps",
+      "scenario": "A trekking guide plans a ridge walk over posts of given heights. Going down or level is free. Going up needs either one fixed rope (any height) or cut steps costing one unit of effort per metre. The team carries a limited number of ropes and effort. How far along the ridge can they get? Weather and campsite notes are irrelevant.",
+      "statement": "Implement `furthestPost(heights, effort, ropes)` returning the largest index reachable from index 0.",
+      "io": "Function: `int furthestPost(int[] heights, int effort, int ropes)`",
+      "examples": [{ "input": "heights = [4, 2, 7, 6, 9, 14, 12], effort = 5, ropes = 1", "output": "4" }, { "input": "heights = [14, 3, 19, 3], effort = 17, ropes = 0", "output": "3" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n0 ≤ effort ≤ 10⁹\n0 ≤ ropes ≤ n",
+      "hints": ["Decide in hindsight which climbs deserved ropes."]
+    }]
+  },
+  {
+    "slug": "combinations", "title": "Combinations", "difficulty": "Medium", "topic": "backtracking",
+    "tags": ["backtracking"],
+    "statement": "Return all ways to choose k numbers from 1..n, each as an increasing list.",
+    "examples": [{ "input": "n = 4, k = 2", "output": "[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]" }, { "input": "n = 1, k = 1", "output": "[[1]]" }],
+    "constraints": "1 ≤ k ≤ n ≤ 20",
+    "io": "Input: n and k. Output: all k-subsets.",
+    "hints": ["Choose the next number greater than the last one chosen.", "Stop early when too few numbers remain."],
+    "approach": "Backtrack(start, path): if path has k items save it; else for i from start to n−(k−len)+1 push i, recurse with i+1, pop.",
+    "time": "O(C(n,k)·k)", "space": "O(k)",
+    "variants": [{
+      "title": "Pick the Panel",
+      "scenario": "A hackathon has n judges numbered 1 to n, and each final needs a panel of exactly k of them. The organiser wants every possible panel listed, each in increasing judge number, in lexicographic order, to plan a rota. Judges' expertise is considered later.",
+      "statement": "Implement `panels(n, k)` returning every k-sized set of numbers from 1..n as increasing lists, in lexicographic order.",
+      "io": "Function: `List<List<Integer>> panels(int n, int k)`",
+      "examples": [{ "input": "n = 4, k = 2", "output": "[[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]" }, { "input": "n = 1, k = 1", "output": "[[1]]" }],
+      "constraints": "1 ≤ k ≤ n ≤ 20",
+      "hints": ["Order doesn't matter inside a panel, so only pick upward."]
+    }]
+  },
+  {
+    "slug": "permutations-ii", "title": "Permutations II", "difficulty": "Medium", "topic": "backtracking",
+    "tags": ["backtracking", "duplicates"],
+    "statement": "Return all unique permutations of an array that may contain duplicates.",
+    "examples": [{ "input": "nums = [1,1,2]", "output": "[[1,1,2],[1,2,1],[2,1,1]]" }, { "input": "nums = [1,2,3]", "output": "[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]" }],
+    "constraints": "1 ≤ n ≤ 8",
+    "io": "Input: array. Output: unique permutations.",
+    "hints": ["Sort, then skip a value equal to the previous one if the previous wasn't used in this branch."],
+    "approach": "Sort; backtrack with a used[] array; skip i when nums[i] == nums[i−1] and !used[i−1].",
+    "time": "O(n!·n)", "space": "O(n)",
+    "variants": [{
+      "title": "Distinct Bead Strings",
+      "scenario": "A jewellery kit comes with beads, some of identical colour codes. A designer wants every distinct way to thread all beads on a string, where swapping two beads of the same colour doesn't count as new. The list should be in lexicographic order. Bead sizes don't matter here.",
+      "statement": "Implement `threadings(beads)` returning all distinct orderings of `beads`, sorted lexicographically.",
+      "io": "Function: `List<List<Integer>> threadings(int[] beads)`",
+      "examples": [{ "input": "beads = [1, 1, 2]", "output": "[[1, 1, 2], [1, 2, 1], [2, 1, 1]]" }, { "input": "beads = [1, 2, 3]", "output": "[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]" }],
+      "constraints": "1 ≤ n ≤ 8\nGenerating all and deduplicating with a set is wasteful.",
+      "hints": ["Prevent duplicates instead of removing them."]
+    }]
+  },
+  {
+    "slug": "restore-ip-addresses", "title": "Restore IP Addresses", "difficulty": "Medium", "topic": "backtracking",
+    "tags": ["backtracking", "strings"],
+    "statement": "Insert three dots into a digit string to form all valid IPv4 addresses: four parts, each 0–255, no leading zeros (except \"0\" itself).",
+    "examples": [{ "input": "s = \"25525511135\"", "output": "[\"255.255.11.135\",\"255.255.111.35\"]" }, { "input": "s = \"0000\"", "output": "[\"0.0.0.0\"]" }, { "input": "s = \"101023\"", "output": "[\"1.0.10.23\",\"1.0.102.3\",\"10.1.0.23\",\"10.10.2.3\",\"101.0.2.3\"]" }],
+    "constraints": "1 ≤ s.length ≤ 20; digits only",
+    "io": "Input: digit string. Output: all valid addresses.",
+    "hints": ["Each part has 1 to 3 digits; prune when the remaining length can't fit."],
+    "approach": "Backtrack over 4 parts; try lengths 1–3, reject leading zeros and values over 255; accept when 4 parts use all digits.",
+    "time": "O(3⁴)", "space": "O(1)",
+    "variants": [{
+      "title": "Recover the Router Address",
+      "scenario": "A field technician photographed a router label, but the dots in its IPv4 address didn't come out, leaving only the digits. The support tool should list every valid address those digits could have been, in lexicographic order. Each of the four parts is 0 to 255 with no leading zeros. The router model is irrelevant.",
+      "statement": "Implement `possibleAddresses(digits)` returning every valid dotted IPv4 address formed by inserting three dots, sorted lexicographically.",
+      "io": "Function: `List<String> possibleAddresses(String digits)`",
+      "examples": [{ "input": "digits = \"25525511135\"", "output": "[\"255.255.11.135\", \"255.255.111.35\"]" }, { "input": "digits = \"0000\"", "output": "[\"0.0.0.0\"]" }],
+      "constraints": "1 ≤ digits.length ≤ 20",
+      "hints": ["Only four parts, each at most three digits."]
+    }]
+  },
+  {
+    "slug": "n-queens-ii", "title": "N-Queens II", "difficulty": "Hard", "topic": "backtracking",
+    "tags": ["backtracking", "bitmask"],
+    "statement": "Return the number of ways to place n queens on an n×n board so that no two attack each other.",
+    "examples": [{ "input": "n = 4", "output": "2" }, { "input": "n = 1", "output": "1" }],
+    "constraints": "1 ≤ n ≤ 9",
+    "io": "Input: n. Output: number of solutions.",
+    "hints": ["Place one per row; track used columns and both diagonals."],
+    "approach": "Backtrack row by row with sets (or bitmasks) for columns, r−c and r+c diagonals; count completed boards.",
+    "time": "O(n!)", "space": "O(n)",
+    "variants": [{
+      "title": "Guard Tower Layouts",
+      "scenario": "A strategy game places n archer towers on an n×n fortress grid. A tower covers its whole row, column and both diagonals, and no tower may sit where another covers it. The designer wants to know how many layouts exist for a given grid size to balance the level. Tower skins are cosmetic.",
+      "statement": "Implement `layouts(n)` returning how many ways to place `n` towers so none shares a row, column or diagonal with another.",
+      "io": "Function: `int layouts(int n)`",
+      "examples": [{ "input": "n = 4", "output": "2" }, { "input": "n = 1", "output": "1" }],
+      "constraints": "1 ≤ n ≤ 12",
+      "hints": ["One tower per row is forced; what else must you track?"]
+    }]
+  },
+  {
+    "slug": "find-if-path-exists-in-graph", "title": "Find if Path Exists in Graph", "difficulty": "Easy", "topic": "graphs",
+    "tags": ["graph", "bfs", "union find"],
+    "statement": "Given an undirected graph with n nodes and an edge list, return true if there is a path from source to destination.",
+    "examples": [{ "input": "n = 3, edges = [[0,1],[1,2],[2,0]], source = 0, destination = 2", "output": "true" }, { "input": "n = 6, edges = [[0,1],[0,2],[3,5],[5,4],[4,3]], source = 0, destination = 5", "output": "false" }],
+    "constraints": "1 ≤ n ≤ 2·10⁵; 0 ≤ edges ≤ 2·10⁵",
+    "io": "Input: n, edges, source, destination. Output: boolean.",
+    "hints": ["BFS/DFS from source, or union-find on all edges."],
+    "approach": "Union every edge; answer find(source) == find(destination). Or BFS from source with a visited array.",
+    "time": "O(n + e)", "space": "O(n + e)",
+    "variants": [{
+      "title": "Can the Message Reach?",
+      "scenario": "A walkie-talkie network lists which pairs of handsets are in range of each other (range is mutual). A message can hop through any handsets in between. Rescue control asks whether a message from one handset can reach another. Battery levels and call signs aren't needed.",
+      "statement": "Implement `canReach(n, links, from, to)` returning `true` if handsets `from` and `to` are connected through `links`.",
+      "io": "Function: `boolean canReach(int n, int[][] links, int from, int to)`",
+      "examples": [{ "input": "n = 3, links = [[0, 1], [1, 2], [2, 0]], from = 0, to = 2", "output": "true" }, { "input": "n = 6, links = [[0, 1], [0, 2], [3, 5], [5, 4], [4, 3]], from = 0, to = 5", "output": "false" }],
+      "constraints": "1 ≤ n ≤ 2·10⁵\n0 ≤ links.length ≤ 2·10⁵",
+      "hints": ["Recursion depth can be large; consider an iterative search."]
+    }]
+  },
+  {
+    "slug": "is-graph-bipartite", "title": "Is Graph Bipartite?", "difficulty": "Medium", "topic": "graphs",
+    "tags": ["graph", "bfs", "colouring"],
+    "statement": "Given an undirected graph as an adjacency list, return true if its nodes can be split into two groups with every edge going between the groups.",
+    "examples": [{ "input": "graph = [[1,2,3],[0,2],[0,1,3],[0,2]]", "output": "false" }, { "input": "graph = [[1,3],[0,2],[1,3],[0,2]]", "output": "true" }],
+    "constraints": "1 ≤ n ≤ 100; the graph may be disconnected",
+    "io": "Input: adjacency list. Output: boolean.",
+    "hints": ["Two-colour each component with BFS; a same-colour edge means no."],
+    "approach": "For each uncoloured node, BFS colouring neighbours with the opposite colour; fail on conflict.",
+    "time": "O(n + e)", "space": "O(n)",
+    "variants": [{
+      "title": "Two Rival Teams",
+      "scenario": "A school sports day lists pairs of students who must not be on the same team (they argue). The coach wants to know whether everyone can be split into two teams with every such pair on opposite sides. Students with no conflicts can go anywhere. Ages and houses don't matter.",
+      "statement": "Implement `canSplit(conflicts)` where `conflicts[i]` lists the students student i must not share a team with (the relation is mutual). Return `true` if a two-team split exists.",
+      "io": "Function: `boolean canSplit(int[][] conflicts)`",
+      "examples": [{ "input": "conflicts = [[1, 2, 3], [0, 2], [0, 1, 3], [0, 2]]", "output": "false" }, { "input": "conflicts = [[1, 3], [0, 2], [1, 3], [0, 2]]", "output": "true" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nThe conflict graph may have several separate groups.",
+      "hints": ["An odd cycle of conflicts is the only obstacle."]
+    }]
+  },
+  {
+    "slug": "01-matrix", "title": "01 Matrix", "difficulty": "Medium", "topic": "graphs",
+    "tags": ["multi-source bfs", "matrix"],
+    "statement": "For each cell of a 0/1 matrix, return its distance to the nearest 0, moving up, down, left or right.",
+    "examples": [{ "input": "mat = [[0,0,0],[0,1,0],[0,0,0]]", "output": "[[0,0,0],[0,1,0],[0,0,0]]" }, { "input": "mat = [[0,0,0],[0,1,0],[1,1,1]]", "output": "[[0,0,0],[0,1,0],[1,2,1]]" }],
+    "constraints": "1 ≤ rows·cols ≤ 10⁴; at least one 0",
+    "io": "Input: matrix. Output: distance matrix.",
+    "hints": ["Start BFS from every 0 at once."],
+    "approach": "Queue all zeros with distance 0, mark ones as unvisited; BFS outward setting each neighbour's distance to current+1.",
+    "time": "O(rows·cols)", "space": "O(rows·cols)",
+    "variants": [{
+      "title": "Walk to the Nearest Exit",
+      "scenario": "A stadium floor plan is a grid where 0 marks an exit tile and 1 marks seating. For a safety sign at every seat, planners need the number of steps (up, down, left, right) to the nearest exit. Seat numbers and section colours are printed separately.",
+      "statement": "Implement `exitSteps(plan)` returning a grid where each cell holds the step distance to the nearest 0 in `plan`.",
+      "io": "Function: `int[][] exitSteps(int[][] plan)`",
+      "examples": [{ "input": "plan = [[0, 0, 0], [0, 1, 0], [1, 1, 1]]", "output": "[[0, 0, 0], [0, 1, 0], [1, 2, 1]]" }, { "input": "plan = [[0, 0, 0], [0, 1, 0], [0, 0, 0]]", "output": "[[0, 0, 0], [0, 1, 0], [0, 0, 0]]" }],
+      "constraints": "1 ≤ rows·cols ≤ 10⁶\nAt least one exit exists.\nA BFS from every seat is too slow.",
+      "hints": ["Flip the direction of the search."]
+    }]
+  },
+  {
+    "slug": "keys-and-rooms", "title": "Keys and Rooms", "difficulty": "Medium", "topic": "graphs",
+    "tags": ["graph", "dfs"],
+    "statement": "Room 0 is unlocked; every other room is locked. rooms[i] lists keys found in room i. Return true if you can enter every room.",
+    "examples": [{ "input": "rooms = [[1],[2],[3],[]]", "output": "true" }, { "input": "rooms = [[1,3],[3,0,1],[2],[0]]", "output": "false" }],
+    "constraints": "2 ≤ n ≤ 1000",
+    "io": "Input: key lists. Output: boolean.",
+    "hints": ["It's reachability from node 0."],
+    "approach": "DFS/BFS from room 0 following keys; check every room was visited.",
+    "time": "O(n + keys)", "space": "O(n)",
+    "variants": [{
+      "title": "Unlock Every Level",
+      "scenario": "In a puzzle game, level 0 is open and each level, once completed, hands out passes to certain other levels. A QA tester wants to know whether a player can eventually open every level. Level names and par times don't matter.",
+      "statement": "Implement `allReachable(passes)` where `passes[i]` lists the levels unlocked by finishing level i. Return `true` if every level can be reached from level 0.",
+      "io": "Function: `boolean allReachable(int[][] passes)`",
+      "examples": [{ "input": "passes = [[1], [2], [3], []]", "output": "true" }, { "input": "passes = [[1, 3], [3, 0, 1], [2], [0]]", "output": "false" }],
+      "constraints": "2 ≤ n ≤ 10⁵\nTotal passes ≤ 3·10⁵",
+      "hints": ["Think of passes as directed edges."]
+    }]
+  },
+  {
+    "slug": "number-of-enclaves", "title": "Number of Enclaves", "difficulty": "Medium", "topic": "graphs",
+    "tags": ["dfs", "matrix"],
+    "statement": "In a 0/1 grid (1 = land), count land cells from which you cannot walk off the grid's edge through land.",
+    "examples": [{ "input": "grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]", "output": "3" }, { "input": "grid = [[0,1,1,0],[0,0,1,0],[0,0,1,0],[0,0,0,0]]", "output": "0" }],
+    "constraints": "1 ≤ rows, cols ≤ 500",
+    "io": "Input: grid. Output: count of enclosed land cells.",
+    "hints": ["Sink everything connected to the border first."],
+    "approach": "Flood-fill from every border land cell, clearing it; count remaining 1s.",
+    "time": "O(rows·cols)", "space": "O(rows·cols)",
+    "variants": [{
+      "title": "Landlocked Plots",
+      "scenario": "A city planning map marks private plots as 1 and public roads/water as 0. A plot that connects to the map's edge through other plots (up, down, left, right) can be reached by the ring road. The council wants the number of plot cells that are completely landlocked. Owner names are not shown.",
+      "statement": "Implement `landlocked(map)` returning how many 1-cells cannot reach the border by moving through 1-cells.",
+      "io": "Function: `int landlocked(int[][] map)`",
+      "examples": [{ "input": "map = [[0, 0, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]", "output": "3" }, { "input": "map = [[0, 1, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 0, 0]]", "output": "0" }],
+      "constraints": "1 ≤ rows, cols ≤ 1000",
+      "hints": ["Start from the edges instead of from each plot."]
+    }]
+  },
+  {
+    "slug": "evaluate-division", "title": "Evaluate Division", "difficulty": "Medium", "topic": "graphs",
+    "tags": ["weighted graph", "dfs", "union find"],
+    "statement": "equations[i] = [A, B] with values[i] means A / B = values[i]. Answer each query C / D, or -1.0 if it can't be determined.",
+    "examples": [{ "input": "equations = [[\"a\",\"b\"],[\"b\",\"c\"]], values = [2.0,3.0], queries = [[\"a\",\"c\"],[\"b\",\"a\"],[\"a\",\"e\"],[\"a\",\"a\"],[\"x\",\"x\"]]", "output": "[6.0,0.5,-1.0,1.0,-1.0]" }],
+    "constraints": "1 ≤ equations ≤ 20; 1 ≤ queries ≤ 20",
+    "io": "Input: equations, values, queries. Output: answers.",
+    "hints": ["Edge A→B with weight v and B→A with 1/v; multiply along a path."],
+    "approach": "Build a weighted graph; for each query DFS from C multiplying weights until D is found. Unknown variables give -1.",
+    "time": "O(q·(V + E))", "space": "O(V + E)",
+    "variants": [{
+      "title": "Currency Cross Rates",
+      "scenario": "A travel wallet knows some exchange rates, like 1 EUR = 1.1 USD. Users ask for rates between any two currencies, which may need chaining through others. If a currency was never mentioned, or no chain exists, the app shows -1. Fees are applied later and ignored here.",
+      "statement": "Implement `crossRates(pairs, rates, asks)` where `pairs[i] = [A, B]` means A / B = rates[i]. Return the value of each asked X / Y, or -1.0.",
+      "io": "Function: `double[] crossRates(String[][] pairs, double[] rates, String[][] asks)`",
+      "examples": [{ "input": "pairs = [[\"a\", \"b\"], [\"b\", \"c\"]], rates = [2.0, 3.0], asks = [[\"a\", \"c\"], [\"b\", \"a\"], [\"a\", \"e\"], [\"a\", \"a\"], [\"x\", \"x\"]]", "output": "[6.0, 0.5, -1.0, 1.0, -1.0]" }],
+      "constraints": "1 ≤ pairs ≤ 10⁴\n1 ≤ asks ≤ 10⁴\nAnswers within 10⁻⁵ are accepted.",
+      "hints": ["Rates multiply along a chain; reversing a rate inverts it."]
+    }]
+  },
+  {
+    "slug": "find-eventual-safe-states", "title": "Find Eventual Safe States", "difficulty": "Medium", "topic": "graphs",
+    "tags": ["graph", "cycle detection", "topological sort"],
+    "statement": "In a directed graph, a node is safe if every path from it ends at a terminal node (no outgoing edges). Return all safe nodes in ascending order.",
+    "examples": [{ "input": "graph = [[1,2],[2,3],[5],[0],[5],[],[]]", "output": "[2,4,5,6]" }, { "input": "graph = [[1,2,3,4],[1,2],[3,4],[0,4],[]]", "output": "[4]" }],
+    "constraints": "1 ≤ n ≤ 10⁴",
+    "io": "Input: adjacency list. Output: safe nodes, sorted.",
+    "hints": ["A node is unsafe if it can reach a cycle.", "Reverse the edges and peel terminals like Kahn's algorithm."],
+    "approach": "Three-colour DFS: a node is safe if DFS from it finishes without meeting a grey node. Or reverse graph + topological peeling from terminals.",
+    "time": "O(n + e)", "space": "O(n)",
+    "variants": [{
+      "title": "Redirects That Always Settle",
+      "scenario": "A website has short links that redirect to other short links; a page with no redirect is final. Some redirect chains loop forever. The SEO team wants the list of links from which every possible redirect chain ends on a final page. Click counts are not used.",
+      "statement": "Implement `settlingLinks(redirects)` where `redirects[i]` lists where link i may redirect. Return, in ascending order, every link whose every path ends at a link with no outgoing redirects.",
+      "io": "Function: `int[] settlingLinks(int[][] redirects)`",
+      "examples": [{ "input": "redirects = [[1, 2], [2, 3], [5], [0], [5], [], []]", "output": "[2, 4, 5, 6]" }, { "input": "redirects = [[1, 2, 3, 4], [1, 2], [3, 4], [0, 4], []]", "output": "[4]" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nTotal edges ≤ 4·10⁵",
+      "hints": ["What makes a link unsafe?"]
+    }]
+  },
+  {
+    "slug": "critical-connections-in-a-network", "title": "Critical Connections in a Network", "difficulty": "Hard", "topic": "graphs",
+    "tags": ["graph", "bridges", "tarjan"],
+    "statement": "In a connected undirected network, a critical connection is an edge whose removal disconnects some servers. Return all critical connections in any order.",
+    "examples": [{ "input": "n = 4, connections = [[0,1],[1,2],[2,0],[1,3]]", "output": "[[1,3]]" }, { "input": "n = 2, connections = [[0,1]]", "output": "[[0,1]]" }],
+    "constraints": "2 ≤ n ≤ 10⁵; n−1 ≤ connections ≤ 10⁵",
+    "io": "Input: n and edges. Output: bridges.",
+    "hints": ["Tarjan: track discovery time and the lowest time reachable from each subtree."],
+    "approach": "DFS assigning disc[] and low[]; for tree edge u→v, low[v] > disc[u] means u–v is a bridge.",
+    "time": "O(n + e)", "space": "O(n + e)",
+    "variants": [{
+      "title": "Single Points of Failure",
+      "scenario": "A campus fibre network links buildings with cables. The IT head wants every cable whose cut would split the campus into disconnected parts, so those can get a backup line first. Cable lengths and installers don't matter. List each cable as [smaller id, larger id], sorted.",
+      "statement": "Implement `fragileCables(n, cables)` returning all edges whose removal disconnects the graph, each as [min, max], sorted lexicographically.",
+      "io": "Function: `List<List<Integer>> fragileCables(int n, int[][] cables)`",
+      "examples": [{ "input": "n = 4, cables = [[0, 1], [1, 2], [2, 0], [1, 3]]", "output": "[[1, 3]]" }, { "input": "n = 2, cables = [[0, 1]]", "output": "[[0, 1]]" }],
+      "constraints": "2 ≤ n ≤ 10⁵\nn−1 ≤ cables ≤ 10⁵\nRemoving each cable and re-checking is O(e²).",
+      "hints": ["Can a subtree reach above its parent without that cable?"]
+    }]
+  }
+]

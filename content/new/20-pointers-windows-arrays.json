@@ -1,0 +1,392 @@
+[
+  {
+    "slug": "squares-of-a-sorted-array",
+    "title": "Squares of a Sorted Array",
+    "difficulty": "Easy",
+    "topic": "two-pointers",
+    "tags": ["two pointers", "sorting"],
+    "statement": "Given an integer array sorted in non-decreasing order, return the squares of each number, also sorted in non-decreasing order.",
+    "examples": [{ "input": "nums = [-4,-1,0,3,10]", "output": "[0,1,9,16,100]" }, { "input": "nums = [-7,-3,2,3,11]", "output": "[4,9,9,49,121]" }],
+    "constraints": "1 ≤ n ≤ 10⁴; -10⁴ ≤ nums[i] ≤ 10⁴; nums is sorted.",
+    "io": "Input: sorted integer array. Output: sorted array of squares.",
+    "hints": ["The largest square is at one of the two ends.", "Fill the answer from the back."],
+    "approach": "Two pointers at both ends; compare absolute values, write the larger square at the back of the result and move that pointer inward.",
+    "time": "O(n)",
+    "space": "O(n) for the output",
+    "variants": [
+      {
+        "title": "Calibration Drift Report",
+        "scenario": "A weather station logs sensor drift readings each hour as signed offsets from the true value. The readings are already sorted from most negative to most positive by the ingest job. The quality team wants the energy of each drift (the offset multiplied by itself) in ascending order for a chart. The log also carries station IDs and humidity, which the chart ignores.",
+        "statement": "Implement `driftEnergy(offsets)` that returns the square of every offset, sorted in non-decreasing order. The input is sorted, so a full re-sort is not needed.",
+        "io": "Function: `int[] driftEnergy(int[] offsets)`",
+        "examples": [{ "input": "offsets = [-4, -1, 0, 3, 10]", "output": "[0, 1, 9, 16, 100]" }, { "input": "offsets = [-7, -3, 2, 3, 11]", "output": "[4, 9, 9, 49, 121]" }],
+        "constraints": "1 ≤ n ≤ 10⁵\n-10⁴ ≤ offsets[i] ≤ 10⁴\noffsets is sorted in non-decreasing order.\nAim for O(n).",
+        "hints": ["Where can the biggest energy come from?"]
+      }
+    ]
+  },
+  {
+    "slug": "boats-to-save-people",
+    "title": "Boats to Save People",
+    "difficulty": "Medium",
+    "topic": "two-pointers",
+    "tags": ["two pointers", "greedy", "sorting"],
+    "statement": "Each boat carries at most two people and a maximum weight `limit`. Given people's weights, return the minimum number of boats needed to carry everyone.",
+    "examples": [{ "input": "people = [1,2], limit = 3", "output": "1" }, { "input": "people = [3,2,2,1], limit = 3", "output": "3" }, { "input": "people = [3,5,3,4], limit = 5", "output": "4" }],
+    "constraints": "1 ≤ n ≤ 5·10⁴; 1 ≤ people[i] ≤ limit ≤ 3·10⁴",
+    "io": "Input: weights array and limit. Output: minimum number of boats.",
+    "hints": ["The heaviest person must go in some boat; who is the best partner for them?"],
+    "approach": "Sort. Pair the heaviest with the lightest if they fit, otherwise the heaviest goes alone. Move the pointers and count boats.",
+    "time": "O(n log n)",
+    "space": "O(1) beyond sorting",
+    "variants": [
+      {
+        "title": "Two-Seat Rescue Rafts",
+        "scenario": "During a flood drill, a volunteer team ferries residents across a river in inflatable rafts. Each raft has two seats and a printed load limit. The roster includes each resident's weight, street name and emergency contact; only the weights matter for planning trips.",
+        "statement": "Implement `minRafts(weights, limit)` that returns the fewest raft trips needed if each trip carries at most two residents whose total weight is at most `limit`.",
+        "io": "Function: `int minRafts(int[] weights, int limit)`",
+        "examples": [{ "input": "weights = [3, 2, 2, 1], limit = 3", "output": "3" }, { "input": "weights = [3, 5, 3, 4], limit = 5", "output": "4" }],
+        "constraints": "1 ≤ n ≤ 5·10⁴\n1 ≤ weights[i] ≤ limit ≤ 3·10⁴\nTrying every pairing is far too slow.",
+        "hints": ["Sort first, then think about the heaviest resident."]
+      }
+    ]
+  },
+  {
+    "slug": "3sum-closest",
+    "title": "3Sum Closest",
+    "difficulty": "Medium",
+    "topic": "two-pointers",
+    "tags": ["two pointers", "sorting"],
+    "statement": "Given an integer array and a target, find three numbers whose sum is closest to the target and return that sum. Exactly one answer exists.",
+    "examples": [{ "input": "nums = [-1,2,1,-4], target = 1", "output": "2" }, { "input": "nums = [0,0,0], target = 1", "output": "0" }],
+    "constraints": "3 ≤ n ≤ 500; -1000 ≤ nums[i] ≤ 1000; -10⁴ ≤ target ≤ 10⁴",
+    "io": "Input: array and target. Output: the closest triple sum.",
+    "hints": ["Fix one number, then search the rest with two pointers."],
+    "approach": "Sort. For each i, run left/right pointers over the rest, track the sum with the smallest distance to target, move left if the sum is too small and right if too big.",
+    "time": "O(n²)",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Three-Item Gift Budget",
+        "scenario": "A gifting app suggests a bundle of exactly three products whose combined price lands as near as possible to the shopper's budget, going over or under. Product records also contain ratings and shipping estimates, which this feature ignores.",
+        "statement": "Implement `closestBundle(prices, budget)` that returns the sum of the three prices whose total is closest to `budget`. Prices can be negative here because they include discount credits. Exactly one closest sum exists.",
+        "io": "Function: `int closestBundle(int[] prices, int budget)`",
+        "examples": [{ "input": "prices = [-1, 2, 1, -4], budget = 1", "output": "2" }, { "input": "prices = [0, 0, 0], budget = 1", "output": "0" }],
+        "constraints": "3 ≤ n ≤ 1000\n-1000 ≤ prices[i] ≤ 1000\nO(n³) will time out; aim for O(n²).",
+        "hints": ["After sorting, which way should you move when the sum is too small?"]
+      }
+    ]
+  },
+  {
+    "slug": "max-consecutive-ones-iii",
+    "title": "Max Consecutive Ones III",
+    "difficulty": "Medium",
+    "topic": "sliding-window",
+    "tags": ["sliding window"],
+    "statement": "Given a binary array and an integer k, return the maximum number of consecutive 1s if you may flip at most k zeros.",
+    "examples": [{ "input": "nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2", "output": "6" }, { "input": "nums = [0,0,1,1,0,0,1,1,1,0,1,1,0,0,0,1,1,1,1], k = 3", "output": "10" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 0 ≤ k ≤ n",
+    "io": "Input: binary array and k. Output: longest run after at most k flips.",
+    "hints": ["Keep a window with at most k zeros inside."],
+    "approach": "Expand the right edge, count zeros; while zeros exceed k, shrink from the left. Track the largest window.",
+    "time": "O(n)",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Longest Uptime With Patches",
+        "scenario": "An SRE dashboard records one status bit per minute for a service: 1 for healthy, 0 for down. Management asks how long the best healthy streak could have been if engineers had been allowed to patch at most `k` outage minutes. The status feed also includes region and build number, which do not matter here.",
+        "statement": "Implement `bestStreak(status, k)` that returns the length of the longest run of 1s achievable by turning at most `k` zeros into ones.",
+        "io": "Function: `int bestStreak(int[] status, int k)`",
+        "examples": [{ "input": "status = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], k = 2", "output": "6" }, { "input": "status = [0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1], k = 3", "output": "10" }],
+        "constraints": "1 ≤ n ≤ 10⁶\n0 ≤ k ≤ n\nOnly a linear pass fits the time limit.",
+        "hints": ["What must stay true inside the window you keep?"]
+      }
+    ]
+  },
+  {
+    "slug": "fruit-into-baskets",
+    "title": "Fruit Into Baskets",
+    "difficulty": "Medium",
+    "topic": "sliding-window",
+    "tags": ["sliding window", "hash map"],
+    "statement": "Trees in a row each produce one fruit type. With two baskets, each holding one type, pick from a contiguous stretch of trees. Return the most fruit you can collect.",
+    "examples": [{ "input": "fruits = [1,2,1]", "output": "3" }, { "input": "fruits = [0,1,2,2]", "output": "3" }, { "input": "fruits = [1,2,3,2,2]", "output": "4" }],
+    "constraints": "1 ≤ n ≤ 10⁵",
+    "io": "Input: array of types. Output: longest stretch with at most two types.",
+    "hints": ["This is the longest subarray with at most two distinct values."],
+    "approach": "Sliding window with a count map; when more than two types are inside, shrink from the left until two remain.",
+    "time": "O(n)",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Two-Genre Playlist Run",
+        "scenario": "A radio station's song log lists the genre ID of every track played back to back. A sponsor wants the longest uninterrupted stretch of the log that uses at most two genres, to replay as a themed block. The log also has artist names and play counts, which are irrelevant.",
+        "statement": "Implement `longestBlock(genres)` that returns the length of the longest contiguous stretch containing at most two distinct genre IDs.",
+        "io": "Function: `int longestBlock(int[] genres)`",
+        "examples": [{ "input": "genres = [1, 2, 1]", "output": "3" }, { "input": "genres = [1, 2, 3, 2, 2]", "output": "4" }],
+        "constraints": "1 ≤ n ≤ 10⁶\n0 ≤ genres[i] < n",
+        "hints": ["Keep counts of what is inside your window."]
+      }
+    ]
+  },
+  {
+    "slug": "subarrays-with-k-different-integers",
+    "title": "Subarrays with K Different Integers",
+    "difficulty": "Hard",
+    "topic": "sliding-window",
+    "tags": ["sliding window", "hash map", "counting"],
+    "statement": "Return the number of contiguous subarrays that contain exactly k distinct integers.",
+    "examples": [{ "input": "nums = [1,2,1,2,3], k = 2", "output": "7" }, { "input": "nums = [1,2,1,3,4], k = 3", "output": "3" }],
+    "constraints": "1 ≤ n ≤ 2·10⁴; 1 ≤ nums[i], k ≤ n",
+    "io": "Input: array and k. Output: count of subarrays with exactly k distinct values.",
+    "hints": ["Exactly k = at most k minus at most k-1.", "Counting 'at most k' is a classic window."],
+    "approach": "Write atMost(k) with a sliding window that adds (right - left + 1) per step. Answer = atMost(k) - atMost(k-1).",
+    "time": "O(n)",
+    "space": "O(n)",
+    "variants": [
+      {
+        "title": "Exactly-K Vendor Windows",
+        "scenario": "A procurement analyst studies purchase orders in time order, each tagged with a vendor ID. A compliance rule flags any contiguous run of orders that touched exactly `k` different vendors. The orders also carry amounts and approvers, which the rule ignores.",
+        "statement": "Implement `countFlagged(vendors, k)` that returns how many contiguous runs of orders contain exactly `k` distinct vendor IDs.",
+        "io": "Function: `int countFlagged(int[] vendors, int k)`",
+        "examples": [{ "input": "vendors = [1, 2, 1, 2, 3], k = 2", "output": "7" }, { "input": "vendors = [1, 2, 1, 3, 4], k = 3", "output": "3" }],
+        "constraints": "1 ≤ n ≤ 2·10⁵\n1 ≤ k ≤ n\nCounting every run directly is O(n²) and too slow.",
+        "hints": ["'Exactly' is awkward for a window. 'At most' is not."]
+      }
+    ]
+  },
+  {
+    "slug": "contiguous-array",
+    "title": "Contiguous Array",
+    "difficulty": "Medium",
+    "topic": "arrays-hashing",
+    "tags": ["prefix sum", "hash map"],
+    "statement": "Given a binary array, return the length of the longest contiguous subarray with an equal number of 0s and 1s.",
+    "examples": [{ "input": "nums = [0,1]", "output": "2" }, { "input": "nums = [0,1,0]", "output": "2" }, { "input": "nums = [0,1,1,1,1,1,0,0,0]", "output": "6" }],
+    "constraints": "1 ≤ n ≤ 10⁵",
+    "io": "Input: binary array. Output: longest balanced length.",
+    "hints": ["Count a 0 as -1. A balanced stretch sums to zero.", "Two equal prefix sums bound a zero-sum stretch."],
+    "approach": "Running sum with 0 as -1; store the first index where each sum appears (sum 0 at index -1). When a sum repeats, the gap is balanced.",
+    "time": "O(n)",
+    "space": "O(n)",
+    "variants": [
+      {
+        "title": "Balanced Vote Stretch",
+        "scenario": "A live poll streams votes as 1 (yes) and 0 (no) in arrival order. The newsroom wants the longest uninterrupted stretch of the stream where yes and no votes are exactly tied, to show how contested the debate was. Each vote also has a city and a device type that do not matter here.",
+        "statement": "Implement `longestTie(votes)` that returns the length of the longest contiguous stretch with as many 0s as 1s. Return 0 if none exists.",
+        "io": "Function: `int longestTie(int[] votes)`",
+        "examples": [{ "input": "votes = [0, 1, 0]", "output": "2" }, { "input": "votes = [0, 1, 1, 1, 1, 1, 0, 0, 0]", "output": "6" }],
+        "constraints": "1 ≤ n ≤ 10⁶\nO(n²) checks of every stretch will time out.",
+        "hints": ["Turn each 0 into -1 and think about running totals."]
+      }
+    ]
+  },
+  {
+    "slug": "first-missing-positive",
+    "title": "First Missing Positive",
+    "difficulty": "Hard",
+    "topic": "arrays-hashing",
+    "tags": ["array", "in-place hashing"],
+    "statement": "Given an unsorted integer array, return the smallest positive integer that is not present. Use O(n) time and O(1) extra space.",
+    "examples": [{ "input": "nums = [1,2,0]", "output": "3" }, { "input": "nums = [3,4,-1,1]", "output": "2" }, { "input": "nums = [7,8,9,11,12]", "output": "1" }],
+    "constraints": "1 ≤ n ≤ 10⁵",
+    "io": "Input: integer array. Output: smallest missing positive.",
+    "hints": ["The answer is between 1 and n+1.", "Use the array itself as the lookup table."],
+    "approach": "Cyclic placement: swap each value v in 1..n into index v-1 until it is home. Then the first index i with nums[i] != i+1 gives i+1; otherwise n+1.",
+    "time": "O(n)",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Next Free Locker Number",
+        "scenario": "A gym's front desk keeps an unsorted list of locker numbers currently assigned. The list may contain junk entries (zero, negatives from a bad import, or numbers far above the locker count) and duplicates. The desk tablet has very little memory, so no extra table may be built.",
+        "statement": "Implement `nextFreeLocker(assigned)` that returns the smallest positive locker number not in `assigned`. Use O(n) time and O(1) extra memory; you may rearrange the input.",
+        "io": "Function: `int nextFreeLocker(int[] assigned)`",
+        "examples": [{ "input": "assigned = [3, 4, -1, 1]", "output": "2" }, { "input": "assigned = [7, 8, 9, 11, 12]", "output": "1" }],
+        "constraints": "1 ≤ n ≤ 10⁶\nSorting or a hash set breaks the memory rule.",
+        "hints": ["Could index i store the fact that locker i+1 is taken?"]
+      }
+    ]
+  },
+  {
+    "slug": "continuous-subarray-sum",
+    "title": "Continuous Subarray Sum",
+    "difficulty": "Medium",
+    "topic": "arrays-hashing",
+    "tags": ["prefix sum", "hash map", "modulo"],
+    "statement": "Return true if the array has a contiguous subarray of length at least two whose sum is a multiple of k.",
+    "examples": [{ "input": "nums = [23,2,4,6,7], k = 6", "output": "true" }, { "input": "nums = [23,2,6,4,7], k = 6", "output": "true" }, { "input": "nums = [23,2,6,4,7], k = 13", "output": "false" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 1 ≤ k ≤ 2³¹-1",
+    "io": "Input: array and k. Output: boolean.",
+    "hints": ["Two prefix sums with the same remainder bound a multiple of k."],
+    "approach": "Store the first index of each prefix remainder (remainder 0 at index -1). If a remainder repeats at least two positions later, return true.",
+    "time": "O(n)",
+    "space": "O(min(n, k))",
+    "variants": [
+      {
+        "title": "Crate-Sized Shipment Run",
+        "scenario": "A warehouse packs consecutive conveyor items into shipping crates that each hold exactly `k` units. A supervisor wants to know whether some run of two or more consecutive items adds up to a whole number of crates. Item records include SKU and destination, which are not needed.",
+        "statement": "Implement `fillsCrates(units, k)` that returns `true` if some contiguous run of at least two items has a total that is a multiple of `k`, else `false`.",
+        "io": "Function: `boolean fillsCrates(int[] units, int k)`",
+        "examples": [{ "input": "units = [23, 2, 4, 6, 7], k = 6", "output": "true" }, { "input": "units = [23, 2, 6, 4, 7], k = 13", "output": "false" }],
+        "constraints": "1 ≤ n ≤ 10⁵\n0 ≤ units[i] ≤ 10⁹\n1 ≤ k ≤ 2³¹-1",
+        "hints": ["Think in remainders of running totals."]
+      }
+    ]
+  },
+  {
+    "slug": "next-greater-element-ii",
+    "title": "Next Greater Element II",
+    "difficulty": "Medium",
+    "topic": "stacks-queues",
+    "tags": ["monotonic stack", "circular array"],
+    "statement": "For a circular array, return for each element the next greater number when walking forward (wrapping around), or -1 if none exists.",
+    "examples": [{ "input": "nums = [1,2,1]", "output": "[2,-1,2]" }, { "input": "nums = [1,2,3,4,3]", "output": "[2,3,4,-1,4]" }],
+    "constraints": "1 ≤ n ≤ 10⁴",
+    "io": "Input: circular array. Output: next greater values.",
+    "hints": ["Walk the array twice and keep a stack of indices still waiting."],
+    "approach": "Iterate i from 0 to 2n-1 over nums[i % n]; pop indices from a decreasing stack while the current value is greater, filling their answer. Push only in the first pass.",
+    "time": "O(n)",
+    "space": "O(n)",
+    "variants": [
+      {
+        "title": "Round-Table Higher Bid",
+        "scenario": "At a charity auction, bidders sit around a round table and each writes one sealed bid. For a highlight reel, the host wants, for each bidder, the first bid larger than theirs found by going clockwise around the table. Seat names and paddle numbers are recorded but not used.",
+        "statement": "Implement `nextHigherBid(bids)` where `bids[i]` is the bid at seat i, seats arranged in a circle. Return an array whose i-th value is the first bid strictly greater than `bids[i]` going clockwise, or -1 if none.",
+        "io": "Function: `int[] nextHigherBid(int[] bids)`",
+        "examples": [{ "input": "bids = [1, 2, 1]", "output": "[2, -1, 2]" }, { "input": "bids = [1, 2, 3, 4, 3]", "output": "[2, 3, 4, -1, 4]" }],
+        "constraints": "1 ≤ n ≤ 10⁵\nScanning ahead from every seat is O(n²).",
+        "hints": ["Pretend the table is laid out twice in a line."]
+      }
+    ]
+  },
+  {
+    "slug": "remove-k-digits",
+    "title": "Remove K Digits",
+    "difficulty": "Medium",
+    "topic": "stacks-queues",
+    "tags": ["monotonic stack", "greedy"],
+    "statement": "Given a non-negative integer as a string, remove k digits so the remaining number is as small as possible. Return it without leading zeros (\"0\" if empty).",
+    "examples": [{ "input": "num = \"1432219\", k = 3", "output": "\"1219\"" }, { "input": "num = \"10200\", k = 1", "output": "\"200\"" }, { "input": "num = \"10\", k = 2", "output": "\"0\"" }],
+    "constraints": "1 ≤ k ≤ num.length ≤ 10⁵",
+    "io": "Input: digit string and k. Output: smallest remaining number as a string.",
+    "hints": ["A bigger digit before a smaller one should go first."],
+    "approach": "Keep an increasing stack of digits; while the top is bigger than the current digit and k > 0, pop. Trim remaining k from the end, then strip leading zeros.",
+    "time": "O(n)",
+    "space": "O(n)",
+    "variants": [
+      {
+        "title": "Shortest Cheap Coupon Code",
+        "scenario": "A retailer's coupon codes are long digit strings, and the code's numeric value sets the discount tier: lower is better for the store. A promotion lets marketing delete exactly `k` digits from a code before it goes out. Each code record also has a campaign name and an expiry date that do not matter here.",
+        "statement": "Implement `cheapestCode(code, k)` that removes exactly `k` digits from `code` to make the smallest possible number, returned as a string without leading zeros. Return `\"0\"` if nothing is left.",
+        "io": "Function: `String cheapestCode(String code, int k)`",
+        "examples": [{ "input": "code = \"1432219\", k = 3", "output": "\"1219\"" }, { "input": "code = \"10200\", k = 1", "output": "\"200\"" }],
+        "constraints": "1 ≤ k ≤ code.length ≤ 10⁵\nTrying every deletion set is exponential.",
+        "hints": ["When is it clearly right to drop the digit you just saw?"]
+      }
+    ]
+  },
+  {
+    "slug": "basic-calculator",
+    "title": "Basic Calculator",
+    "difficulty": "Hard",
+    "topic": "stacks-queues",
+    "tags": ["stack", "parsing"],
+    "statement": "Evaluate an expression string containing non-negative integers, '+', '-', '(', ')' and spaces. '-' may also be unary. Do not use a built-in eval.",
+    "examples": [{ "input": "s = \"1 + 1\"", "output": "2" }, { "input": "s = \" 2-1 + 2 \"", "output": "3" }, { "input": "s = \"(1+(4+5+2)-3)+(6+8)\"", "output": "23" }],
+    "constraints": "1 ≤ s.length ≤ 3·10⁵; the expression is valid and fits in a 32-bit int.",
+    "io": "Input: expression string. Output: its value.",
+    "hints": ["Keep a running result and a sign.", "On '(' save the current result and sign; on ')' fold back."],
+    "approach": "Scan once. Build numbers digit by digit, add sign*number to result. On '(' push result and sign, reset. On ')' result = popped result + popped sign * result.",
+    "time": "O(n)",
+    "space": "O(n)",
+    "variants": [
+      {
+        "title": "Ledger Formula Checker",
+        "scenario": "An accounting tool lets clerks type quick adjustment formulas like `(120-(30+15))+8` into a cell. The cell only allows whole numbers, plus, minus, parentheses and spaces. Security rules forbid any eval-style feature, so the tool must compute the value itself. Cell metadata such as author and timestamp is irrelevant.",
+        "statement": "Implement `evaluateCell(formula)` that returns the integer value of `formula`. A minus sign can also negate a parenthesised group or a number.",
+        "io": "Function: `int evaluateCell(String formula)`",
+        "examples": [{ "input": "formula = \" 2-1 + 2 \"", "output": "3" }, { "input": "formula = \"(1+(4+5+2)-3)+(6+8)\"", "output": "23" }],
+        "constraints": "1 ≤ formula.length ≤ 3·10⁵\nThe formula is valid.\nIntermediate values fit in a 32-bit int.",
+        "hints": ["What do you need to remember when you open a parenthesis?"]
+      }
+    ]
+  },
+  {
+    "slug": "capacity-to-ship-packages-within-d-days",
+    "title": "Capacity To Ship Packages Within D Days",
+    "difficulty": "Medium",
+    "topic": "binary-search",
+    "tags": ["binary search on answer", "greedy"],
+    "statement": "Packages must ship in order, some each day, never exceeding the ship's capacity. Return the least capacity that ships everything within `days` days.",
+    "examples": [{ "input": "weights = [1,2,3,4,5,6,7,8,9,10], days = 5", "output": "15" }, { "input": "weights = [3,2,2,4,1,4], days = 3", "output": "6" }, { "input": "weights = [1,2,3,1,1], days = 4", "output": "3" }],
+    "constraints": "1 ≤ days ≤ n ≤ 5·10⁴; 1 ≤ weights[i] ≤ 500",
+    "io": "Input: weights and days. Output: minimum capacity.",
+    "hints": ["If capacity C works, any bigger capacity works too.", "Checking one capacity is a greedy pass."],
+    "approach": "Binary search capacity between max(weights) and sum(weights); for each candidate greedily count days needed and narrow the range.",
+    "time": "O(n log(sum))",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Daily Courier Van Size",
+        "scenario": "A bakery's delivery queue lists parcel weights in the order they must leave. Each day a single van leaves with the next parcels in line, up to its load rating. The owner is choosing which van to lease and wants the smallest rating that clears the queue within the given number of days. Parcel labels and addresses are not relevant.",
+        "statement": "Implement `smallestVan(weights, days)` that returns the minimum load rating so all parcels, in order, ship within `days` days.",
+        "io": "Function: `int smallestVan(int[] weights, int days)`",
+        "examples": [{ "input": "weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5", "output": "15" }, { "input": "weights = [3, 2, 2, 4, 1, 4], days = 3", "output": "6" }],
+        "constraints": "1 ≤ days ≤ n ≤ 10⁵\n1 ≤ weights[i] ≤ 10⁴\nTrying every rating one by one is too slow.",
+        "hints": ["Is 'can rating R finish in time?' monotonic in R?"]
+      }
+    ]
+  },
+  {
+    "slug": "split-array-largest-sum",
+    "title": "Split Array Largest Sum",
+    "difficulty": "Hard",
+    "topic": "binary-search",
+    "tags": ["binary search on answer", "greedy"],
+    "statement": "Split the array into k non-empty contiguous parts so the largest part sum is as small as possible. Return that smallest largest sum.",
+    "examples": [{ "input": "nums = [7,2,5,10,8], k = 2", "output": "18" }, { "input": "nums = [1,2,3,4,5], k = 2", "output": "9" }],
+    "constraints": "1 ≤ n ≤ 1000; 0 ≤ nums[i] ≤ 10⁶; 1 ≤ k ≤ min(50, n)",
+    "io": "Input: array and k. Output: minimised largest part sum.",
+    "hints": ["Guess the answer and check it greedily."],
+    "approach": "Binary search the cap between max and sum; greedily cut whenever adding the next number would exceed the cap and count parts.",
+    "time": "O(n log(sum))",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Fair Chapter Assignment",
+        "scenario": "A publisher splits a manuscript's chapters, kept in reading order, among `k` translators. Each translator gets a contiguous block of chapters. The deadline depends on the busiest translator, so the editor wants to make the largest block's page count as small as possible. Chapter titles and translator names are irrelevant.",
+        "statement": "Implement `fairestSplit(pages, k)` that returns the smallest possible value of the largest block total when `pages` is cut into exactly `k` non-empty contiguous blocks.",
+        "io": "Function: `int fairestSplit(int[] pages, int k)`",
+        "examples": [{ "input": "pages = [7, 2, 5, 10, 8], k = 2", "output": "18" }, { "input": "pages = [1, 2, 3, 4, 5], k = 2", "output": "9" }],
+        "constraints": "1 ≤ n ≤ 10⁵\n0 ≤ pages[i] ≤ 10⁴\n1 ≤ k ≤ n",
+        "hints": ["Pick a cap; can you check it in one pass?"]
+      }
+    ]
+  },
+  {
+    "slug": "find-peak-element",
+    "title": "Find Peak Element",
+    "difficulty": "Medium",
+    "topic": "binary-search",
+    "tags": ["binary search"],
+    "statement": "A peak is an element strictly greater than its neighbours (outside the array counts as -∞). Return the index of any peak in O(log n). Adjacent elements are never equal.",
+    "examples": [{ "input": "nums = [1,2,3,1]", "output": "2" }, { "input": "nums = [1,2,1,3,5,6,4]", "output": "5" }],
+    "constraints": "1 ≤ n ≤ 1000; nums[i] != nums[i+1]",
+    "io": "Input: array. Output: index of a peak.",
+    "hints": ["If the slope goes up at mid, a peak is to the right."],
+    "approach": "Binary search: if nums[mid] < nums[mid+1] move left = mid+1, else right = mid. Converges on a peak.",
+    "time": "O(log n)",
+    "space": "O(1)",
+    "variants": [
+      {
+        "title": "Trail Summit Marker",
+        "scenario": "A hiking app samples elevation every 100 metres along a trail. Neighbouring samples are never exactly equal. To place a summit badge quickly on slow phones, the app must find any point higher than both neighbours without scanning the whole trail; the ends count as next to a cliff of minus infinity. GPS accuracy and timestamps are not needed.",
+        "statement": "Implement `summitIndex(elev)` that returns the index of any element strictly greater than its neighbours in O(log n) time. If several exist, return the one your method finds; the example shows the peak a standard bisection reaches.",
+        "io": "Function: `int summitIndex(int[] elev)`",
+        "examples": [{ "input": "elev = [1, 2, 3, 1]", "output": "2" }, { "input": "elev = [1, 2, 1, 3, 5, 6, 4]", "output": "5" }],
+        "constraints": "1 ≤ n ≤ 10⁶\nelev[i] != elev[i+1]\nA linear scan is too slow for the target devices.",
+        "hints": ["Compare the middle sample with the next one."]
+      }
+    ]
+  }
+]

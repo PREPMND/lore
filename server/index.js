@@ -41,10 +41,17 @@ import './indexes.js';
 import compression from 'compression';
 import { freshContent } from './db.js';
 import { importIfFresh, exportSnapshot, stringify } from './snapshot.js';
+import { addNewQuestions } from './newContent.js';
 if (freshContent)
   console.log(
     `Loaded the question bank from the snapshot: ${importIfFresh(db) ? 'done' : 'none found'}.`,
   );
+{
+  const added=addNewQuestions(db);
+  if (added.made||added.scen)
+    console.log(`Added ${added.made} questions and ${added.scen} scenarios from content/new.`);
+  if (added.problems.length) console.log(added.problems.join('\n'));
+}
 
 const app=express();
 
@@ -769,6 +776,12 @@ app.get('/api/revision', requireUser, (req, res) => {
       today(),
     ),
     due: revisionQueue(uid),
+    platformUpcoming: all(
+      'SELECT source, slug, title, review_due due FROM platform_solves WHERE user_id=? AND question_id IS NULL AND review_due > ? AND review_due <= ? ORDER BY review_due',
+      uid,
+      today(),
+      addDays(14),
+    ),
     upcoming: all(
       `SELECT q.id,q.title,q.difficulty,p.revision_due FROM progress p JOIN questions q ON q.id=p.question_id AND q.status='published' WHERE p.user_id=? AND p.revision_due > ? AND p.revision_due <= ? ORDER BY p.revision_due`,
       uid,

@@ -9,14 +9,14 @@ export interface QuestPick { id: number | string; title: string; difficulty: str
  * A small fixed window of picks: 4 rows (5 on large screens), each with room to breathe. Shuffle shows the next set
  * instead of scrolling. Rows open the question, or call onPick (the interviewer's picker uses that).
  */
-export function QuestBox({ title, items, loading, empty = 'Nothing to suggest right now.', onPick, pickLabel = 'Open', icon = 'compass', action }: {
-  title: string; items: QuestPick[] | undefined; loading?: boolean; empty?: string; onPick?: (q: QuestPick) => void; pickLabel?: string; icon?: 'compass' | 'target' | 'stopwatch' | 'star'; action?: ReactNode;
+export function QuestBox({ title, items, loading, empty = 'Nothing to suggest right now.', onPick, pickLabel = 'Open', icon = 'compass', action, rows }: {
+  title: string; items: QuestPick[] | undefined; loading?: boolean; empty?: string; onPick?: (q: QuestPick) => void; pickLabel?: string; icon?: 'compass' | 'target' | 'stopwatch' | 'star'; action?: ReactNode; rows?: number;
 }) {
   const [page, setPage] = useState(0);
   const [topic, setTopic] = useState(''), [diff, setDiff] = useState('');
   const list = useMemo(() => (items || []).filter((q) => (!topic || q.topic === topic) && (!diff || q.difficulty === diff)), [items, topic, diff]);
   const topics = useMemo(() => [...new Set((items || []).map((q) => q.topic).filter(Boolean))].slice(0, 6) as string[], [items]);
-  const per = typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches ? 5 : 4;
+  const per = rows || (typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches ? 5 : 4);
   const pages = Math.max(1, Math.ceil(list.length / per));
   const shown = list.slice((page % pages) * per, (page % pages) * per + per);
   const chip = (on: boolean) => `qb-chip ${on ? 'is-on' : ''}`;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api, useSession } from './lib';
 import { THEMES } from './themes';
@@ -12,6 +12,7 @@ import { Select } from './components/Select';
 import { PagePeek, ThemeAmbient, RailTrail, FocusSuggest } from './components/ThemeArt';
 import { Avatar } from './themes/avatars';
 import { FullscreenHelper } from './components/WhatsOn';
+import { Jump, useJumpKey, type JumpPage } from './components/Jump';
 import { STUDIOS } from './studios';
 import type { LoreConfig } from './components/LoreIntro';
 import { shouldPlayLore, replayLoreNextTime } from './loreGate';
@@ -89,6 +90,33 @@ const SECTIONS: [string, NavItem[]][] = [
   ['You', [['/cosmetics', 'Cosmetics', 'mask'], ['/premium', 'Premium', 'gem']]],
 ];
 const NAV: NavItem[] = SECTIONS.flatMap(([, items]) => items);
+/** What each page is for, in plain words, plus words people might type for it: shown in rail tooltips and the jump box. */
+const DESC: Record<string, [string, string?]> = {
+  '/': ['Home: what to do next', 'dashboard start home'],
+  '/map': ['Topics drawn as a map you explore', 'world'],
+  '/questions': ['Every question, with search and filters', 'problems bank list browse all'],
+  '/revision': ['What to review today, spaced over time', 'review spaced repetition due'],
+  '/solves': ['Problems you solved on LeetCode or Codeforces', 'sync history synced'],
+  '/collections': ['Curated question lists', 'lists sheets'],
+  '/topics': ['Topics and how far you have got in each', 'topics categories'],
+  '/progress': ['Your progress and stats', 'stats report analytics'],
+  '/readiness': ['How ready you are for online assessments', 'score oa ready'],
+  '/drills': ['Quick rounds to spot the pattern', 'pattern recognition practice'],
+  '/mocks': ['Timed online-assessment practice', 'test exam timed oa mock'],
+  '/contests': ['Upcoming contests and upsolving', 'codeforces leetcode contest calendar'],
+  '/rooms': ['Voice study rooms and 1-on-1 mock interviews', 'call voice pair interview partner'],
+  '/ai': ['Fresh scenarios written from your solves', 'generate ai'],
+  '/arena': ['Weekly and monthly leaderboard', 'leaderboard ranking rank board'],
+  '/events': ['Hackathons and college competitions', 'hackathon competition'],
+  '/feed': ['Projects people have shared', 'social posts'],
+  '/exhibition': ['Show a project you built', 'projects portfolio share'],
+  '/guilds': ['Your college team', 'college team'],
+  '/cosmetics': ['Avatars, decorations and titles', 'avatar profile picture customise'],
+  '/premium': ['Plans and the store', 'store buy subscription upgrade price'],
+  '/settings': ['Account, theme and linked handles', 'account password email profile theme logout'],
+  '/champions': ["Room for this month's guild champions", 'champions'],
+};
+const descOf = (to: string) => DESC[to]?.[0] || 'Admin tool';
 const SETTINGS: NavItem = ['/settings', 'Settings', 'lantern'];
 const IMMERSIVE: string[] = []; // routes that render edge-to-edge (none at the moment)
 
@@ -115,13 +143,13 @@ function useChampion(user: { id: number } | null) {
   return champ;
 }
 
-function Rail({ extra, logout, pinned, setPinned, champion }: { extra: NavItem[]; logout: () => void; pinned: boolean; setPinned: (p: boolean) => void; champion: boolean }) {
+function Rail({ extra, logout, pinned, setPinned, champion, onJump }: { extra: NavItem[]; logout: () => void; pinned: boolean; setPinned: (p: boolean) => void; champion: boolean; onJump: () => void }) {
   const { user } = useSession();
   const sections = SECTIONS.map(([n, items]) => [n, n === 'Arena' && (champion || user?.role === 'admin') ? [...items, CHAMPIONS_ROOM] : items] as [string, NavItem[]]);
   const show = pinned ? '' : 'sr-only';
   const item = ([to, label, d]: NavItem) => (
     <NavLink key={to} to={to} end={to === '/' || to === '/studio'} className={({ isActive }) => `rail-item relative flex h-11 shrink-0 items-center gap-3 rounded-theme px-[10px] text-sm transition-colors ${isActive ? '' : 'text-muted hover:bg-surface hover:text-text'}`}>
-      <Medallion name={d} size={34} /><span className={`whitespace-nowrap ${show}`}>{label}</span>{to === '/champions' && <span className="rail-champ" aria-label="Champions only"><PixelIcon name="crown" size={9} /></span>}{!pinned && <span className="rail-tip" aria-hidden>{label}</span>}
+      <Medallion name={d} size={34} /><span className={`whitespace-nowrap ${show}`}>{label}</span>{to === '/champions' && <span className="rail-champ" aria-label="Champions only"><PixelIcon name="crown" size={9} /></span>}{!pinned && <span className="rail-tip" aria-hidden>{label}<small>{descOf(to)}</small></span>}
     </NavLink>
   );
   return (
@@ -130,6 +158,11 @@ function Rail({ extra, logout, pinned, setPinned, champion }: { extra: NavItem[]
         <span className="brand-mark"><PixelIcon name="peaks" size={26} /></span>
         <span className={`h-display whitespace-nowrap text-lg ${show}`}>DSA Expedition</span>
       </NavLink>
+      <div className="mb-2 shrink-0 px-3">
+        <button type="button" onClick={onJump} className={`rail-item rail-search relative flex h-10 w-full items-center gap-3 rounded-theme text-sm ${pinned ? 'px-3' : 'justify-center'}`} aria-label="Jump to a page or question (Ctrl+K)">
+          <PixelIcon name="lens" size={16} />{pinned && <><span className="flex-1 text-left">Jump to…</span><kbd className="jump-kbd">Ctrl K</kbd></>}{!pinned && <span className="rail-tip" aria-hidden>Jump to…<small>Find any page or question · Ctrl K</small></span>}
+        </button>
+      </div>
       <nav className="rail-scroll flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-3" aria-label="Main">
         {[...sections, ...(extra.length ? [['Admin', extra] as [string, NavItem[]]] : [])].map(([name, items], i) => (
           <div key={name} className="flex flex-col gap-0.5">
@@ -222,7 +255,11 @@ function ScrollManager() {
 function Layout() {
   const { user, setUser } = useSession();
   const [more, setMore] = useState(false);
-  const [pinned, setPinnedState] = useState(() => { try { return localStorage.getItem('dsa-rail') === 'pinned'; } catch { return false; } });
+  // labels on by default on wide screens, so a first visit shows names instead of a column of icons; the choice is remembered
+  const [pinned, setPinnedState] = useState(() => { try { const v = localStorage.getItem('dsa-rail'); return v ? v === 'pinned' : window.innerWidth >= 1280; } catch { return false; } });
+  const [jump, setJump] = useState(false);
+  const openJump = useCallback(() => setJump(true), []);
+  useJumpKey(openJump);
   const setPinned = (p: boolean) => { setPinnedState(p); try { localStorage.setItem('dsa-rail', p ? 'pinned' : 'compact'); } catch { /* ignore */ } };
   document.documentElement.dataset.rail = pinned ? 'pinned' : 'compact';
   const [params] = useSearchParams();
@@ -234,15 +271,19 @@ function Layout() {
   const items = [...NAV, ...(champion || user?.role === 'admin' ? [CHAMPIONS_ROOM] : []), ...(user?.role === 'admin' ? STUDIOS.map((s) => [s.to, s.name, s.icon] as NavItem) : []), SETTINGS];
   const extra: NavItem[] = user?.role === 'admin' ? STUDIOS.map((s) => [s.to, s.name, s.icon] as NavItem) : [];
   const logout = async () => { await api('/auth/logout', { method: 'POST' }); replayLoreNextTime(); setUser(null); };
+  const sectionOf = (to: string) => SECTIONS.find(([, xs]) => xs.some(([t]) => t === to))?.[0] || (to === '/settings' ? 'You' : 'Admin');
+  const jumpPages = useMemo<JumpPage[]>(() => items.map(([to, label, icon]) => ({ to, label, icon, desc: descOf(to), group: sectionOf(to), words: DESC[to]?.[1] })), [items.length]);
 
   if (user && !user.onboarded && loc.pathname !== '/welcome') return <Navigate to="/welcome" replace />;
   return (
     <div className="min-h-screen">
-      {!focus && <Rail extra={extra} logout={logout} pinned={pinned} setPinned={setPinned} champion={champion} />}
+      {!focus && <Rail extra={extra} logout={logout} pinned={pinned} setPinned={setPinned} champion={champion} onJump={openJump} />}
+      {jump && <Jump pages={jumpPages} close={() => setJump(false)} />}
       <div className={`relative min-h-screen transition-[padding] duration-300 ${focus ? '' : pinned ? 'lg:pl-60' : 'lg:pl-[68px]'}`}>
         <div className={`${wide ? 'hidden ' : ''}${immersive ? 'pointer-events-none fixed right-0 top-0 z-30' : 'flex justify-end'} flex items-center gap-2 px-4 pt-4 md:px-8`}>
           <div className="pointer-events-auto flex items-center gap-2">
             {focus && !wide && <NavLink to={loc.pathname} className="btn-ghost !min-h-8 !py-1 text-xs">Exit focus mode</NavLink>}
+            <button type="button" className="top-search" onClick={openJump} aria-label="Jump to a page or question"><PixelIcon name="lens" size={15} /><span>Search</span></button>
             <ThemeSwitch compact={immersive} />
           </div>
         </div>

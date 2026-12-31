@@ -14,6 +14,8 @@ interface Data { rooms: StudyRoom[]; slots: Slot[]; mine: MySlot[]; standby: { u
 
 const when = (t: number) => new Date(t * 1000).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const LEVELS = ['Easy', 'Medium', 'Hard'];
+/** a Date as the value a datetime-local input expects, in the viewer's own time zone */
+const local = (ms: number) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const LANGS = ['Any', 'Python', 'Java', 'C++', 'JavaScript', 'TypeScript', 'Go', 'C#'];
 
 /** Study rooms you can hop into, and booked 1-on-1 mock interviews with a partner. Voice only, always free. */
@@ -58,7 +60,7 @@ function StudyRooms({ data, reload }: { data: Data; reload: () => void }) {
           <ul className="ct-list mt-3">
             {data.rooms.map((r) => (
               <li key={r.id}>
-                <Link to={`/rooms/${r.id}`} className="ct-row room-row">
+                <Link to={`/rooms/${r.id}`} className={`ct-row room-row ${r.live >= r.cap ? 'is-full' : ''}`} aria-disabled={r.live >= r.cap} onClick={(e) => { if (r.live >= r.cap) { e.preventDefault(); toast('That room is full. Try another or start your own.'); } }}>
                   <span className="room-faces">{r.people.length ? r.people.slice(0, 4).map((p) => <Avatar key={p.id} id={p.avatar} name={p.name} size={28} />) : <PixelIcon name="chat" size={18} className="text-muted" />}</span>
                   <span className="min-w-0"><span className="ct-name">{r.title}</span><span className="ct-meta">{r.question ? `${r.question} · ` : 'Open discussion · '}{r.live}/{r.cap} here</span></span>
                   <span className="ct-when">{r.live >= r.cap ? 'Full' : 'Join'}</span>
@@ -144,7 +146,7 @@ function Mocks({ data, reload }: { data: Data; reload: () => void }) {
       <aside className="space-y-4">
         <section className="card space-y-3 p-4">
           <h2 className="h-display text-lg">Post a time</h2>
-          <input type="datetime-local" className="input w-full" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Start time" />
+          <input type="datetime-local" className="input w-full" min={local(Date.now() + 11 * 60000)} max={local(Date.now() + 14 * 86400000)} value={start} onChange={(e) => setStart(e.target.value)} aria-label="Start time" />
           <div className="grid grid-cols-2 gap-2">
             <Select className="input" aria-label="Difficulty" value={level} onChange={(e) => setLevel(e.target.value)}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</Select>
             <Select className="input" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)}>{LANGS.map((l) => <option key={l}>{l}</option>)}</Select>

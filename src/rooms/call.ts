@@ -33,9 +33,12 @@ export class Call {
   muted = false;
   room: any = null;
   error = '';
+  /** set when joining failed for good (room full, ended, private): the page shows it instead of "Connecting…" */
+  joinError = '';
   private after = 0;
   private timer = 0;
   private stopped = false;
+  private left = false;
   private ice: RTCIceServer[] | null = null;
   private relayIce: RTCIceServer[] | null = null;
   private relayNote = '';
@@ -55,8 +58,19 @@ export class Call {
     } catch {
       this.error = 'Microphone blocked. You can still listen and edit; allow the mic in your browser to talk.';
     }
-    this.ice = (await api<{ iceServers: RTCIceServer[] }>('/rooms/ice/servers')).iceServers;
-    await api(`/rooms/${this.roomId}/join`, { method: 'POST' });
+    try {
+      this.ice = (await api<{ iceServers: RTCIceServer[] }>('/rooms/ice/servers')).iceServers;
+      await api(`/rooms/${this.roomId}/join`, { method: 'POST' });
+    } catch (e) {
+      // never leave the microphone open on a room we couldn't enter
+      this.joinError = (e as Error).message || 'Could not join this room.';
+      this.stopped = true;
+      this.stream?.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+      this.onChange();
+      return;
+    }
+    if (this.stopped) return;
     this.loop();
     this.onChange();
   }
@@ -177,6 +191,9 @@ export class Call {
   peerState(id: number): PeerState | null { return this.peers.get(id)?.state || null; }
 
   async leave(close = false) {
+    if (this.stopped && !this.room) { this.stream?.getTracks().forEach((t) => t.stop()); return; }
+    if (this.left) return;
+    this.left = true;
     this.stopped = true;
     clearTimeout(this.timer);
     for (const id of [...this.peers.keys()]) this.drop(id);

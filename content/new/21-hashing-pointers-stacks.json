@@ -1,0 +1,422 @@
+[
+  {
+    "slug": "isomorphic-strings", "title": "Isomorphic Strings", "difficulty": "Easy", "topic": "arrays-hashing",
+    "tags": ["hash map", "strings"],
+    "statement": "Two strings s and t are isomorphic if the characters in s can be replaced one-to-one to get t, keeping order. No two characters may map to the same character. Return whether s and t are isomorphic.",
+    "examples": [{ "input": "s = \"egg\", t = \"add\"", "output": "true" }, { "input": "s = \"foo\", t = \"bar\"", "output": "false" }, { "input": "s = \"paper\", t = \"title\"", "output": "true" }],
+    "constraints": "1 ≤ s.length ≤ 5·10⁴; t.length == s.length",
+    "io": "Input: two strings. Output: boolean.",
+    "hints": ["Track the mapping in both directions."],
+    "approach": "Walk both strings together with two maps (s→t and t→s). Any conflict means false.",
+    "time": "O(n)", "space": "O(alphabet)",
+    "variants": [{
+      "title": "Cipher Key Consistency",
+      "scenario": "A puzzle magazine prints a plain word and its encoded form. A reader's submission is only valid if one fixed substitution key could produce the encoded word: every plain letter always becomes the same code letter, and no two plain letters share a code letter. Submissions also include the reader's city and entry time, which the checker ignores.",
+      "statement": "Implement `validKey(plain, coded)` that returns `true` if such a one-to-one letter substitution turns `plain` into `coded`.",
+      "io": "Function: `boolean validKey(String plain, String coded)`",
+      "examples": [{ "input": "plain = \"egg\", coded = \"add\"", "output": "true" }, { "input": "plain = \"foo\", coded = \"bar\"", "output": "false" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nBoth strings have the same length.\nAny printable ASCII character may appear.",
+      "hints": ["A single map catches only half of the conflicts."]
+    }]
+  },
+  {
+    "slug": "find-all-numbers-disappeared-in-an-array", "title": "Find All Numbers Disappeared in an Array", "difficulty": "Easy", "topic": "arrays-hashing",
+    "tags": ["array", "in-place marking"],
+    "statement": "Given an array of n integers where each value is in [1, n], return all values in [1, n] that do not appear. Aim for O(n) time and no extra space beyond the output.",
+    "examples": [{ "input": "nums = [4,3,2,7,8,2,3,1]", "output": "[5,6]" }, { "input": "nums = [1,1]", "output": "[2]" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 1 ≤ nums[i] ≤ n",
+    "io": "Input: integer array. Output: missing values in increasing order.",
+    "hints": ["Use the sign of nums[v-1] to remember that v was seen."],
+    "approach": "For each value v, make nums[|v|-1] negative. Indices still positive mark missing numbers.",
+    "time": "O(n)", "space": "O(1) extra",
+    "variants": [{
+      "title": "Unclaimed Raffle Tickets",
+      "scenario": "A school fair printed raffle tickets numbered 1 to n and handed out exactly n stubs, but some families got duplicate numbers by mistake. The organiser has the list of numbers on the stubs that were returned and wants to know which ticket numbers nobody holds. The list also records the stall where each stub was sold, which is irrelevant. The fair's old laptop can't hold a second copy of the list.",
+      "statement": "Implement `unclaimed(stubs)` returning, in increasing order, every number from 1 to n missing from `stubs`, where n is the length of `stubs`. Use O(1) extra memory besides the result.",
+      "io": "Function: `int[] unclaimed(int[] stubs)`",
+      "examples": [{ "input": "stubs = [4, 3, 2, 7, 8, 2, 3, 1]", "output": "[5, 6]" }, { "input": "stubs = [1, 1]", "output": "[2]" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n1 ≤ stubs[i] ≤ n",
+      "hints": ["Each value points to an index. Can you leave a mark there?"]
+    }]
+  },
+  {
+    "slug": "sort-characters-by-frequency", "title": "Sort Characters By Frequency", "difficulty": "Medium", "topic": "arrays-hashing",
+    "tags": ["hash map", "bucket sort"],
+    "statement": "Sort a string in decreasing order of character frequency. Characters with equal counts may appear in any order, but equal characters must be grouped together.",
+    "examples": [{ "input": "s = \"tree\"", "output": "\"eert\"" }, { "input": "s = \"cccaaa\"", "output": "\"aaaccc\"" }],
+    "constraints": "1 ≤ s.length ≤ 5·10⁵",
+    "io": "Input: string. Output: reordered string (any valid order).",
+    "hints": ["Count first, then bucket by count."],
+    "approach": "Count characters, place each into a bucket by its count, then read buckets from high to low.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Hashtag Heat Strip",
+      "scenario": "A social dashboard compresses a burst of single-character reaction codes into a strip where the most-used reaction comes first, each repeated as often as it was used. The design team wants a fixed order when two reactions tie, so screenshots match: the lower ASCII code goes first. Timestamps and user IDs on reactions are not used.",
+      "statement": "Implement `heatStrip(reactions)` that returns the characters of `reactions` grouped and ordered by decreasing count; ties are ordered by increasing ASCII value.",
+      "io": "Function: `String heatStrip(String reactions)`",
+      "examples": [{ "input": "reactions = \"tree\"", "output": "\"eert\"" }, { "input": "reactions = \"Aabb\"", "output": "\"bbAa\"" }],
+      "constraints": "1 ≤ n ≤ 5·10⁵\nPrintable ASCII only.",
+      "hints": ["Counting is easy; what should the sort key be?"]
+    }]
+  },
+  {
+    "slug": "pascals-triangle", "title": "Pascal's Triangle", "difficulty": "Easy", "topic": "arrays-hashing",
+    "tags": ["array", "simulation"],
+    "statement": "Return the first numRows rows of Pascal's triangle, where each number is the sum of the two numbers directly above it.",
+    "examples": [{ "input": "numRows = 5", "output": "[[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]" }, { "input": "numRows = 1", "output": "[[1]]" }],
+    "constraints": "1 ≤ numRows ≤ 30",
+    "io": "Input: integer. Output: list of rows.",
+    "hints": ["Each row starts and ends with 1."],
+    "approach": "Build row by row: row[i][j] = row[i-1][j-1] + row[i-1][j].",
+    "time": "O(n²)", "space": "O(n²) for the output",
+    "variants": [{
+      "title": "Stacked Cannonball Counts",
+      "scenario": "A puzzle game shows towers of numbered stones. The top layer holds a single 1. Each lower layer is one stone wider; its end stones are 1 and every inner stone shows the sum of the two stones resting on it. The level designer needs the numbers for the first few layers to draw the art. Stone colours and textures are chosen separately.",
+      "statement": "Implement `stoneLayers(layers)` that returns the numbers on the first `layers` layers, top to bottom.",
+      "io": "Function: `List<List<Integer>> stoneLayers(int layers)`",
+      "examples": [{ "input": "layers = 5", "output": "[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]" }, { "input": "layers = 1", "output": "[[1]]" }],
+      "constraints": "1 ≤ layers ≤ 30",
+      "hints": ["Each layer only needs the one above it."]
+    }]
+  },
+  {
+    "slug": "majority-element-ii", "title": "Majority Element II", "difficulty": "Medium", "topic": "arrays-hashing",
+    "tags": ["boyer-moore voting", "counting"],
+    "statement": "Find all elements that appear more than ⌊n/3⌋ times. Aim for O(n) time and O(1) space.",
+    "examples": [{ "input": "nums = [3,2,3]", "output": "[3]" }, { "input": "nums = [1]", "output": "[1]" }, { "input": "nums = [1,2]", "output": "[1,2]" }],
+    "constraints": "1 ≤ n ≤ 5·10⁴",
+    "io": "Input: array. Output: qualifying values (any order).",
+    "hints": ["At most two values can exceed n/3.", "Extend Boyer-Moore voting to two candidates, then verify."],
+    "approach": "Keep two candidates with counters; a third value decrements both. A second pass confirms each candidate's real count.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Strong Committee Candidates",
+      "scenario": "A student union counts ballots for a three-seat committee, and the rules say anyone named on more than a third of all ballots is automatically elected. The ballot box streams IDs through a tiny embedded counter that can't store a table of every name. Ballot serial numbers and booth IDs are logged but unused here.",
+      "statement": "Implement `autoElected(ballots)` that returns, in increasing order, every candidate ID appearing more than ⌊n/3⌋ times. Use O(1) extra memory.",
+      "io": "Function: `int[] autoElected(int[] ballots)`",
+      "examples": [{ "input": "ballots = [3, 2, 3]", "output": "[3]" }, { "input": "ballots = [1, 2]", "output": "[1, 2]" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nA hash map of all candidates breaks the memory rule.",
+      "hints": ["How many candidates can possibly pass a one-third bar?"]
+    }]
+  },
+  {
+    "slug": "longest-common-prefix", "title": "Longest Common Prefix", "difficulty": "Easy", "topic": "arrays-hashing",
+    "tags": ["strings"],
+    "statement": "Return the longest common prefix among an array of strings, or an empty string if there is none.",
+    "examples": [{ "input": "strs = [\"flower\",\"flow\",\"flight\"]", "output": "\"fl\"" }, { "input": "strs = [\"dog\",\"racecar\",\"car\"]", "output": "\"\"" }],
+    "constraints": "1 ≤ strs.length ≤ 200; 0 ≤ strs[i].length ≤ 200",
+    "io": "Input: array of strings. Output: the common prefix.",
+    "hints": ["Compare column by column until a mismatch."],
+    "approach": "Vertical scan: for each index i, check every string has the same character at i; stop at the first mismatch or end.",
+    "time": "O(total characters)", "space": "O(1)",
+    "variants": [{
+      "title": "Shared Folder Root",
+      "scenario": "A backup tool receives a list of file paths a user selected and wants to suggest the deepest folder text they all start with, so it can show a short label. For this first version it simply compares characters, not folder boundaries. The list also includes file sizes and modified dates, which do not matter.",
+      "statement": "Implement `sharedStart(paths)` that returns the longest string that every path in `paths` begins with.",
+      "io": "Function: `String sharedStart(String[] paths)`",
+      "examples": [{ "input": "paths = [\"flower\", \"flow\", \"flight\"]", "output": "\"fl\"" }, { "input": "paths = [\"dog\", \"racecar\", \"car\"]", "output": "\"\"" }],
+      "constraints": "1 ≤ paths.length ≤ 10⁴\n0 ≤ paths[i].length ≤ 300",
+      "hints": ["The answer can't be longer than the shortest path."]
+    }]
+  },
+  {
+    "slug": "insert-delete-getrandom-o1", "title": "Insert Delete GetRandom O(1)", "difficulty": "Medium", "topic": "arrays-hashing",
+    "tags": ["design", "hash map", "array"],
+    "statement": "Design a set supporting insert(val), remove(val) and getRandom() in average O(1) time. insert and remove return whether the set changed. getRandom returns each current element with equal probability.",
+    "examples": [{ "input": "[\"RandomizedSet\",\"insert\",\"remove\",\"insert\",\"getRandom\",\"remove\",\"insert\",\"getRandom\"]\n[[],[1],[2],[2],[],[1],[2],[]]", "output": "[null,true,false,true,2,true,false,2]" }],
+    "constraints": "Up to 2·10⁵ calls; getRandom is only called when the set is non-empty.",
+    "io": "Input: operations. Output: results of each call.",
+    "hints": ["An array gives O(1) random picks; a map gives O(1) lookups.", "To delete from the array in O(1), swap with the last element."],
+    "approach": "Keep values in an array and value→index in a map. Remove by moving the last element into the removed slot and popping.",
+    "time": "O(1) average per call", "space": "O(n)",
+    "variants": [{
+      "title": "Fair Shuffle Lobby",
+      "scenario": "A multiplayer game keeps a lobby of player IDs waiting for a match. Players join and leave constantly, and the matchmaker pulls a random waiting player, every one equally likely. Each call must be constant time even with hundreds of thousands of players. Player ranks and regions are handled by another service.",
+      "statement": "Implement class `Lobby` with `boolean join(int id)` (false if already waiting), `boolean leave(int id)` (false if not waiting) and `int pick()` returning a uniformly random waiting player without removing them.",
+      "io": "Class: `Lobby()`, `boolean join(int id)`, `boolean leave(int id)`, `int pick()`",
+      "examples": [{ "input": "join(1), leave(2), join(2), pick(), leave(1), join(2), pick()", "output": "true, false, true, 1 or 2, true, false, 2" }],
+      "constraints": "Up to 2·10⁵ calls.\npick is only called when the lobby is non-empty.\nEach call must be O(1) on average.",
+      "hints": ["Which structure gives random access, and which gives fast lookup?"]
+    }]
+  },
+  {
+    "slug": "maximum-number-of-balloons", "title": "Maximum Number of Balloons", "difficulty": "Easy", "topic": "arrays-hashing",
+    "tags": ["counting"],
+    "statement": "Using each character of text at most once, return how many times the word \"balloon\" can be formed.",
+    "examples": [{ "input": "text = \"nlaebolko\"", "output": "1" }, { "input": "text = \"loonbalxballpoon\"", "output": "2" }, { "input": "text = \"leetcode\"", "output": "0" }],
+    "constraints": "1 ≤ text.length ≤ 10⁴; lowercase letters",
+    "io": "Input: string. Output: count.",
+    "hints": ["'l' and 'o' are needed twice."],
+    "approach": "Count letters; answer is min(b, a, l/2, o/2, n).",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Fridge Magnet Words",
+      "scenario": "A kids' cafe sells bags of letter magnets, and a promotion asks how many complete copies of the brand word \"snack\" a family can spell from one bag. Each magnet can be used once. Bag colour and price are printed on the bag but don't matter.",
+      "statement": "Implement `copies(magnets)` that returns how many times the word `\"snack\"` can be spelled from the letters in `magnets`, each letter used at most once.",
+      "io": "Function: `int copies(String magnets)`",
+      "examples": [{ "input": "magnets = \"knacksnacks\"", "output": "2" }, { "input": "magnets = \"snake\"", "output": "0" }],
+      "constraints": "1 ≤ n ≤ 10⁵\nLowercase letters only.",
+      "hints": ["Which letter runs out first?"]
+    }]
+  },
+  {
+    "slug": "remove-duplicates-from-sorted-array", "title": "Remove Duplicates from Sorted Array", "difficulty": "Easy", "topic": "two-pointers",
+    "tags": ["two pointers", "in place"],
+    "statement": "Given a sorted array, remove duplicates in place so each value appears once, keeping order. Return the number of unique values k; the first k slots must hold them.",
+    "examples": [{ "input": "nums = [1,1,2]", "output": "2" }, { "input": "nums = [0,0,1,1,1,2,2,3,3,4]", "output": "5" }],
+    "constraints": "1 ≤ n ≤ 3·10⁴; nums is sorted",
+    "io": "Input: sorted array. Output: k (the array is modified in place).",
+    "hints": ["A slow pointer marks where the next new value goes."],
+    "approach": "Write pointer w starts at 1; for each i, if nums[i] != nums[w-1], copy it to nums[w++].",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Deduplicate Sensor Ticks",
+      "scenario": "A factory sensor writes temperature readings into a sorted buffer, but a firmware bug writes some readings several times. Before sending the buffer upstream, the device must compact it so each distinct reading appears once at the front, then report how many remain. Device memory is tight, so no second buffer may be used. The buffer header holds a device ID that is not part of the task.",
+      "statement": "Implement `compact(readings)` that moves the distinct values of the sorted array `readings` to its front, in order, and returns how many distinct values there are.",
+      "io": "Function: `int compact(int[] readings)`",
+      "examples": [{ "input": "readings = [1, 1, 2]", "output": "2" }, { "input": "readings = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]", "output": "5" }],
+      "constraints": "1 ≤ n ≤ 10⁶\nreadings is sorted.\nO(1) extra memory.",
+      "hints": ["Two indices: one reads, one writes."]
+    }]
+  },
+  {
+    "slug": "4sum", "title": "4Sum", "difficulty": "Medium", "topic": "two-pointers",
+    "tags": ["two pointers", "sorting"],
+    "statement": "Return all unique quadruplets [a,b,c,d] of distinct indices whose values sum to target.",
+    "examples": [{ "input": "nums = [1,0,-1,0,-2,2], target = 0", "output": "[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]" }, { "input": "nums = [2,2,2,2,2], target = 8", "output": "[[2,2,2,2]]" }],
+    "constraints": "1 ≤ n ≤ 200; -10⁹ ≤ nums[i], target ≤ 10⁹",
+    "io": "Input: array and target. Output: list of quadruplets (any order).",
+    "hints": ["Fix two numbers, then two-pointer the rest.", "Watch for overflow when adding four values."],
+    "approach": "Sort. Two nested loops fix i and j (skipping duplicates), then left/right pointers find the remaining pair. Use 64-bit sums.",
+    "time": "O(n³)", "space": "O(1) beyond output",
+    "variants": [{
+      "title": "Four-Course Tasting Menu",
+      "scenario": "A restaurant builds tasting menus of exactly four dishes whose calorie offsets (relative to a target meal, so they can be negative) add up to a given total. The chef wants every distinct menu, listed once even if two dishes share the same offset. Dish names and allergens are kept elsewhere.",
+      "statement": "Implement `menus(offsets, total)` returning every distinct sorted quadruple of values from four different dishes that sums to `total`, with the list sorted lexicographically.",
+      "io": "Function: `List<List<Integer>> menus(int[] offsets, int total)`",
+      "examples": [{ "input": "offsets = [1, 0, -1, 0, -2, 2], total = 0", "output": "[[-2, -1, 1, 2], [-2, 0, 0, 2], [-1, 0, 0, 1]]" }, { "input": "offsets = [2, 2, 2, 2, 2], total = 8", "output": "[[2, 2, 2, 2]]" }],
+      "constraints": "1 ≤ n ≤ 300\n-10⁹ ≤ offsets[i], total ≤ 10⁹\nO(n⁴) will time out.",
+      "hints": ["Sorting makes skipping duplicates easy."]
+    }]
+  },
+  {
+    "slug": "is-subsequence", "title": "Is Subsequence", "difficulty": "Easy", "topic": "two-pointers",
+    "tags": ["two pointers", "strings"],
+    "statement": "Return true if s is a subsequence of t: s can be formed by deleting some characters of t without reordering the rest.",
+    "examples": [{ "input": "s = \"abc\", t = \"ahbgdc\"", "output": "true" }, { "input": "s = \"axc\", t = \"ahbgdc\"", "output": "false" }],
+    "constraints": "0 ≤ s.length ≤ 100; 0 ≤ t.length ≤ 10⁴",
+    "io": "Input: two strings. Output: boolean.",
+    "hints": ["Match s greedily while scanning t."],
+    "approach": "Pointer i on s, scan t; advance i on each match. True if i reaches the end of s.",
+    "time": "O(|t|)", "space": "O(1)",
+    "variants": [{
+      "title": "Hidden Word in the Feed",
+      "scenario": "An ARG (alternate reality game) hides a clue word inside a long chat log: the letters of the clue appear in order, possibly with other characters between them. Players paste a guess and the log, and the site says whether the guess is hidden there. Chat usernames and timestamps are stripped before checking.",
+      "statement": "Implement `hiddenIn(clue, log)` that returns `true` if the characters of `clue` appear in `log` in the same order (not necessarily adjacent).",
+      "io": "Function: `boolean hiddenIn(String clue, String log)`",
+      "examples": [{ "input": "clue = \"abc\", log = \"ahbgdc\"", "output": "true" }, { "input": "clue = \"axc\", log = \"ahbgdc\"", "output": "false" }],
+      "constraints": "0 ≤ clue.length ≤ 100\n0 ≤ log.length ≤ 10⁶",
+      "hints": ["Is it ever wrong to match a letter as early as possible?"]
+    }]
+  },
+  {
+    "slug": "rotate-array", "title": "Rotate Array", "difficulty": "Medium", "topic": "two-pointers",
+    "tags": ["array", "reversal"],
+    "statement": "Rotate an array to the right by k steps, in place.",
+    "examples": [{ "input": "nums = [1,2,3,4,5,6,7], k = 3", "output": "[5,6,7,1,2,3,4]" }, { "input": "nums = [-1,-100,3,99], k = 2", "output": "[3,99,-1,-100]" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 0 ≤ k ≤ 10⁵",
+    "io": "Input: array and k. Output: the rotated array (in place).",
+    "hints": ["k can exceed n.", "Three reversals do it in O(1) space."],
+    "approach": "k %= n; reverse the whole array, then reverse the first k and the remaining n-k.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Duty Roster Shift",
+      "scenario": "A hospital's night-shift roster is a fixed list of nurse IDs. Each week the roster shifts right by k places: the last k nurses move to the front. The roster lives on a small badge reader that can't hold a second copy. Shift notes and phone numbers are stored elsewhere.",
+      "statement": "Implement `shiftRoster(ids, k)` that rotates `ids` to the right by `k` positions in place.",
+      "io": "Function: `void shiftRoster(int[] ids, int k)`",
+      "examples": [{ "input": "ids = [1, 2, 3, 4, 5, 6, 7], k = 3", "output": "[5, 6, 7, 1, 2, 3, 4]" }, { "input": "ids = [-1, -100, 3, 99], k = 2", "output": "[3, 99, -1, -100]" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n0 ≤ k ≤ 10⁹\nO(1) extra memory.",
+      "hints": ["What does reversing the whole list do to the two parts?"]
+    }]
+  },
+  {
+    "slug": "maximum-average-subarray-i", "title": "Maximum Average Subarray I", "difficulty": "Easy", "topic": "sliding-window",
+    "tags": ["sliding window"],
+    "statement": "Find the contiguous subarray of length k with the largest average and return that average.",
+    "examples": [{ "input": "nums = [1,12,-5,-6,50,3], k = 4", "output": "12.75" }, { "input": "nums = [5], k = 1", "output": "5.0" }],
+    "constraints": "1 ≤ k ≤ n ≤ 10⁵",
+    "io": "Input: array and k. Output: maximum average.",
+    "hints": ["Slide a fixed window: add the new element, drop the old one."],
+    "approach": "Sum the first k, then slide: sum += nums[i] - nums[i-k]; track the best sum and divide by k at the end.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Best Week of Footfall",
+      "scenario": "A mall tracks daily visitor counts relative to last year (positive or negative). Marketing wants the best stretch of exactly k consecutive days, measured by its average change, to quote in an ad. Weather and holiday flags sit in the same table but aren't used.",
+      "statement": "Implement `bestStretch(change, k)` that returns the largest average over any `k` consecutive days.",
+      "io": "Function: `double bestStretch(int[] change, int k)`",
+      "examples": [{ "input": "change = [1, 12, -5, -6, 50, 3], k = 4", "output": "12.75" }, { "input": "change = [5], k = 1", "output": "5.0" }],
+      "constraints": "1 ≤ k ≤ n ≤ 10⁶\nAnswers within 10⁻⁵ are accepted.",
+      "hints": ["Recomputing each window from scratch is O(nk)."]
+    }]
+  },
+  {
+    "slug": "maximum-points-you-can-obtain-from-cards", "title": "Maximum Points You Can Obtain from Cards", "difficulty": "Medium", "topic": "sliding-window",
+    "tags": ["sliding window", "prefix sum"],
+    "statement": "Cards in a row have points. In each of k steps take one card from either end. Return the maximum total points.",
+    "examples": [{ "input": "cardPoints = [1,2,3,4,5,6,1], k = 3", "output": "12" }, { "input": "cardPoints = [2,2,2], k = 2", "output": "4" }, { "input": "cardPoints = [9,7,7,9,7,7,9], k = 7", "output": "55" }],
+    "constraints": "1 ≤ k ≤ n ≤ 10⁵",
+    "io": "Input: array and k. Output: maximum score.",
+    "hints": ["The cards you leave form one contiguous block of n-k."],
+    "approach": "Minimise the sum of a window of size n-k; answer = total - that minimum. Or try i from the left and k-i from the right.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Shelf-End Picks",
+      "scenario": "In a warehouse game show, contestants face a long shelf of boxes, each labelled with a prize value. They may grab exactly k boxes, but only from the two ends of the shelf, one at a time. Producers want the best possible haul to set the prize budget. Box colours and sponsor logos are decoration.",
+      "statement": "Implement `bestHaul(values, k)` that returns the largest total from taking exactly `k` boxes, each from the current left or right end.",
+      "io": "Function: `int bestHaul(int[] values, int k)`",
+      "examples": [{ "input": "values = [1, 2, 3, 4, 5, 6, 1], k = 3", "output": "12" }, { "input": "values = [9, 7, 7, 9, 7, 7, 9], k = 7", "output": "55" }],
+      "constraints": "1 ≤ k ≤ n ≤ 10⁶\n1 ≤ values[i] ≤ 10⁴\nExploring every pick order is exponential.",
+      "hints": ["Think about the boxes left behind instead."]
+    }]
+  },
+  {
+    "slug": "count-number-of-nice-subarrays", "title": "Count Number of Nice Subarrays", "difficulty": "Medium", "topic": "sliding-window",
+    "tags": ["sliding window", "prefix sum"],
+    "statement": "A subarray is nice if it contains exactly k odd numbers. Return the number of nice subarrays.",
+    "examples": [{ "input": "nums = [1,1,2,1,1], k = 3", "output": "2" }, { "input": "nums = [2,4,6], k = 1", "output": "0" }, { "input": "nums = [2,2,2,1,2,2,1,2,2,2], k = 2", "output": "16" }],
+    "constraints": "1 ≤ n ≤ 5·10⁴; 1 ≤ k ≤ n",
+    "io": "Input: array and k. Output: count.",
+    "hints": ["Exactly k = at most k − at most (k−1).", "Or count prefix sums of odd counts."],
+    "approach": "Map each value to 1 if odd else 0, then count subarrays with sum k using a prefix-count map.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Windows With K Alerts",
+      "scenario": "A security log has one entry per second; odd codes are alerts and even codes are routine heartbeats. An auditor wants to know how many contiguous time ranges contain exactly k alerts, as input to a risk model. Each entry also stores a host name that is not needed.",
+      "statement": "Implement `rangesWithAlerts(codes, k)` that returns how many contiguous subarrays of `codes` contain exactly `k` odd values.",
+      "io": "Function: `long rangesWithAlerts(int[] codes, int k)`",
+      "examples": [{ "input": "codes = [1, 1, 2, 1, 1], k = 3", "output": "2" }, { "input": "codes = [2, 2, 2, 1, 2, 2, 1, 2, 2, 2], k = 2", "output": "16" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n1 ≤ k ≤ n\nThe answer can exceed 2³¹.",
+      "hints": ["Only the parity of each code matters."]
+    }]
+  },
+  {
+    "slug": "minimum-operations-to-reduce-x-to-zero", "title": "Minimum Operations to Reduce X to Zero", "difficulty": "Medium", "topic": "sliding-window",
+    "tags": ["sliding window", "prefix sum"],
+    "statement": "In one operation remove the leftmost or rightmost element and subtract it from x. Return the minimum operations to make x exactly 0, or -1.",
+    "examples": [{ "input": "nums = [1,1,4,2,3], x = 5", "output": "2" }, { "input": "nums = [5,6,7,8,9], x = 4", "output": "-1" }, { "input": "nums = [3,2,20,1,1,3], x = 10", "output": "5" }],
+    "constraints": "1 ≤ n ≤ 10⁵; 1 ≤ nums[i] ≤ 10⁴; 1 ≤ x ≤ 10⁹",
+    "io": "Input: array and x. Output: minimum operations or -1.",
+    "hints": ["The kept middle part sums to total − x. Make it as long as possible."],
+    "approach": "Find the longest subarray with sum total−x using a sliding window (all values positive). Answer n − length, or −1.",
+    "time": "O(n)", "space": "O(1)",
+    "variants": [{
+      "title": "Trim the Budget From the Ends",
+      "scenario": "A project plan lists line items in order of priority, with the least essential at both ends. Finance must cut exactly `target` rupees by removing whole items, only from the start or end of the plan, and wants as few cuts as possible so the plan changes little. Item owners and descriptions don't matter for this.",
+      "statement": "Implement `fewestCuts(costs, target)` returning the minimum number of items removed from the two ends whose costs sum to exactly `target`, or -1 if impossible.",
+      "io": "Function: `int fewestCuts(int[] costs, int target)`",
+      "examples": [{ "input": "costs = [1, 1, 4, 2, 3], target = 5", "output": "2" }, { "input": "costs = [3, 2, 20, 1, 1, 3], target = 10", "output": "5" }],
+      "constraints": "1 ≤ n ≤ 10⁶\n1 ≤ costs[i] ≤ 10⁴\n1 ≤ target ≤ 10¹⁰",
+      "hints": ["What does the part you keep look like?"]
+    }]
+  },
+  {
+    "slug": "next-greater-element-i", "title": "Next Greater Element I", "difficulty": "Easy", "topic": "stacks-queues",
+    "tags": ["monotonic stack", "hash map"],
+    "statement": "nums1 is a subset of nums2 (distinct values). For each x in nums1, find the first greater value to the right of x in nums2, or -1.",
+    "examples": [{ "input": "nums1 = [4,1,2], nums2 = [1,3,4,2]", "output": "[-1,3,-1]" }, { "input": "nums1 = [2,4], nums2 = [1,2,3,4]", "output": "[3,-1]" }],
+    "constraints": "1 ≤ nums1.length ≤ nums2.length ≤ 1000",
+    "io": "Input: two arrays. Output: answers for nums1.",
+    "hints": ["Precompute next-greater for every value in nums2 with a stack."],
+    "approach": "Scan nums2 with a decreasing stack; when a bigger value arrives, pop and record it as the next greater. Look up each nums1 value.",
+    "time": "O(n + m)", "space": "O(n)",
+    "variants": [{
+      "title": "Next Higher Price Alert",
+      "scenario": "A stock app stores a day's trade prices in order (all different). Users pin some of those prices and want to know the first later trade that beat their pinned price. Trade volumes and broker IDs are present but unused.",
+      "statement": "Implement `nextHigher(pins, trades)` where every value of `pins` appears in `trades`. Return, for each pin, the first value to its right in `trades` that is larger, or -1.",
+      "io": "Function: `int[] nextHigher(int[] pins, int[] trades)`",
+      "examples": [{ "input": "pins = [4, 1, 2], trades = [1, 3, 4, 2]", "output": "[-1, 3, -1]" }, { "input": "pins = [2, 4], trades = [1, 2, 3, 4]", "output": "[3, -1]" }],
+      "constraints": "1 ≤ pins.length ≤ trades.length ≤ 10⁵\nAll trade values are distinct.",
+      "hints": ["Answer for all trades at once, then look up the pins."]
+    }]
+  },
+  {
+    "slug": "simplify-path", "title": "Simplify Path", "difficulty": "Medium", "topic": "stacks-queues",
+    "tags": ["stack", "strings"],
+    "statement": "Convert an absolute Unix path to its canonical form: single slashes, no trailing slash, '.' removed, '..' goes up one level (never above root).",
+    "examples": [{ "input": "path = \"/home/\"", "output": "\"/home\"" }, { "input": "path = \"/../\"", "output": "\"/\"" }, { "input": "path = \"/home//foo/\"", "output": "\"/home/foo\"" }],
+    "constraints": "1 ≤ path.length ≤ 3000; path starts with '/'",
+    "io": "Input: path string. Output: canonical path.",
+    "hints": ["Split on '/', then use a stack of folder names."],
+    "approach": "Split by '/'; skip empty and '.', pop on '..', push names otherwise. Join with '/'.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Clean Breadcrumb Trail",
+      "scenario": "A document site lets authors write links like `/guides/./setup/../api//`. Before showing breadcrumbs, the site must resolve these into a clean absolute location: repeated slashes collapse, `.` means stay, `..` means go up (never above the root), and there is no trailing slash. Link titles and anchors are handled elsewhere.",
+      "statement": "Implement `cleanLocation(link)` that returns the canonical form of the absolute path `link`.",
+      "io": "Function: `String cleanLocation(String link)`",
+      "examples": [{ "input": "link = \"/home//foo/\"", "output": "\"/home/foo\"" }, { "input": "link = \"/a/./b/../../c/\"", "output": "\"/c\"" }],
+      "constraints": "1 ≤ link.length ≤ 10⁵\nNames contain letters, digits, '.', '_' (a name like '...' is a normal folder).",
+      "hints": ["Which structure lets you undo the last folder?"]
+    }]
+  },
+  {
+    "slug": "remove-all-adjacent-duplicates-in-string-ii", "title": "Remove All Adjacent Duplicates in String II", "difficulty": "Medium", "topic": "stacks-queues",
+    "tags": ["stack", "strings"],
+    "statement": "Repeatedly remove k adjacent equal letters until no more removals are possible. Return the final string.",
+    "examples": [{ "input": "s = \"abcd\", k = 2", "output": "\"abcd\"" }, { "input": "s = \"deeedbbcccbdaa\", k = 3", "output": "\"aa\"" }, { "input": "s = \"pbbcggttciiippooaais\", k = 2", "output": "\"ps\"" }],
+    "constraints": "1 ≤ s.length ≤ 10⁵; 2 ≤ k ≤ 10⁴",
+    "io": "Input: string and k. Output: reduced string.",
+    "hints": ["Keep (character, run length) pairs on a stack."],
+    "approach": "Stack of [char, count]; push or increment; when count reaches k, pop. Rebuild the string from the stack.",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Tile Match Collapse",
+      "scenario": "In a falling-tile puzzle, tiles land in a single row. Whenever k identical tiles touch, they vanish and the neighbours slide together, possibly triggering more matches. The game needs the final row after everything settles to show the end screen. Tile animations and score multipliers are separate.",
+      "statement": "Implement `settle(row, k)` that repeatedly removes any k adjacent equal characters from `row` and returns the result once no removal is possible.",
+      "io": "Function: `String settle(String row, int k)`",
+      "examples": [{ "input": "row = \"deeedbbcccbdaa\", k = 3", "output": "\"aa\"" }, { "input": "row = \"abcd\", k = 2", "output": "\"abcd\"" }],
+      "constraints": "1 ≤ row.length ≤ 10⁶\n2 ≤ k ≤ 10⁴\nRescanning after every removal is too slow.",
+      "hints": ["Remember how long the current run on top is."]
+    }]
+  },
+  {
+    "slug": "sum-of-subarray-minimums", "title": "Sum of Subarray Minimums", "difficulty": "Medium", "topic": "stacks-queues",
+    "tags": ["monotonic stack", "contribution technique"],
+    "statement": "Return the sum of min(b) over every contiguous subarray b, modulo 10⁹+7.",
+    "examples": [{ "input": "arr = [3,1,2,4]", "output": "17" }, { "input": "arr = [11,81,94,43,3]", "output": "444" }],
+    "constraints": "1 ≤ n ≤ 3·10⁴; 1 ≤ arr[i] ≤ 3·10⁴",
+    "io": "Input: array. Output: sum modulo 10⁹+7.",
+    "hints": ["Count how many subarrays each element is the minimum of.", "Use strict on one side and non-strict on the other to avoid double counting."],
+    "approach": "With monotonic stacks find left[i] (distance to previous smaller) and right[i] (distance to next smaller-or-equal). Add arr[i]·left[i]·right[i].",
+    "time": "O(n)", "space": "O(n)",
+    "variants": [{
+      "title": "Bottleneck Bandwidth Total",
+      "scenario": "A network team models a chain of routers, each with a bandwidth rating. Traffic sent across any contiguous stretch of the chain is limited by the weakest router in it. For a capacity report they need the sum of that bottleneck over every possible stretch. Router vendors and locations are listed but unused.",
+      "statement": "Implement `bottleneckTotal(bw)` returning the sum of min over all contiguous subarrays of `bw`, modulo 1,000,000,007.",
+      "io": "Function: `int bottleneckTotal(int[] bw)`",
+      "examples": [{ "input": "bw = [3, 1, 2, 4]", "output": "17" }, { "input": "bw = [11, 81, 94, 43, 3]", "output": "444" }],
+      "constraints": "1 ≤ n ≤ 3·10⁵\n1 ≤ bw[i] ≤ 10⁵\nO(n²) is too slow.",
+      "hints": ["For each router, in how many stretches is it the weakest?"]
+    }]
+  },
+  {
+    "slug": "maximal-rectangle", "title": "Maximal Rectangle", "difficulty": "Hard", "topic": "stacks-queues",
+    "tags": ["monotonic stack", "histogram", "matrix"],
+    "statement": "Given a binary matrix of '0' and '1', return the area of the largest rectangle containing only '1's.",
+    "examples": [{ "input": "matrix = [[\"1\",\"0\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\",\"1\",\"0\"]]", "output": "6" }, { "input": "matrix = [[\"0\"]]", "output": "0" }],
+    "constraints": "1 ≤ rows, cols ≤ 200",
+    "io": "Input: char matrix. Output: largest area.",
+    "hints": ["Each row is the base of a histogram of consecutive 1s above it."],
+    "approach": "Maintain heights per column row by row; run 'largest rectangle in histogram' (monotonic stack) on each row.",
+    "time": "O(rows·cols)", "space": "O(cols)",
+    "variants": [{
+      "title": "Largest Free Parking Block",
+      "scenario": "A car park's occupancy sensor sends a grid where 1 means an empty bay and 0 means taken. Event staff want to reserve the biggest solid rectangle of empty bays for a food truck rally. Bay numbers and EV-charger flags are part of the feed but ignored.",
+      "statement": "Implement `biggestBlock(grid)` that returns the area of the largest all-1 rectangle in the 0/1 grid.",
+      "io": "Function: `int biggestBlock(int[][] grid)`",
+      "examples": [{ "input": "grid = [[1, 0, 1, 0, 0], [1, 0, 1, 1, 1], [1, 1, 1, 1, 1], [1, 0, 0, 1, 0]]", "output": "6" }, { "input": "grid = [[0]]", "output": "0" }],
+      "constraints": "1 ≤ rows, cols ≤ 1000\nChecking every rectangle is far too slow.",
+      "hints": ["Treat each row as the floor of a skyline."]
+    }]
+  }
+]

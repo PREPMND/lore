@@ -77,6 +77,15 @@ function Live({ rid, me }: { rid: number; me: { id: number; name: string } }) {
   useEffect(() => { const t = setInterval(tick, 1000); return () => clearInterval(t); }, []);
   const room: RoomView | null = call?.room || null;
   useEffect(() => { if (room) setSkew(room.now - Date.now() / 1000); }, [room?.now]);
+  if (call?.joinError) return (
+    <div className="fade-in mx-auto max-w-xl pt-6">
+      <section className="card p-6">
+        <h1 className="h-display text-2xl">Couldn't join</h1>
+        <p className="mt-2 text-muted">{call.joinError}</p>
+        <Link to="/rooms" className="btn-primary mt-5 inline-flex">Back to rooms</Link>
+      </section>
+    </div>
+  );
   if (!call || !room) return <Loading label={call?.error || 'Connecting…'} />;
   const now = Date.now() / 1000 + skew;
   const ph = room.phase;
@@ -105,7 +114,7 @@ function Live({ rid, me }: { rid: number; me: { id: number; name: string } }) {
         </ul>
         <div className="flex items-center gap-2">
           <Select className="input !w-auto !py-1.5 text-sm max-sm:hidden" aria-label="Language colouring" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{LANGS.map((l) => <option key={l}>{l}</option>)}</Select>
-          {room.kind === 'mock' && room.you_lead && ph?.half === 1 && <button type="button" className="btn-ghost !min-h-9 !py-1 text-sm" onClick={() => api(`/rooms/${rid}/swap`, { method: 'POST' })}>Swap now</button>}
+          {room.kind === 'mock' && room.you_lead && ph?.half === 1 && <button type="button" className="btn-ghost !min-h-9 !py-1 text-sm" onClick={() => { if (confirm('Swap roles now? Your partner becomes the interviewer and gets a new problem.')) api(`/rooms/${rid}/swap`, { method: 'POST' }).catch((e) => toast((e as Error).message, 'err')); }}>Swap now</button>}
           <button type="button" className={`btn-ghost !min-h-9 !py-1 text-sm ${call.muted ? 'room-muted' : ''}`} aria-pressed={call.muted} onClick={() => call.setMuted(!call.muted)} disabled={!call.stream}>{call.muted ? 'Unmute' : 'Mute'}</button>
           <button type="button" className="btn-primary !min-h-9 !py-1 text-sm" onClick={leave}>Leave</button>
         </div>
@@ -128,7 +137,7 @@ function Live({ rid, me }: { rid: number; me: { id: number; name: string } }) {
           </div>
         </>
       )}
-      {room.kind === 'mock' && ph && ph.half > 0 && ph.half <= 2 && <button type="button" className="room-finish text-xs text-muted underline" onClick={() => api(`/rooms/${rid}/finish`, { method: 'POST' })}>End early and give feedback</button>}
+      {room.kind === 'mock' && ph && ph.half > 0 && ph.half <= 2 && <button type="button" className="room-finish text-xs text-muted underline" onClick={() => { if (confirm('End the mock for both of you and go to feedback?')) api(`/rooms/${rid}/finish`, { method: 'POST' }).catch((e) => toast((e as Error).message, 'err')); }}>End early and give feedback</button>}
     </div>
   );
 }

@@ -32,10 +32,9 @@ export function WhatsOn() {
         <Link to="/champions" className="home-tile is-hot"><span className="plaque-glyph" style={{ color: 'var(--gold)' }}><PixelIcon name="crown" size={18} /></span>
           <span className="min-w-0"><span className="h-display block text-lg leading-tight">You're a guild champion this month</span><span className="block truncate text-xs text-muted">Open the champions' room</span></span></Link>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="whats-on-row">
         {tiles.map(([to, icon, title, sub]) => (
-          <Link key={to} to={to} className="home-tile"><span className="plaque-glyph" style={{ color: 'var(--gold)' }}><PixelIcon name={icon} size={18} /></span>
-            <span className="min-w-0"><span className="h-display block truncate text-lg leading-tight">{title}</span><span className="block truncate text-xs text-muted">{sub}</span></span></Link>
+          <Link key={to} to={to} className="whats-on-chip" title={sub}><PixelIcon name={icon} size={14} className="text-gold" /><span className="min-w-0"><span className="block truncate font-semibold">{title}</span><span className="block truncate text-xs text-muted">{sub}</span></span></Link>
         ))}
       </div>
     </section>
