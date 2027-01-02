@@ -18,6 +18,7 @@ RUN npm ci --omit=dev
 COPY server ./server
 COPY scripts ./scripts
 COPY content/snapshot.json ./content/snapshot.json
+COPY content/new ./content/new
 COPY litestream.yml /etc/litestream.yml
 COPY --from=build /app/dist ./dist
 RUN chmod +x scripts/start.sh
